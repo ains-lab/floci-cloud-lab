@@ -1,0 +1,22 @@
+[2026-12-11 05:23:16 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-0c6f4c5f4ad4
+[2026-12-11 05:23:16 KST] create_queue {"QueueName": "photo-0c6f4c5f4ad4"}
+[2026-12-11 05:23:16 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-0c6f4c5f4ad4", "AttributeNames": ["QueueArn"]}
+[2026-12-11 05:23:16 KST] create_event_bus {"Name": "photo-0c6f4c5f4ad4"}
+[2026-12-11 05:23:16 KST] put_rule {"Name": "photo-0c6f4c5f4ad4", "EventBusName": "photo-0c6f4c5f4ad4", "EventPattern": "{\"source\": [\"photo.lab\"], \"detail-type\": [\"PhotoReady\"]}"}
+[2026-12-11 05:23:16 KST] put_targets {"Rule": "photo-0c6f4c5f4ad4", "EventBusName": "photo-0c6f4c5f4ad4", "Targets": [{"Id": "queue", "Arn": "arn:aws:sqs:us-east-1:000000000000:photo-0c6f4c5f4ad4"}]}
+[2026-12-11 05:23:16 KST] put_events {"Entries": [{"EventBusName": "photo-0c6f4c5f4ad4", "Source": "photo.lab", "DetailType": "DocumentReady", "Detail": "{\"id\": \"photo-0c6f4c5f4ad4\"}"}, {"EventBusName": "photo-0c6f4c5f4ad4", "Source": "photo.lab", "DetailType": "PhotoReady", "Detail": "{\"id\": \"photo-0c6f4c5f4ad4\"}"}]}
+accepted: 2
+[2026-12-11 05:23:16 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-0c6f4c5f4ad4", "MaxNumberOfMessages": 10, "WaitTimeSeconds": 2}
+delivered: PhotoReady photo-0c6f4c5f4ad4
+[2026-12-11 05:23:16 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-0c6f4c5f4ad4", "ReceiptHandle": "<handle>"}
+[2026-12-11 05:23:16 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-0c6f4c5f4ad4", "WaitTimeSeconds": 2}
+PASS: accepted 2; observed PhotoReady only
+[2026-12-11 05:23:18 KST] remove_targets {"Rule": "photo-0c6f4c5f4ad4", "EventBusName": "photo-0c6f4c5f4ad4", "Ids": ["queue"]}
+[2026-12-11 05:23:18 KST] delete_rule {"Name": "photo-0c6f4c5f4ad4", "EventBusName": "photo-0c6f4c5f4ad4"}
+[2026-12-11 05:23:18 KST] delete_event_bus {"Name": "photo-0c6f4c5f4ad4"}
+[2026-12-11 05:23:18 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-0c6f4c5f4ad4"}
+[2026-12-11 05:23:18 KST] describe_event_bus {"Name": "photo-0c6f4c5f4ad4"}
+observed: ResourceNotFoundException
+[2026-12-11 05:23:18 KST] list_queues {"QueueNamePrefix": "photo-0c6f4c5f4ad4"}
+CLEAN: event bus and queue absent

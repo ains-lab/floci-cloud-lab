@@ -35,7 +35,7 @@ weight: 4
 | [Amazon SQS](https://aws.amazon.com/ko/sqs/) · 작업 대기열 | 표준 큐, 메시지 | **확인됨:** 큐 목록 조회와 S3 업로드 알림 수신·삭제. **확인됨:** 직접 보낸 사진 ID의 수신·삭제([실습 5]({{< relref "lab-05-sns-sqs.md#result" >}})). [S3 알림으로 연결하기](#first-lab)[^10] |
 | [Amazon DynamoDB](https://aws.amazon.com/ko/dynamodb/) · 키 기반 저장 | 사진 ID를 키로 쓰는 테이블과 항목 | **확인됨:** 같은 사진 ID가 `queued`에서 `ready`로 바뀌었습니다. [실습 4]({{< relref "lab-04-dynamodb.md#result" >}})[^11] |
 | [Amazon SNS](https://aws.amazon.com/ko/sns/) · 여러 구독자에게 알림 | 토픽 하나와 SQS 큐 구독 두 개 | **확인됨:** 한 번 발행한 사진 ID와 SNS 메시지 ID가 두 큐 각각에 도착했습니다([실습 5]({{< relref "lab-05-sns-sqs.md#result" >}})). 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.[^14] |
-| [Amazon EventBridge](https://aws.amazon.com/ko/eventbridge/) · 조건에 따라 이벤트 전달 | 이벤트 버스, 규칙, 대상 SQS 큐 | **실습 후보.** 사진과 문서 이벤트를 하나씩 보냅니다. 사진 유형만 고르는 규칙을 두고, 대상 큐에서 어떤 이벤트를 받았는지 비교합니다.[^15] |
+| [Amazon EventBridge](https://aws.amazon.com/ko/eventbridge/) · 조건에 따라 이벤트 전달 | 이벤트 버스, 규칙, 대상 SQS 큐 | **확인됨:** 두 이벤트가 접수됐고 대상 큐에서는 사진 이벤트만 관찰했습니다([실습 6]({{< relref "lab-06-eventbridge.md#result" >}})).[^15] |
 | [Amazon API Gateway](https://aws.amazon.com/ko/api-gateway/) · HTTP 진입점 | REST API 경로 `GET /photos`, 모의 응답(`MOCK`) | **실습 후보.** 함수를 띄우지 않고도 경로를 배포한 뒤 직접 호출해 설정한 HTTP 상태 코드가 나오는지 봅니다.[^12] |
 | [AWS Systems Manager](https://aws.amazon.com/ko/systems-manager/) · 설정 보관 | Parameter Store의 문자열 `/lab/photos/max-width` | **실습 후보.** `PutParameter`로 테스트 값 `320`을 저장하고 `GetParameter`로 `320`을 읽습니다. 실제 비밀 값은 쓰지 않습니다.[^16] |
 | [Amazon CloudWatch](https://aws.amazon.com/ko/cloudwatch/) · 로그 조회 | 로그 그룹, 로그 스트림, 로그 이벤트 | **실습 후보.** `PutLogEvents`로 요청 ID가 든 로그를 직접 남기고 `FilterLogEvents`로 그 ID를 찾습니다. 앱 로그가 자동 수집됐다는 뜻은 아닙니다.[^9] |
