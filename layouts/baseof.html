@@ -2,6 +2,7 @@
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 {{ hugo.Generator }}<meta name="description" content="{{ .Description | default site.Title }}"><title>{{ .Title }} | {{ site.Title }}</title>
 <link rel="stylesheet" href="{{ "css/site.css" | relURL }}"><link rel="stylesheet" href="{{ "css/portal.css" | relURL }}">
+<style>.footnotes .footnote-backref { display: none; }</style>
 </head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header wrap"><a class="brand" href="{{ "" | relURL }}" aria-label="{{ site.Title }} 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>{{ site.Title }}<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
 <nav aria-label="주 메뉴"><a href="{{ "" | relURL }}">전체 조망</a><a href="{{ "" | relURL }}#categories">문서 찾기</a></nav>
