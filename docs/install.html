@@ -5,7 +5,7 @@
 </head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
 <nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
-<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html" aria-current="page">Floci 설치 절차서</a></nav></header>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html" aria-current="page">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a></nav></header>
 <main id="main">
 <div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">Floci 설치 절차서</p><h1>Kubernetes에 Floci 설치하고 첫 파일 읽기</h1><p class="article-description">전용 네임스페이스를 만드는 단계부터 AWS CLI로 파일 내용을 대조하는 단계까지, 실제 설치에 쓴 설정과 확인 결과를 따라갑니다.</p></header><div class="article-content"><p><strong>이 클러스터에는 이미 Floci 2.6.0이 설치돼 있습니다.</strong> 써 보기만 하려면 <a href="#connect">4단계: 내 컴퓨터에서 접속하기</a>로 바로 가세요. 새 실습 클러스터에 같은 구성을 만들 때만 1~3단계를 실행합니다. 실제 AWS 계정이나 키는 필요 없습니다.</p>
 <p><a href="images/install-access.png"><img src="images/install-access.png" alt="AWS CLI 요청이 내 컴퓨터의 127.0.0.1:4566에서 kubectl 포트 포워딩을 거쳐 aws-lab의 Floci Pod로 전달된다."></a></p>

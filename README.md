@@ -1,6 +1,6 @@
 # Floci 클라우드 실습 노트
 
-[전체 조망](https://ains-lab.github.io/floci-cloud-lab/) · [클라우드 역할](https://ains-lab.github.io/floci-cloud-lab/cloud-map.html) · [구축 기록](https://ains-lab.github.io/floci-cloud-lab/build-log.html) · [그림으로 보는 Floci 설치 절차서](https://ains-lab.github.io/floci-cloud-lab/install.html)
+[전체 조망](https://ains-lab.github.io/floci-cloud-lab/) · [클라우드 역할](https://ains-lab.github.io/floci-cloud-lab/cloud-map.html) · [AWS 실습 범위](https://ains-lab.github.io/floci-cloud-lab/aws-lab-scope.html) · [구축 기록](https://ains-lab.github.io/floci-cloud-lab/build-log.html) · [그림으로 보는 Floci 설치 절차서](https://ains-lab.github.io/floci-cloud-lab/install.html)
 
 Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라우드의 여덟 가지 역할을 배우는 프로젝트입니다. 완료·다음 작업·예정은 구분해 기록합니다.
 

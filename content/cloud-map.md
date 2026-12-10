@@ -34,4 +34,4 @@ weight: 1
 
 공식 자료: [Floci 서비스별 API](https://floci.io/floci/services/) · [Kubernetes 실행 조건](https://floci.io/floci/getting-started/kubernetes/) · [IAM 정책 집행](https://floci.io/floci/services/iam/) · [비용 모형의 범위](https://floci.io/floci/services/ce/)
 
-다음: [구축 기록 보기]({{< relref "build-log.md" >}})
+다음: [여덟 가지 역할별 AWS 실습 범위와 성공 기준]({{< relref "aws-lab-scope.md" >}}) · [구축 기록 보기]({{< relref "build-log.md" >}})

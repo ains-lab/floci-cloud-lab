@@ -6,6 +6,8 @@ weight: 2
 ---
 **Floci 설치 완료. 다음은 S3 업로드 알림을 SQS에서 받는 실습입니다.** 설치 명령, 설정 파일, 그림과 확인 결과는 [Floci 설치 절차서]({{< relref "install.md" >}})에서 볼 수 있습니다.
 
+어떤 AWS 동작부터 실습할지는 [AWS 실습 범위와 첫 실습의 통과 기준]({{< relref "aws-lab-scope.md#first-lab" >}})에 정리했습니다.
+
 {{< stages details="yes" >}}
 
 ## 기록 0 · 저장소와 문서 개설
