@@ -116,4 +116,4 @@ $ queue_count
 remaining bucket=0 queue=0
 ```
 
-이 확인은 로컬 Floci의 **저장과 알림 전달**에 한정됩니다. 실제 AWS에 자원을 만들거나 큐 정책의 권한 집행을 시험하지 않았고, 썸네일 생성·실패 후 재처리는 다음 실습입니다. [이 버전의 S3 알림 구현](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md) · [전체 실습 범위]({{< relref "aws-lab-scope.md#first-lab" >}})
+이 확인은 로컬 Floci의 **저장과 알림 전달**에 한정됩니다. 실제 AWS에 자원을 만들거나 큐 정책의 권한 집행을 시험하지 않았고, 다음은 [실습 2 · 썸네일 생성]({{< relref "lab-02-thumbnail.md#result" >}})와 [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})입니다. [이 버전의 S3 알림 구현](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md) · [전체 실습 범위]({{< relref "aws-lab-scope.md#first-lab" >}})

@@ -1,0 +1,65 @@
+GUEST_INTERFACES lo
+HEALTH 2.6.0 UP
+LAB_ID floci-photo-9dad9c6c2a2b
+[2026-12-11 04:43:12 KST] create_bucket(Bucket='floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:12 KST] create_queue(QueueName='floci-photo-9dad9c6c2a2b-dlq', Attributes={})
+[2026-12-11 04:43:12 KST] get_queue_attributes(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b-dlq', AttributeNames=['QueueArn'])
+[2026-12-11 04:43:12 KST] create_queue(QueueName='floci-photo-9dad9c6c2a2b', Attributes={'VisibilityTimeout': '2', 'RedrivePolicy': '{"deadLetterTargetArn": "arn:aws:sqs:us-east-1:000000000000:floci-photo-9dad9c6c2a2b-dlq", "maxReceiveCount": "1"}'})
+[2026-12-11 04:43:12 KST] get_queue_attributes(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', AttributeNames=['QueueArn'])
+[2026-12-11 04:43:12 KST] put_bucket_notification_configuration(Bucket='floci-photo-9dad9c6c2a2b', NotificationConfiguration={'QueueConfigurations': [{'QueueArn': 'arn:aws:sqs:us-east-1:000000000000:floci-photo-9dad9c6c2a2b', 'Events': ['s3:ObjectCreated:Put'], 'Filter': {'Key': {'FilterRules': [{'Name': 'prefix', 'Value': 'photos/'}]}}}]})
+[2026-12-11 04:43:12 KST] create_role(RoleName='floci-photo-9dad9c6c2a2b', AssumeRolePolicyDocument='{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Principal": {"Service": "lambda.amazonaws.com"}, "Action": "sts:AssumeRole"}]}')
+[2026-12-11 04:43:12 KST] put_role_policy(RoleName='floci-photo-9dad9c6c2a2b', PolicyName='photos', PolicyDocument='{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/photos/*"}, {"Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/thumbs/*"}]}')
+[2026-12-11 04:43:12 KST] create_function(FunctionName='floci-photo-9dad9c6c2a2b', Runtime='provided.al2023', Role='arn:aws:iam::000000000000:role/floci-photo-9dad9c6c2a2b', Handler='bootstrap', Timeout=45, Code=<Code>)
+=== LAB 2 ===
+[2026-12-11 04:43:13 KST] put_object(Bucket='floci-photo-9dad9c6c2a2b', Key='photos/first.png', Body=<Body>, ContentType='image/png')
+[2026-12-11 04:43:13 KST] receive_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', MaxNumberOfMessages=1, WaitTimeSeconds=1, VisibilityTimeout=30)
+[2026-12-11 04:43:13 KST] delete_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', ReceiptHandle=<ReceiptHandle>)
+[2026-12-11 04:43:13 KST] receive_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', MaxNumberOfMessages=1, WaitTimeSeconds=1, VisibilityTimeout=30)
+QUEUE EVENT photos/first.png queue=floci-photo-9dad9c6c2a2b
+[2026-12-11 04:43:13 KST] invoke(FunctionName='floci-photo-9dad9c6c2a2b', Payload=<Payload>)
+LAMBDA 200 OK thumbs/first.png
+[2026-12-11 04:43:26 KST] get_object(Bucket='floci-photo-9dad9c6c2a2b', Key='thumbs/first.png')
+PNG photos/first.png 128x80 -> thumbs/first.png 32x20; pixels match
+[2026-12-11 04:43:26 KST] delete_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', ReceiptHandle=<ReceiptHandle>)
+=== LAB 3 ===
+[2026-12-11 04:43:26 KST] put_role_policy(RoleName='floci-photo-9dad9c6c2a2b', PolicyName='photos', PolicyDocument='{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/photos/*"}, {"Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/thumbs/*"}, {"Effect": "Deny", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/photos/retry.png"}]}')
+[2026-12-11 04:43:26 KST] put_object(Bucket='floci-photo-9dad9c6c2a2b', Key='photos/retry.png', Body=<Body>, ContentType='image/png')
+[2026-12-11 04:43:26 KST] receive_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', MaxNumberOfMessages=1, WaitTimeSeconds=1, VisibilityTimeout=30)
+QUEUE EVENT photos/retry.png queue=floci-photo-9dad9c6c2a2b
+[2026-12-11 04:43:26 KST] invoke(FunctionName='floci-photo-9dad9c6c2a2b', Payload=<Payload>)
+LAMBDA 200 Unhandled AccessDenied
+[2026-12-11 04:43:26 KST] get_object(Bucket='floci-photo-9dad9c6c2a2b', Key='photos/retry.png')
+SAME KEY: function denied; lab administrator read original bytes
+[2026-12-11 04:43:26 KST] head_object(Bucket='floci-photo-9dad9c6c2a2b', Key='thumbs/retry.png')
+OUTPUT BEFORE REDRIVE: 404
+[2026-12-11 04:43:27 KST] change_message_visibility(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', ReceiptHandle=<ReceiptHandle>, VisibilityTimeout=0)
+[2026-12-11 04:43:27 KST] receive_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', VisibilityTimeout=0, WaitTimeSeconds=1)
+[2026-12-11 04:43:28 KST] receive_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b-dlq', MaxNumberOfMessages=1, WaitTimeSeconds=1, VisibilityTimeout=30)
+QUEUE EVENT photos/retry.png queue=floci-photo-9dad9c6c2a2b-dlq
+[2026-12-11 04:43:28 KST] change_message_visibility(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b-dlq', ReceiptHandle=<ReceiptHandle>, VisibilityTimeout=0)
+[2026-12-11 04:43:28 KST] put_role_policy(RoleName='floci-photo-9dad9c6c2a2b', PolicyName='photos', PolicyDocument='{"Version": "2012-10-17", "Statement": [{"Effect": "Allow", "Action": "s3:GetObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/photos/*"}, {"Effect": "Allow", "Action": "s3:PutObject", "Resource": "arn:aws:s3:::floci-photo-9dad9c6c2a2b/thumbs/*"}]}')
+[2026-12-11 04:43:28 KST] start_message_move_task(SourceArn='arn:aws:sqs:us-east-1:000000000000:floci-photo-9dad9c6c2a2b-dlq', DestinationArn='arn:aws:sqs:us-east-1:000000000000:floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:28 KST] receive_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', MaxNumberOfMessages=1, WaitTimeSeconds=1, VisibilityTimeout=30)
+QUEUE EVENT photos/retry.png queue=floci-photo-9dad9c6c2a2b
+[2026-12-11 04:43:28 KST] invoke(FunctionName='floci-photo-9dad9c6c2a2b', Payload=<Payload>)
+LAMBDA 200 OK thumbs/retry.png
+[2026-12-11 04:43:28 KST] get_object(Bucket='floci-photo-9dad9c6c2a2b', Key='thumbs/retry.png')
+PNG photos/retry.png 128x80 -> thumbs/retry.png 32x20; pixels match
+[2026-12-11 04:43:28 KST] delete_message(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', ReceiptHandle=<ReceiptHandle>)
+[2026-12-11 04:43:28 KST] get_queue_attributes(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b', AttributeNames=['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible'])
+[2026-12-11 04:43:28 KST] get_queue_attributes(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b-dlq', AttributeNames=['ApproximateNumberOfMessages', 'ApproximateNumberOfMessagesNotVisible'])
+REDRIVE: same S3 event; source and DLQ empty
+[2026-12-11 04:43:28 KST] delete_object(Bucket='floci-photo-9dad9c6c2a2b', Key='thumbs/retry.png')
+[2026-12-11 04:43:29 KST] delete_object(Bucket='floci-photo-9dad9c6c2a2b', Key='photos/retry.png')
+[2026-12-11 04:43:29 KST] delete_object(Bucket='floci-photo-9dad9c6c2a2b', Key='thumbs/first.png')
+[2026-12-11 04:43:29 KST] delete_object(Bucket='floci-photo-9dad9c6c2a2b', Key='photos/first.png')
+[2026-12-11 04:43:29 KST] delete_function(FunctionName='floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:29 KST] delete_role_policy(RoleName='floci-photo-9dad9c6c2a2b', PolicyName='photos')
+[2026-12-11 04:43:29 KST] delete_role(RoleName='floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:29 KST] delete_queue(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:29 KST] delete_queue(QueueUrl='http://127.0.0.1:4566/000000000000/floci-photo-9dad9c6c2a2b-dlq')
+[2026-12-11 04:43:29 KST] delete_bucket(Bucket='floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:29 KST] get_role(RoleName='floci-photo-9dad9c6c2a2b')
+[2026-12-11 04:43:29 KST] get_function(FunctionName='floci-photo-9dad9c6c2a2b')
+CLEAN: bucket, both queues, function and role absent
+GUEST_LAB_EXIT=0

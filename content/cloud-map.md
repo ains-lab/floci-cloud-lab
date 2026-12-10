@@ -32,6 +32,8 @@ weight: 1
 - **조건을 갖춰야 관찰할 수 있는 것:** Kubernetes에서 Lambda 함수 코드를 실행하려면 함수 Pod를 만들 권한과 이를 허용하는 정책이 필요합니다. IAM 거부 동작을 실습하려면 기본값으로 꺼져 있는 정책 집행도 먼저 켜야 합니다.
 - **이 실습으로 입증할 수 없는 것:** 실제 리전의 지연, 가용 영역 장애 시 복구 시간, 실제 AWS 청구액입니다. 마찬가지로 RDS 관리 API의 성공은 데이터베이스 연결이나 SQL 실행 성공을 뜻하지 않습니다.
 
+기존 클러스터의 권한은 바꾸지 않았습니다. [실습 2 · 썸네일 생성]({{< relref "lab-02-thumbnail.md#result" >}})와 [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})는 정책 집행을 켠 별도 VM에서 확인했습니다.
+
 공식 자료: [Floci 서비스별 API](https://floci.io/floci/services/) · [Kubernetes 실행 조건](https://floci.io/floci/getting-started/kubernetes/) · [IAM 정책 집행](https://floci.io/floci/services/iam/) · [비용 모형의 범위](https://floci.io/floci/services/ce/)
 
 다음: [여덟 가지 역할별 AWS 실습 범위와 성공 기준]({{< relref "aws-lab-scope.md" >}}) · [구축 기록 보기]({{< relref "build-log.md" >}})

@@ -6,6 +6,10 @@ Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라�
 
 [실습 목록](https://ains-lab.github.io/floci-cloud-lab/labs/) → [실습 1 · S3 이미지 업로드 → SQS 알림 받기](https://ains-lab.github.io/floci-cloud-lab/lab-01-s3-sqs.html)
 
+→ [실습 2 · Lambda 썸네일](https://ains-lab.github.io/floci-cloud-lab/lab-02-thumbnail.html) → [실습 3 · 권한 거부와 재처리](https://ains-lab.github.io/floci-cloud-lab/lab-03-retry.html)
+
+실습 1은 Kubernetes, 실습 2·3은 IAM 정책 집행을 켠 별도 일회용 VM에서 확인했습니다.
+
 ## 문서 형식
 
 [Ains Docs](https://ains-lab.xonacore.com/ains-docs/)의 공개 `css/site.css`, `css/portal.css`를 `static/css/`에 보관해 같은 서체·색·레이아웃을 사용합니다. 페이지를 열 때 원본 서버에 접속하지 않습니다. 포털의 문서 목록과 검색 대상은 이 저장소의 콘텐츠로 한정합니다.

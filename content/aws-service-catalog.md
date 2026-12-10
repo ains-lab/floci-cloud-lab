@@ -11,7 +11,7 @@ weight: 5
 
 [Floci 2.6.0 공식 지원표(Service Matrix)](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/index.md#service-matrix)의 **한 행을 한 항목**으로 셌습니다. 그래서 DynamoDB와 DynamoDB Streams는 두 항목이고, API Gateway v1과 v2도 따로 나옵니다. **146은 독립된 AWS 제품 수나 이 클러스터에서 성공한 실습 수가 아닙니다.** 표의 ‘원본 번호’는 공식 표의 행 순서입니다.
 
-[설치 점검]({{< relref "install.md#connect" >}})에서는 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회를 확인했습니다. [첫 실습]({{< relref "lab-01-s3-sqs.md#event" >}})에서는 S3 객체 생성 알림을 SQS에서 받아 버킷과 키를 대조했습니다. 아래에서 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 **실습 후보**입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 [대표 서비스 13개와 구성 조건]({{< relref "aws-lab-scope.md#service-catalog" >}})부터 보세요.
+[설치 점검]({{< relref "install.md#connect" >}})에서는 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회를 확인했습니다. [첫 실습]({{< relref "lab-01-s3-sqs.md#event" >}})에서는 S3 객체 생성 알림을 SQS에서 받아 버킷과 키를 대조했습니다. 별도 VM에서 확인한 Lambda·IAM·SQS 동작은 해당 행에 따로 표시했습니다. 그 밖에 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 **실습 후보**입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 [대표 서비스 13개와 구성 조건]({{< relref "aws-lab-scope.md#service-catalog" >}})부터 보세요.
 
 ## 분류 기준과 항목 수 {#groups}
 
@@ -70,7 +70,7 @@ weight: 5
 | 075 | [EMR](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/emr.md) | `DescribeStep` | EMR 클러스터에 제출한 처리 단계의 상태 확인 |
 | 076 | [EMR on EKS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/emr-containers.md) | `DescribeVirtualCluster` | 데이터 처리 작업이 올라갈 가상 클러스터 조회 |
 | 077 | [EMR Serverless](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/emr-serverless.md) | `GetJobRun` | 서버리스 작업의 상태 조회. 기본 모드의 성공은 Spark 실행 증거가 아님 |
-| 009 | [Lambda](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda.md) | `GetFunctionConfiguration` | 함수 설정 조회. 함수 코드 실행에는 별도 실행기가 필요 |
+| 009 | [Lambda](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda.md) | `GetFunctionConfiguration` | 함수 설정 조회. 별도 VM의 `Invoke`·PNG 생성은 [실습 2 · 썸네일 생성]({{< relref "lab-02-thumbnail.md#result" >}})에서 확인 |
 | 010 | [Lambda MicroVMs](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda-microvms.md) | `ListMicrovmImages` | MicroVM에 쓸 이미지 목록 조회 |
 | 011 | [Lambda Web Functions](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda-web-functions.md) | `ListWebFunctionRevisions` | 웹 함수에 등록된 코드 리비전 비교 |
 | 083 | [Lightsail](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lightsail.md) | `create-instances` | 경량 인스턴스 생성 요청 살펴보기. 일부 자원은 미구현 오류를 반환 |
@@ -133,7 +133,7 @@ weight: 5
 | 089 | [SES](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ses.md) | `GetTemplate` | 메일 알림에 쓸 제목·본문 템플릿 확인 |
 | 090 | [SES v2](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ses.md?plain=1#L318) | `GetEmailIdentity` | v2 메일 API에서 발신 주소나 도메인의 검증 상태 확인 |
 | 003 | [SNS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md) | `ListSubscriptionsByTopic` | 토픽별 알림 구독자 목록 확인 |
-| 002 | [SQS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md) | `ListQueues` · `ReceiveMessage` | 표준 큐 목록 조회와 S3 업로드 알림 수신. **이 설치에서 확인됨** |
+| 002 | [SQS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md) | `ListQueues` · `ReceiveMessage` | 표준 큐 목록 조회와 S3 업로드 알림 수신. **이 설치에서 확인됨**. 별도 VM의 실패 큐 이동·복귀는 [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 확인 |
 | 028 | [Step Functions](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/step-functions.md) | `DescribeStateMachine` | 단계별 작업 순서를 정의한 상태 머신 조회 |
 | 029 | [SWF](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/swf.md) | `DescribeWorkflowType` | 등록한 워크플로 유형과 버전 조회 |
 
@@ -174,7 +174,7 @@ weight: 5
 | 018 | [Cognito](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cognito.md) | `ListUserPools` | 앱 사용자를 관리하는 사용자 풀 조회 |
 | 019 | [Cognito Identity](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cognitoidentity.md) | `DescribeIdentityPool` | 앱 사용자의 AWS 자격 증명에 쓰이는 자격 증명 풀 설정 조회 |
 | 041 | [GuardDuty](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/guardduty.md) | `ListDetectors` | 위협 탐지기 목록 조회. 실제 트래픽 분석과 구분 |
-| 014 | [IAM](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iam.md) | `ListRoles` | 로컬 계정에 만든 역할 목록 조회. 정책 집행은 별도 설정 |
+| 014 | [IAM](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iam.md) | `ListRoles` | 역할 목록 조회는 후보. 별도 VM에서 함수 역할의 `s3:GetObject` 거부·복구 확인: [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}}) |
 | 043 | [IAM Access Analyzer](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/access-analyzer.md) | `GetAnalyzer` | 권한 분석기 설정 조회 |
 | 044 | [IAM Identity Center (SSO Admin)](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssoadmin.md) | `DescribePermissionSet` | 계정에 할당할 권한 집합 조회 |
 | 046 | [IAM Identity Center Access Portal](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssoportal.md) | `ListAccountRoles` | 접근 포털에서 선택할 수 있는 계정 역할 조회 |

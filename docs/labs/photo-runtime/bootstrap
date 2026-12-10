@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Floci provided.al2023 runtime: process one S3 notification per invocation."""
+import io
+import json
+import os
+from urllib.parse import unquote_plus
+from urllib.request import Request, urlopen
+
+import boto3
+from botocore.exceptions import ClientError
+from PIL import Image
+
+
+def thumbnail(event, s3):
+    record, = event['Records']
+    if (record.get('eventSource'), record.get('eventName')) != ('aws:s3', 'ObjectCreated:Put'):
+        raise ValueError('expected an S3 ObjectCreated:Put notification')
+    bucket = record['s3']['bucket']['name']
+    key = unquote_plus(record['s3']['object']['key'])
+    if not key.startswith('photos/') or not key.endswith('.png'):
+        raise ValueError('expected a photos/*.png object')
+    output = 'thumbs/' + key.removeprefix('photos/')
+    with Image.open(io.BytesIO(s3.get_object(Bucket=bucket, Key=key)['Body'].read())) as img:
+        img.thumbnail((32, 32), Image.Resampling.NEAREST)
+        buf = io.BytesIO()
+        img.save(buf, format='PNG')
+    s3.put_object(Bucket=bucket, Key=output, Body=buf.getvalue(), ContentType='image/png')
+    return {'source': key, 'thumbnail': output}
+
+
+if __name__ == '__main__':
+    # The SDK uses the credentials of the function role, never the driver's test/test pair.
+    s3 = boto3.client('s3', endpoint_url='http://127.0.0.1:4566', region_name='us-east-1')
+    address = os.environ['AWS_LAMBDA_RUNTIME_API']
+    if address.split(':')[0] != '127.0.0.1' or not address.split(':')[-1].isdigit():
+        raise SystemExit('loopback Floci process executor required')
+    base = 'http://' + address + '/2018-06-01/runtime/invocation/'
+    while True:
+        with urlopen(base + 'next') as response:
+            request_id = response.headers['Lambda-Runtime-Aws-Request-Id']
+            event = json.load(response)
+        try:
+            body, route = thumbnail(event, s3), 'response'
+        except Exception as exc:
+            code = exc.response['Error']['Code'] if isinstance(exc, ClientError) else type(exc).__name__
+            body, route = {'errorType': code, 'errorMessage': str(exc)}, 'error'
+        with urlopen(Request(base + request_id + '/' + route, data=json.dumps(body).encode(),
+                             headers={'Content-Type': 'application/json'})) as response:
+            response.read()

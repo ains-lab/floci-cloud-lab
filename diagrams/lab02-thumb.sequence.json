@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {"title": "Floci 실습 2 · PNG 썸네일 만들기", "output": "lab02.html", "locale": "ko", "viewBox": [700, 500], "animation": "none", "legend": {"mode": "hidden"}},
+  "participants": [
+    {"id": "cli", "type": "external", "label": "소비자 CLI", "sublabel": "로컬 터미널"},
+    {"id": "sqs", "type": "messagebus", "label": "SQS 큐", "sublabel": "Floci · 업로드 알림"},
+    {"id": "fn", "type": "backend", "label": "Lambda 함수", "sublabel": "Floci · PNG 축소"},
+    {"id": "s3", "type": "database", "label": "S3 버킷", "sublabel": "Floci · 이미지 저장"}
+  ],
+  "messages": [
+    {"id": "upload", "from": "cli", "to": "s3", "y": 165, "label": "photos/에 원본 PNG 업로드"},
+    {"id": "notify", "from": "s3", "to": "sqs", "y": 201, "label": "ObjectCreated:Put 알림", "variant": "emphasis"},
+    {"id": "poll", "from": "cli", "to": "sqs", "y": 237, "label": "ReceiveMessage · 알림 읽기"},
+    {"id": "invoke", "from": "cli", "to": "fn", "y": 273, "label": "알림의 객체 키로 함수 호출", "variant": "emphasis"},
+    {"id": "fetch", "from": "fn", "to": "s3", "y": 309, "label": "GetObject · photos/ 읽기"},
+    {"id": "store", "from": "fn", "to": "s3", "y": 345, "label": "PutObject · thumbs/에 축소본 저장"},
+    {"id": "download", "from": "cli", "to": "s3", "y": 381, "label": "썸네일 다운로드 요청"},
+    {"id": "check", "from": "s3", "to": "cli", "y": 417, "label": "CLI에서 내려받은 PNG의 크기와 내용 확인", "variant": "return"}
+  ]
+}

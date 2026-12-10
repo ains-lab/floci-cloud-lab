@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {"title": "Floci 실습 3 · 권한 복구 후 같은 사진 다시 처리하기", "output": "lab03.html", "locale": "ko", "viewBox": [700, 604], "animation": "none", "legend": {"mode": "hidden"}},
+  "participants": [
+    {"id": "cli", "type": "external", "label": "소비자 CLI", "sublabel": "로컬 터미널"},
+    {"id": "sqs", "type": "messagebus", "label": "SQS 원본 큐", "sublabel": "Floci · 업로드 알림"},
+    {"id": "fn", "type": "backend", "label": "Lambda 함수", "sublabel": "Floci · PNG 축소"},
+    {"id": "dlq", "type": "messagebus", "label": "SQS DLQ", "sublabel": "Floci · 실패 메시지"}
+  ],
+  "segments": [
+    {"from": 148, "to": 319, "label": "1 · 함수 실행 역할에 GetObject Deny 임시 적용"},
+    {"from": 331, "to": 530, "label": "2 · Deny 제거 후 GetObject 허용 복구"}
+  ],
+  "messages": [
+    {"id": "poll", "from": "cli", "to": "sqs", "y": 178, "label": "업로드 알림 읽기"},
+    {"id": "invoke", "from": "cli", "to": "fn", "y": 211, "label": "원본 키로 함수 호출"},
+    {"id": "denied", "from": "fn", "to": "cli", "y": 244, "label": "GetObject 실패 · AccessDenied", "variant": "security", "note": "CLI는 원본 메시지를 삭제하지 않음"},
+    {"id": "dead-letter", "from": "sqs", "to": "dlq", "y": 301, "label": "수신 횟수 한도 초과 시 DLQ로 이동", "variant": "emphasis"},
+    {"id": "redrive", "from": "dlq", "to": "sqs", "y": 361, "label": "원본 큐로 메시지 다시 보내기(redrive)", "variant": "emphasis"},
+    {"id": "repoll", "from": "cli", "to": "sqs", "y": 397, "label": "메시지 다시 읽기"},
+    {"id": "retry", "from": "cli", "to": "fn", "y": 433, "label": "같은 photos/ 객체 키로 다시 호출"},
+    {"id": "thumb", "from": "fn", "to": "cli", "y": 469, "label": "thumbs/에 썸네일 저장 후 성공 응답", "variant": "return"},
+    {"id": "ack", "from": "cli", "to": "sqs", "y": 505, "label": "DeleteMessage · 처리 확인"}
+  ]
+}

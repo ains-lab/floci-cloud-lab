@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="SQS 알림을 읽어 함수를 호출하고, S3에 저장된 썸네일의 크기와 픽셀을 원본과 대조합니다."><title>실습 2 · Lambda로 사진을 줄여 S3에 저장하기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 2 · Lambda 썸네일</p><h1>실습 2 · Lambda로 사진을 줄여 S3에 저장하기</h1><p class="article-description">SQS 알림을 읽어 함수를 호출하고, S3에 저장된 썸네일의 크기와 픽셀을 원본과 대조합니다.</p></header><div class="article-content"><p><a href="/floci-cloud-lab/lab-01-s3-sqs.html#event">실습 1</a>에서는 사진의 위치를 알리는 메시지까지 받았습니다. 이번에는 그 위치에 있는 원본을 읽어 <strong>새 파일</strong>을 만드는 함수를 호출합니다. 함수의 응답이 아니라 <strong>S3에서 다시 내려받은 PNG</strong>가 판정 대상입니다.</p>
+<p><a href="images/lab02-flow.svg"><img src="images/lab02-flow.svg" alt="S3의 원본 업로드 알림을 받은 실습 스크립트가 Lambda를 호출한다. 함수는 photos/에서 사진을 읽고 축소본을 thumbs/에 쓰며, 스크립트는 S3에서 결과를 다시 읽는다."></a></p>
+<p>그림은 처리 순서를 설명하는 Archify 도식입니다. <a href="images/lab02-flow.svg">그림 확대</a> · <a href="#result">실제 실행 결과</a></p>
+<h2 id="run">어디에서 무엇을 실행하나?</h2>
+<p>기존 <code>aws-lab</code>은 실습 1의 구성 그대로 둡니다. 이 실습은 <strong>별도 일회용 Linux VM</strong> 안에서 Floci 2.6.0의 <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda.md#process-executor">프로세스 실행기</a>를 사용합니다. 이 실행기는 함수 코드를 Floci와 같은 OS 사용자로 실행하므로 개인 계정이나 운영 서버에서는 따라 하지 마세요. VM에 AWS 프로필·kubeconfig·호스트 디렉터리를 연결하지 않습니다.</p>
+<ol>
+<li>VM에 Floci 2.6.0 네이티브 실행 파일과 Python 3.11, <code>boto3==1.40.60</code>, Pillow(9.1 이상), 아래 두 실습 파일을 미리 넣습니다. 오래된 boto3에는 실습 3에서 쓸 <code>start_message_move_task</code>가 없습니다. <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/getting-started/installation.md#native-binary">Floci 공식 설치 문서</a>에 릴리스 파일과 체크섬 검증 방법이 있습니다. 준비가 끝나면 VM 네트워크는 루프백만 남깁니다.</li>
+</ol>
+<p>다음은 <strong>새 Debian 12 x86_64 VM을 준비할 때</strong> 쓸 명령입니다. 패키지 설치만 관리자 권한으로 하고, 나머지는 일반 사용자로 실행하세요. 네트워크를 끄기 전에 실습 파일 두 개도 VM에 복사합니다. 실행 바이너리의 해시는 <a href="https://github.com/floci-io/floci/releases/tag/2.6.0">Floci 2.6.0 릴리스</a>와 대조했습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>sudo apt-get update <span style="color:#f92672">&amp;&amp;</span> sudo apt-get install -y curl python3-venv
+</span></span><span style="display:flex;"><span>mkdir -p <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/photo-lab&#34;</span> <span style="color:#f92672">&amp;&amp;</span> cd <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/photo-lab&#34;</span>
+</span></span><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span> <span style="color:#e6db74">&#39;Pillow&gt;=9.1,&lt;13&#39;</span>
+</span></span><span style="display:flex;"><span>curl -fL -o floci-aws https://github.com/floci-io/floci/releases/download/2.6.0/floci-aws-linux-amd64
+</span></span><span style="display:flex;"><span>printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> 73f3dbc59ce5e9f20adf1661cf54efb0ae5cb942b6012343ba9178b4b8baf0e4 floci-aws | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> chmod +x floci-aws
+</span></span></code></pre></div><ol start="2">
+<li>VM의 네트워크 어댑터를 분리한 뒤 VM 콘솔에서 진행합니다. 첫 터미널에서 아래 환경을 설정하고 Floci를 실행합니다. <code>PATH</code>의 <code>python3</code>에서 <code>boto3</code>와 <code>PIL</code>을 가져올 수 있어야 함수에서도 같은 패키지를 찾습니다.</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>cd <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/photo-lab&#34;</span> <span style="color:#f92672">&amp;&amp;</span> . .venv/bin/activate
+</span></span><span style="display:flex;"><span>export QUARKUS_HTTP_HOST<span style="color:#f92672">=</span>127.0.0.1 FLOCI_BASE_URL<span style="color:#f92672">=</span>http://127.0.0.1:4566
+</span></span><span style="display:flex;"><span>export FLOCI_STORAGE_PERSISTENT_PATH<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">$(</span>mktemp -d<span style="color:#66d9ef">)</span><span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>export FLOCI_SERVICES_LAMBDA_EXECUTOR<span style="color:#f92672">=</span>process FLOCI_SERVICES_IAM_ENFORCEMENT_ENABLED<span style="color:#f92672">=</span>true
+</span></span><span style="display:flex;"><span>./floci-aws
+</span></span></code></pre></div><ol start="3">
+<li><a href="labs/photo-runtime/lab.py">실습 스크립트</a>와 <a href="labs/photo-runtime/bootstrap">함수 파일</a>을 같은 디렉터리에 각각 <code>lab.py</code>, <code>bootstrap</code>으로 미리 저장합니다(위 예에서는 <code>$HOME/photo-lab</code>). VM의 두 번째 터미널에서 실행합니다. <strong>한 번 실행하면 실습 2, 실습 3, 자원 정리 순으로 진행합니다.</strong></li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>cd <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/photo-lab&#34;</span> <span style="color:#f92672">&amp;&amp;</span> . .venv/bin/activate
+</span></span><span style="display:flex;"><span>chmod +x bootstrap
+</span></span><span style="display:flex;"><span>python3 lab.py
+</span></span></code></pre></div><h2 id="verify">무엇을 확인하나?</h2>
+<ul>
+<li>원본은 <code>photos/first.png</code>입니다. S3 알림 규칙은 <code>photos/</code>만 보므로 <code>thumbs/</code>에 결과를 쓸 때 다시 함수를 부르지 않습니다.</li>
+<li>스크립트가 SQS에서 알림을 읽고 동기식 <code>Invoke</code>로 전달합니다. SQS와 Lambda의 <strong>자동 이벤트 소스 매핑</strong>을 사용하는 실습은 아닙니다.</li>
+<li>함수는 원본의 가로·세로 비율을 유지합니다. <code>128 × 80</code> 원본이라면 결과는 <code>32 × 20</code>이어야 하며, 다운로드한 PNG의 모든 RGB 픽셀을 예상 축소본과 비교합니다.</li>
+</ul>
+<h2 id="result">실제 실행: 함수의 응답과 S3의 파일</h2>
+<p>2026-12-11 KST, 루프백만 있는 Debian VM에서 실습했습니다. <code>first.png</code>는 개인 사진 대신 스크립트로 만든 색상 패턴입니다. 아래는 <a href="labs/photo-runtime/run.txt">실습 2·3 연속 실행 기록</a>에서 발췌한 <strong>호출 직전 시각, boto3 호출, 실제 출력</strong>입니다. <code>&lt;Payload&gt;</code> 등은 입력 본문 대신 출력한 표시입니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>=== LAB 2 ===
+</span></span><span style="display:flex;"><span>[2026-12-11 04:43:13 KST] put_object(Bucket=&#39;floci-photo-9dad9c6c2a2b&#39;, Key=&#39;photos/first.png&#39;, Body=&lt;Body&gt;, ContentType=&#39;image/png&#39;)
+</span></span></code></pre></div><div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>QUEUE EVENT photos/first.png queue=floci-photo-9dad9c6c2a2b
+</span></span><span style="display:flex;"><span>[2026-12-11 04:43:13 KST] invoke(FunctionName=&#39;floci-photo-9dad9c6c2a2b&#39;, Payload=&lt;Payload&gt;)
+</span></span><span style="display:flex;"><span>LAMBDA 200 OK thumbs/first.png
+</span></span><span style="display:flex;"><span>[2026-12-11 04:43:26 KST] get_object(Bucket=&#39;floci-photo-9dad9c6c2a2b&#39;, Key=&#39;thumbs/first.png&#39;)
+</span></span><span style="display:flex;"><span>PNG photos/first.png 128x80 -&gt; thumbs/first.png 32x20; pixels match
+</span></span></code></pre></div><p><code>LAMBDA 200 OK</code>는 함수 호출의 결과입니다. 마지막 줄은 별개의 검사입니다. 스크립트가 S3에서 <code>thumbs/first.png</code>를 받아 PNG를 열고 크기와 모든 RGB 픽셀을 예상한 축소본과 대조했습니다. 일치한 뒤에야 큐에서 메시지를 삭제했습니다.</p>
+<p>같은 VM에서 <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 읽기 권한을 거부하면 어디서 멈출까?</a>로 이어집니다. 두 실습이 끝나면 이번 자원만 지웁니다.</p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#run">어디에서 무엇을 실행하나?</a></li>
+    <li><a href="#verify">무엇을 확인하나?</a></li>
+    <li><a href="#result">실제 실행: 함수의 응답과 S3의 파일</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

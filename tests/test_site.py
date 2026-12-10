@@ -75,6 +75,26 @@ class PublishedSite(unittest.TestCase):
         self.assertIn('event', lesson_page.ids)
         self.assertIn('← 실습 목록', lesson_page.text)
 
+    def test_photo_series_in_order_with_evidence(self):
+        names = ['lab-01-s3-sqs.html', 'lab-02-thumbnail.html', 'lab-03-retry.html']
+        group = Page(ROOT / 'labs/index.html')
+        links = [urljoin(BASE + 'labs/', href) for href in group.links]
+        for name in names:
+            self.assertIn(BASE + name, links)
+        self.assertEqual(sorted(names, key=lambda n: links.index(BASE + n)), names)
+        trace = (ROOT / 'labs/photo-runtime/run.txt').read_text()
+        for name, image, verdict in zip(names[1:], ['lab02-flow.svg', 'lab03-flow.svg'],
+                ['PNG photos/first.png 128x80 -> thumbs/first.png 32x20; pixels match',
+                 'REDRIVE: same S3 event; source and DLQ empty']):
+            page = Page(ROOT / name)
+            self.assertIn('result', page.ids)
+            self.assertTrue(any(src.endswith(image) and alt for src, alt in page.images))
+            self.assertNotIn(BASE + name, [urljoin(BASE, u) for u, _ in page.category_links])
+            self.assertIn(verdict, trace)
+            self.assertIn(verdict, ''.join(page.text))
+        for marker in ('SAME KEY: function denied', 'OUTPUT BEFORE REDRIVE: 404', 'GUEST_LAB_EXIT=0'):
+            self.assertIn(marker, trace)
+
     def test_complete_service_catalog(self):
         name = 'aws-service-catalog.html'
         self.assertTrue((ROOT / name).is_file(), 'missing complete catalog')

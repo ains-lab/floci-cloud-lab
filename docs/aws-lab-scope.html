@@ -9,7 +9,7 @@
 <nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html" aria-current="page">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/">실습</a></nav></header>
 <main id="main">
 <div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 전체 문서 목록</a><header class="article-header"><p class="eyebrow">AWS 실습 범위</p><h1>Floci로 어디까지 AWS를 실습할 수 있을까?</h1><p class="article-description">S3 버킷·SQS 큐·DynamoDB 테이블 등 서비스별 실습 대상을 찾고, 여덟 가지 학습 목표별로 확인된 동작과 다음 실습을 구별합니다.</p></header><div class="article-content"><p><strong>지금 시작하기 좋은 실습은 ‘S3에 사진 한 장을 올리면 SQS에 그 사진의 이름이 도착하는가?’입니다.</strong> 파일을 올리고 다시 읽는 일, 큐 목록을 조회하는 일은 이미 확인했습니다. <a href="/floci-cloud-lab/lab-01-s3-sqs.html#event">첫 실습</a>에서는 큐로 전달된 객체 생성 알림의 버킷과 키까지 대조했습니다. Lambda나 실제 AWS 계정 없이도 이 차이를 배울 수 있습니다.<sup id="fnref:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup><sup id="fnref:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></p>
-<p>기준은 <code>aws-lab</code>에 설치한 <strong>Floci 2.6.0</strong>입니다. <a href="/floci-cloud-lab/install.html#connect">설치 기록</a>에는 한국 시각과 실제 출력이 있고, 이 문서에는 <strong>실습 계획과 통과 기준</strong>이 있습니다. 여기서 새 실습을 실행한 것은 아닙니다.</p>
+<p>기준은 <code>aws-lab</code>에 설치한 <strong>Floci 2.6.0</strong>입니다. <a href="/floci-cloud-lab/install.html#connect">설치 기록</a>에는 한국 시각과 실제 출력이 있고, 이 문서에는 <strong>실습 계획과 통과 기준</strong>이 있습니다. 클러스터에서 실행한 항목과 별도 VM에서 확인한 항목을 구별합니다.</p>
 <h2 id="이-표를-읽는-두-가지-기준">이 표를 읽는 두 가지 기준</h2>
 <ol>
 <li><strong>어떤 일을 배우는가?</strong> AWS 상품이 아니라 <strong>확인하려는 동작 하나</strong>를 분류합니다. 앱의 요청을 처리하는 일은 <em>연결·실행·데이터·조정</em>, 그 앱을 운영하는 일은 <em>구성·변경, 신원·권한, 관측·복구, 비용·거버넌스</em>로 나눕니다. 같은 S3라도 파일을 읽으면 ‘데이터’, 읽기 권한을 거부하면 ‘신원·권한’입니다. 복합 실습은 이 단위로 쪼갭니다.</li>
@@ -25,7 +25,7 @@
   <tbody>
       <tr>
           <td><strong>확인됨</strong></td>
-          <td>이 설치에서 실행한 명령과 결과가 남아 있습니다.</td>
+          <td>표시된 환경에서 실행한 명령과 결과가 남아 있습니다.</td>
       </tr>
       <tr>
           <td><strong>실습 후보</strong></td>
@@ -114,12 +114,12 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/lambda/">AWS Lambda</a></td>
           <td>함수 · 사진을 축소해 새 S3 객체로 저장</td>
-          <td><strong>조건부.</strong> 함수 코드가 실제로 돌려면 실행기가 필요합니다. 현재는 Docker 데몬이 없고, Kubernetes 실행기를 쓰려면 함수 Pod 권한과 통신 허용이 필요합니다.<sup id="fnref:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
+          <td><strong>조건부.</strong> 함수 코드가 실제로 돌려면 실행기가 필요합니다. 현재는 Docker 데몬이 없고, Kubernetes 실행기를 쓰려면 함수 Pod 권한과 통신 허용이 필요합니다.<sup id="fnref:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup> <strong>별도 VM에서 확인됨:</strong> <a href="/floci-cloud-lab/lab-02-thumbnail.html#result">실습 2 · 썸네일 생성</a>.</td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/iam/">AWS IAM</a></td>
           <td>사용자·정책 · 읽기 전용 사용자의 객체 삭제 거부</td>
-          <td>정책을 작성하는 것과 실제 요청을 거부하는 것은 다릅니다. <strong>거부 검증은 조건부:</strong> 별도 실습 구성에서 정책 집행을 켜야 합니다.<sup id="fnref:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup></td>
+          <td>정책을 작성하는 것과 실제 요청을 거부하는 것은 다릅니다. <strong>거부 검증은 조건부:</strong> 별도 실습 구성에서 정책 집행을 켜야 합니다.<sup id="fnref:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 확인한 것은 삭제가 아니라 함수의 <strong>읽기 거부</strong>입니다.</td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/ec2/">Amazon EC2</a></td>
@@ -150,7 +150,7 @@
       </tr>
       <tr>
           <td><strong>실행</strong> · 누가 입력을 결과로 바꾸나?</td>
-          <td><strong>조건부:</strong> Lambda에서 원본 사진으로 썸네일 생성. 현재는 함수 Pod를 만들 권한도 Docker 데몬도 없습니다.<sup id="fnref3:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
+          <td><strong>별도 VM에서 확인됨:</strong> <a href="/floci-cloud-lab/lab-02-thumbnail.html#result">실습 2 · 썸네일 생성</a>. 기존 클러스터에는 함수 실행기를 추가하지 않았습니다.<sup id="fnref3:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
           <td>함수 등록이나 <code>Invoke</code>의 HTTP 성공만으로는 부족합니다. 다른 키로 저장된 결과물을 내려받아 이미지 크기가 실제로 줄었는지 봅니다.</td>
       </tr>
       <tr>
@@ -182,13 +182,13 @@
       </tr>
       <tr>
           <td><strong>신원·권한</strong> · 같은 요청도 호출자에 따라 거부되나?</td>
-          <td><strong>조건부:</strong> 같은 S3 객체를 두 신원으로 읽어 허용과 거부 비교. IAM 정책 집행은 기본 꺼짐이고 <a href="install/values.yaml">설치 설정</a>에서도 켜지 않았습니다.<sup id="fnref1:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup></td>
+          <td><strong>별도 VM에서 확인됨:</strong> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 관리자는 원본을 읽고 함수는 거부됐습니다. IAM 정책 집행은 기본 꺼짐이고 <a href="install/values.yaml">설치 설정</a>에서도 켜지 않았습니다.<sup id="fnref1:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup></td>
           <td>정책을 저장한 것만으로는 부족합니다. 집행을 켠 별도 실습 구성에서 같은 객체를 읽었을 때 한쪽은 본문을, 다른 쪽은 <code>AccessDenied</code>를 받아야 합니다.</td>
       </tr>
       <tr>
           <td><strong>관측·복구</strong> · 어디서 멈췄고 되살릴 수 있나?</td>
-          <td><strong>실습 후보:</strong> CloudWatch Logs에서 요청 ID로 실패 로그 찾기. SQS에서는 반복 처리에 실패한 메시지를 별도 큐(DLQ)로 보내고 다시 처리하기.<sup id="fnref1:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup><sup id="fnref3:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
-          <td>로그를 직접 기록한 뒤 같은 ID로 검색합니다. 복구 실습은 같은 ID의 메시지가 실패 큐에 들어갔다가 원래 큐에서 다시 처리돼야 끝납니다.</td>
+          <td><strong>실습 후보:</strong> CloudWatch Logs에서 요청 ID로 실패 로그 찾기. <strong>별도 VM에서 확인됨:</strong> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 실패 큐(DLQ)의 알림을 되돌려 다시 처리했습니다.<sup id="fnref1:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup><sup id="fnref3:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
+          <td>로그를 직접 기록한 뒤 같은 ID로 검색합니다. 복구 실습은 같은 S3 이벤트 본문이 실패 큐에 들어갔다가 원래 큐에서 다시 처리돼야 끝납니다.</td>
       </tr>
       <tr>
           <td><strong>비용·거버넌스</strong> · 누구의 자원이고 무엇을 비용으로 보나?</td>
@@ -224,7 +224,7 @@
       </tr>
   </tbody>
 </table>
-<p>현재는 <code>ClusterIP</code>와 로컬 포트 포워딩을 사용하고 일반 Pod 트래픽은 <a href="install/isolation.yaml">기본 차단</a>합니다. 영구 볼륨이 없어 Pod 교체 뒤 데이터 보존도 전제하지 않습니다. Lambda를 다음에 다루려면 함수 Pod 실행 권한뿐 아니라 Floci와 함수 간 통신도 별도로 허용해야 합니다. 이 문서를 위해 권한이나 네트워크 정책을 바꾸지는 않았습니다.<sup id="fnref6:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></p>
+<p>현재는 <code>ClusterIP</code>와 로컬 포트 포워딩을 사용하고 일반 Pod 트래픽은 <a href="install/isolation.yaml">기본 차단</a>합니다. 영구 볼륨이 없어 Pod 교체 뒤 데이터 보존도 전제하지 않습니다. 여기서 Kubernetes 실행기로 Lambda를 다루려면 함수 Pod 실행 권한뿐 아니라 Floci와 함수 간 통신도 별도로 허용해야 합니다. 이 문서를 위해 권한이나 네트워크 정책을 바꾸지는 않았습니다.<sup id="fnref6:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></p>
 <h2 id="first-lab">첫 실습을 어디서 끝낼까?</h2>
 <p><a href="/floci-cloud-lab/lab-01-s3-sqs.html">실습 1 절차·화면·실행 결과</a>에서 아래 세 기준을 모두 확인했습니다.</p>
 <p>먼저 같은 실습 리전의 빈 버킷과 표준 큐를 만들고, 버킷에서 그 큐로 <code>s3:ObjectCreated:Put</code> 알림을 보내도록 설정합니다. <strong>알림 설정을 마친 뒤</strong> 파일을 올려야 이번 업로드를 관찰할 수 있습니다.<sup id="fnref4:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup></p>
@@ -233,7 +233,7 @@
 <li><strong>조정:</strong> 같은 실습의 큐에서 <code>Records</code> 안에 <strong>객체 생성 이벤트·버킷 이름·객체 키</strong>가 모두 일치하는 메시지를 찾습니다. 알림 설정 직후 오는 <code>s3:TestEvent</code>에는 <code>Records</code>가 없습니다. 그 메시지만 받았다면 아직 통과가 아닙니다.<sup id="fnref5:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup></li>
 <li><strong>정리:</strong> 받은 메시지를 처리한 뒤 이번에 만든 객체·버킷·큐만 지웁니다. 실행 직전 시각(KST), 실제 명령, 출력은 <a href="/floci-cloud-lab/build-log.html">구축 기록</a>에 남깁니다. 이 세 단계에 Lambda나 IAM 정책 변경은 필요하지 않습니다.</li>
 </ol>
-<p>이렇게 하면 <strong>S3 → SQS</strong> 하나만으로 데이터 저장과 서비스 간 전달을 따로 입증할 수 있습니다. 썸네일 생성과 권한 거부·재처리는 그 뒤의 별도 실습입니다.</p>
+<p>이렇게 하면 <strong>S3 → SQS</strong> 하나만으로 데이터 저장과 서비스 간 전달을 따로 입증할 수 있습니다. <a href="/floci-cloud-lab/lab-02-thumbnail.html#result">실습 2 · 썸네일 생성</a>와 <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 그다음 단계를 볼 수 있습니다.</p>
 <h2 id="근거-자료">근거 자료</h2>
 <p>아래는 설치 버전과 같은 리비전의 Floci 공식 문서입니다. 이 클러스터에서 나온 출력은 <a href="/floci-cloud-lab/install.html">설치 절차서</a>에서 확인할 수 있습니다.</p>
 <div class="footnotes" role="doc-endnotes">
