@@ -1,0 +1,28 @@
+[2026-12-11 06:12:47 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-2c2c1bc62f65
+[2026-12-11 06:12:47 KST] create_table {"TableName": "photo-2c2c1bc62f65", "KeySchema": [{"AttributeName": "photoId", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "photoId", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 06:12:47 KST] describe_table {"TableName": "photo-2c2c1bc62f65"}
+[2026-12-11 06:12:47 KST] put_item {"TableName": "photo-2c2c1bc62f65", "Item": {"photoId": {"S": "cover"}, "state": {"S": "approved"}}}
+[2026-12-11 06:12:47 KST] create_backup {"TableName": "photo-2c2c1bc62f65", "BackupName": "photo-2c2c1bc62f65"}
+[2026-12-11 06:12:47 KST] describe_backup {"BackupArn": "arn:aws:dynamodb:us-east-1:000000000000:table/photo-2c2c1bc62f65/backup/01796937046409-cd872b5b"}
+[2026-12-11 06:12:47 KST] delete_item {"TableName": "photo-2c2c1bc62f65", "Key": {"photoId": {"S": "cover"}}}
+[2026-12-11 06:12:47 KST] put_item {"TableName": "photo-2c2c1bc62f65", "Item": {"photoId": {"S": "later"}, "state": {"S": "new"}}}
+[2026-12-11 06:12:47 KST] restore_table_from_backup {"TargetTableName": "photo-2c2c1bc62f65-restore", "BackupArn": "arn:aws:dynamodb:us-east-1:000000000000:table/photo-2c2c1bc62f65/backup/01796937046409-cd872b5b"}
+[2026-12-11 06:12:47 KST] describe_table {"TableName": "photo-2c2c1bc62f65-restore"}
+[2026-12-11 06:12:47 KST] get_item {"TableName": "photo-2c2c1bc62f65-restore", "Key": {"photoId": {"S": "cover"}}, "ConsistentRead": true}
+[2026-12-11 06:12:47 KST] get_item {"TableName": "photo-2c2c1bc62f65-restore", "Key": {"photoId": {"S": "later"}}, "ConsistentRead": true}
+[2026-12-11 06:12:47 KST] get_item {"TableName": "photo-2c2c1bc62f65", "Key": {"photoId": {"S": "cover"}}, "ConsistentRead": true}
+[2026-12-11 06:12:47 KST] get_item {"TableName": "photo-2c2c1bc62f65", "Key": {"photoId": {"S": "later"}}, "ConsistentRead": true}
+RESULT: restored: cover=approved; later=absent
+RESULT: live: cover=absent; later=new
+PASS: restored table matches snapshot; live table retains subsequent changes
+[2026-12-11 06:12:47 KST] delete_table {"TableName": "photo-2c2c1bc62f65-restore"}
+[2026-12-11 06:12:47 KST] delete_backup {"BackupArn": "arn:aws:dynamodb:us-east-1:000000000000:table/photo-2c2c1bc62f65/backup/01796937046409-cd872b5b"}
+[2026-12-11 06:12:47 KST] delete_table {"TableName": "photo-2c2c1bc62f65"}
+[2026-12-11 06:12:47 KST] describe_table {"TableName": "photo-2c2c1bc62f65"}
+observed: ResourceNotFoundException
+[2026-12-11 06:12:47 KST] describe_table {"TableName": "photo-2c2c1bc62f65-restore"}
+observed: ResourceNotFoundException
+[2026-12-11 06:12:47 KST] describe_backup {"BackupArn": "arn:aws:dynamodb:us-east-1:000000000000:table/photo-2c2c1bc62f65/backup/01796937046409-cd872b5b"}
+observed: BackupNotFoundException
+CLEAN: backup and both tables absent
