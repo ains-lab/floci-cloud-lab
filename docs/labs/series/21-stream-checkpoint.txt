@@ -1,0 +1,28 @@
+[2026-12-11 06:19:30 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-b57ebc7783ea
+[2026-12-11 06:19:30 KST] create_stream {"StreamName": "photo-b57ebc7783ea", "ShardCount": 1}
+[2026-12-11 06:19:30 KST] describe_stream {"StreamName": "photo-b57ebc7783ea"}
+[2026-12-11 06:19:30 KST] create_table {"TableName": "photo-b57ebc7783ea", "KeySchema": [{"AttributeName": "shard", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "shard", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 06:19:30 KST] put_record {"StreamName": "photo-b57ebc7783ea", "PartitionKey": "gallery", "Data": "b'A'"}
+[2026-12-11 06:19:30 KST] put_record {"StreamName": "photo-b57ebc7783ea", "PartitionKey": "gallery", "Data": "b'B'"}
+[2026-12-11 06:19:30 KST] put_record {"StreamName": "photo-b57ebc7783ea", "PartitionKey": "gallery", "Data": "b'C'"}
+[2026-12-11 06:19:30 KST] get_shard_iterator {"StreamName": "photo-b57ebc7783ea", "ShardId": "shardId-000000000000", "ShardIteratorType": "TRIM_HORIZON"}
+[2026-12-11 06:19:30 KST] get_records ShardIterator=<omitted> Limit= 2
+[2026-12-11 06:19:30 KST] put_item {"TableName": "photo-b57ebc7783ea", "Item": {"shard": {"S": "shardId-000000000000"}, "seq": {"S": "1796937449667"}}}
+RESULT: first reader checked A and B; checkpoint saved at B
+[2026-12-11 06:19:31 KST] get_item {"TableName": "photo-b57ebc7783ea", "Key": {"shard": {"S": "shardId-000000000000"}}, "ConsistentRead": true}
+[2026-12-11 06:19:31 KST] get_shard_iterator {"StreamName": "photo-b57ebc7783ea", "ShardId": "shardId-000000000000", "ShardIteratorType": "AT_SEQUENCE_NUMBER", "StartingSequenceNumber": "1796937449667"}
+[2026-12-11 06:19:31 KST] get_records ShardIterator=<omitted> Limit= 1
+[2026-12-11 06:19:31 KST] get_shard_iterator {"StreamName": "photo-b57ebc7783ea", "ShardId": "shardId-000000000000", "ShardIteratorType": "AFTER_SEQUENCE_NUMBER", "StartingSequenceNumber": "1796937449667"}
+[2026-12-11 06:19:31 KST] get_records ShardIterator=<omitted> Limit= 1
+[2026-12-11 06:19:31 KST] put_item {"TableName": "photo-b57ebc7783ea", "Item": {"shard": {"S": "shardId-000000000000"}, "seq": {"S": "1796937449668"}}}
+RESULT: fresh reader: AT saved sequence = B; AFTER saved sequence = C
+[2026-12-11 06:19:31 KST] get_item {"TableName": "photo-b57ebc7783ea", "Key": {"shard": {"S": "shardId-000000000000"}}, "ConsistentRead": true}
+PASS: separate reader resumed after B and stored the producer sequence of C
+[2026-12-11 06:19:31 KST] delete_table {"TableName": "photo-b57ebc7783ea"}
+[2026-12-11 06:19:31 KST] delete_stream {"StreamName": "photo-b57ebc7783ea"}
+[2026-12-11 06:19:31 KST] describe_stream {"StreamName": "photo-b57ebc7783ea"}
+observed: ResourceNotFoundException
+[2026-12-11 06:19:31 KST] describe_table {"TableName": "photo-b57ebc7783ea"}
+observed: ResourceNotFoundException
+CLEAN: stream and checkpoint table absent
