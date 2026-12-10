@@ -1,0 +1,15 @@
+[2026-12-11 05:27:50 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-142d8b449bc3
+[2026-12-11 05:27:50 KST] create_bucket {"Bucket": "photo-142d8b449bc3"}
+[2026-12-11 05:27:50 KST] put_bucket_tagging {"Bucket": "photo-142d8b449bc3", "Tagging": {"TagSet": [{"Key": "Owner", "Value": "photo-lab"}]}}
+[2026-12-11 05:27:50 KST] get_bucket_tagging {"Bucket": "photo-142d8b449bc3"}
+tags: [{'Key': 'Owner', 'Value': 'photo-lab'}]
+[2026-12-11 05:27:50 KST] put_object photo-142d8b449bc3 photos/sample.bin bytes= 1048576
+[2026-12-11 05:27:50 KST] get_cost_and_usage {"TimePeriod": {"Start": "2026-12-10", "End": "2026-12-11"}, "Granularity": "DAILY", "Metrics": ["UnblendedCost"], "GroupBy": [{"Type": "DIMENSION", "Key": "SERVICE"}]}
+synthetic SERVICE: AmazonS3 0.0000007487 USD
+PASS: Owner tag round trip; S3 service cost has amount and USD unit
+[2026-12-11 05:27:50 KST] delete_object {"Bucket": "photo-142d8b449bc3", "Key": "photos/sample.bin"}
+[2026-12-11 05:27:50 KST] delete_bucket {"Bucket": "photo-142d8b449bc3"}
+[2026-12-11 05:27:50 KST] head_bucket {"Bucket": "photo-142d8b449bc3"}
+observed: 404
+CLEAN: sample object and bucket removed
