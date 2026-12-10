@@ -47,8 +47,8 @@ weight: 4
 |---|---|---|
 | [AWS Lambda](https://aws.amazon.com/ko/lambda/) | 함수 · 사진을 축소해 새 S3 객체로 저장 | **조건부.** 함수 코드가 실제로 돌려면 실행기가 필요합니다. 현재는 Docker 데몬이 없고, Kubernetes 실행기를 쓰려면 함수 Pod 권한과 통신 허용이 필요합니다.[^3] **별도 VM에서 확인됨:** [실습 2 · 썸네일 생성]({{< relref "lab-02-thumbnail.md#result" >}}). |
 | [AWS IAM](https://aws.amazon.com/ko/iam/) | 사용자·정책 · 읽기 전용 사용자의 객체 삭제 거부 | 정책을 작성하는 것과 실제 요청을 거부하는 것은 다릅니다. **거부 검증은 조건부:** 별도 실습 구성에서 정책 집행을 켜야 합니다.[^4] [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 확인한 것은 삭제가 아니라 함수의 **읽기 거부**입니다. |
-| [Amazon EC2](https://aws.amazon.com/ko/ec2/) | 인스턴스 · 목록 조회와 게스트 프로그램 실행 | `DescribeInstances`는 **실습 후보**입니다. `RunInstances`로 게스트를 띄우는 것은 Docker 데몬이 필요한 **조건부** 실습입니다.[^17][^3] |
-| [Amazon RDS](https://aws.amazon.com/ko/rds/) | DB 인스턴스 · 상태 조회와 SQL 접속 | `DescribeDBInstances`는 **실습 후보**입니다. DB 엔진을 띄우고 접속해 `SELECT 1`을 실행하는 것은 **조건부**입니다. 목록 응답만으로 SQL 접속까지 된 것은 아닙니다.[^13][^3] |
+| [Amazon EC2](https://aws.amazon.com/ko/ec2/) | 인스턴스 · 목록 조회와 게스트 프로그램 실행 | `DescribeInstances`에 실습 이름 필터를 걸어 빈 결과를 확인했습니다([실습 11]({{< relref "lab-11-api-boundaries.md#result" >}})). `RunInstances`로 게스트를 띄우는 것은 Docker 데몬이 필요한 **조건부** 실습입니다.[^17][^3] |
+| [Amazon RDS](https://aws.amazon.com/ko/rds/) | DB 인스턴스 · 상태 조회와 SQL 접속 | `DescribeDBInstances`에 실습 식별자 필터를 걸어 빈 결과를 확인했습니다([실습 11]({{< relref "lab-11-api-boundaries.md#result" >}})). DB 엔진을 띄우고 접속해 `SELECT 1`을 실행하는 것은 **조건부**입니다. 목록 응답만으로 SQL 접속까지 된 것은 아닙니다.[^13][^3] |
 
 ## 앱이 요청을 처리하는 일
 
@@ -73,7 +73,7 @@ weight: 4
 | 분야 | 이 환경에서 배울 수 있는 것 | 여기서 입증할 수 없는 것 |
 |---|---|---|
 | **컴퓨팅·DB** | EC2·RDS의 문서화된 관리 API로 자원 목록이나 설정을 다루는 것과, 그 자원 안에서 프로그램을 실행하는 일의 차이.[^1][^3] | EC2의 게스트 실행, RDS에 접속해 `SELECT`를 수행하는 실습은 **조건부**입니다. 현재 설치에는 해당 컨테이너를 실행할 Docker 데몬이 없습니다. DB 상태 조회가 SQL 성공을 뜻하지 않습니다.[^3][^13] |
-| **분석·AI** | Bedrock Runtime의 기본 고정 응답으로 SDK가 응답 형식을 처리하는지 확인하는 것은 **실습 후보**입니다.[^7] | 주어진 데이터로 Athena SQL 결과를 얻는 것은 DuckDB 보조 컨테이너가 필요한 **조건부** 실습입니다. Bedrock의 고정 응답으로 실제 모델의 답변 품질을 평가하는 것은 **범위 밖**입니다.[^7][^8] |
+| **분석·AI** | **확인됨:** Bedrock Runtime의 `InvokeModel`에서 서로 다른 질문의 고정 응답을 SDK로 읽었습니다([실습 11]({{< relref "lab-11-api-boundaries.md#result" >}})).[^7] | 주어진 데이터로 Athena SQL 결과를 얻는 것은 DuckDB 보조 컨테이너가 필요한 **조건부** 실습입니다. Bedrock의 고정 응답으로 실제 모델의 답변 품질을 평가하는 것은 **범위 밖**입니다.[^7][^8] |
 | **운영 환경의 보장** | 로컬 실패를 만들어 재시도와 복구 절차를 확인할 수 있습니다. | 실제 가용 영역 장애 때의 복구 시간, 리전 간 지연, 서비스 한도에서의 처리량, 실제 청구 금액은 **범위 밖**입니다. |
 
 현재는 `ClusterIP`와 로컬 포트 포워딩을 사용하고 일반 Pod 트래픽은 [기본 차단](install/isolation.yaml)합니다. 영구 볼륨이 없어 Pod 교체 뒤 데이터 보존도 전제하지 않습니다. 여기서 Kubernetes 실행기로 Lambda를 다루려면 함수 Pod 실행 권한뿐 아니라 Floci와 함수 간 통신도 별도로 허용해야 합니다. 이 문서를 위해 권한이나 네트워크 정책을 바꾸지는 않았습니다.[^3]

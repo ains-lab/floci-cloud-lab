@@ -1,0 +1,12 @@
+[2026-12-11 05:28:58 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-78fff73be43c
+[2026-12-11 05:28:59 KST] describe_instances {"Filters": [{"Name": "tag:Name", "Values": ["photo-78fff73be43c"]}]}
+EC2 matching reservations: 0
+[2026-12-11 05:28:59 KST] describe_db_instances {"Filters": [{"Name": "db-instance-id", "Values": ["photo-78fff73be43c"]}]}
+RDS matching instances: 0
+[2026-12-11 05:28:59 KST] invoke_model {"modelId": "anthropic.claude-3-haiku-20240307-v1:0", "contentType": "application/json", "accept": "application/json", "body": "{\"anthropic_version\": \"bedrock-2023-05-31\", \"max_tokens\": 32, \"messages\": [{\"role\": \"user\", \"content\": \"Name one color.\"}]}"}
+[2026-12-11 05:28:59 KST] invoke_model {"modelId": "anthropic.claude-3-haiku-20240307-v1:0", "contentType": "application/json", "accept": "application/json", "body": "{\"anthropic_version\": \"bedrock-2023-05-31\", \"max_tokens\": 32, \"messages\": [{\"role\": \"user\", \"content\": \"Name one animal.\"}]}"}
+reply A: Floci stub response
+reply B: Floci stub response
+PASS: EC2/RDS queries returned empty; two distinct inputs returned the same text
+CLEAN: read-only calls; no instance, database or model deployed

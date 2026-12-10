@@ -124,12 +124,12 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/ec2/">Amazon EC2</a></td>
           <td>인스턴스 · 목록 조회와 게스트 프로그램 실행</td>
-          <td><code>DescribeInstances</code>는 <strong>실습 후보</strong>입니다. <code>RunInstances</code>로 게스트를 띄우는 것은 Docker 데몬이 필요한 <strong>조건부</strong> 실습입니다.<sup id="fnref:13"><a href="#fn:13" class="footnote-ref" role="doc-noteref">13</a></sup><sup id="fnref1:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
+          <td><code>DescribeInstances</code>에 실습 이름 필터를 걸어 빈 결과를 확인했습니다(<a href="/floci-cloud-lab/lab-11-api-boundaries.html#result">실습 11</a>). <code>RunInstances</code>로 게스트를 띄우는 것은 Docker 데몬이 필요한 <strong>조건부</strong> 실습입니다.<sup id="fnref:13"><a href="#fn:13" class="footnote-ref" role="doc-noteref">13</a></sup><sup id="fnref1:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/rds/">Amazon RDS</a></td>
           <td>DB 인스턴스 · 상태 조회와 SQL 접속</td>
-          <td><code>DescribeDBInstances</code>는 <strong>실습 후보</strong>입니다. DB 엔진을 띄우고 접속해 <code>SELECT 1</code>을 실행하는 것은 <strong>조건부</strong>입니다. 목록 응답만으로 SQL 접속까지 된 것은 아닙니다.<sup id="fnref:14"><a href="#fn:14" class="footnote-ref" role="doc-noteref">14</a></sup><sup id="fnref2:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
+          <td><code>DescribeDBInstances</code>에 실습 식별자 필터를 걸어 빈 결과를 확인했습니다(<a href="/floci-cloud-lab/lab-11-api-boundaries.html#result">실습 11</a>). DB 엔진을 띄우고 접속해 <code>SELECT 1</code>을 실행하는 것은 <strong>조건부</strong>입니다. 목록 응답만으로 SQL 접속까지 된 것은 아닙니다.<sup id="fnref:14"><a href="#fn:14" class="footnote-ref" role="doc-noteref">14</a></sup><sup id="fnref2:11"><a href="#fn:11" class="footnote-ref" role="doc-noteref">11</a></sup></td>
       </tr>
   </tbody>
 </table>
@@ -214,7 +214,7 @@
       </tr>
       <tr>
           <td><strong>분석·AI</strong></td>
-          <td>Bedrock Runtime의 기본 고정 응답으로 SDK가 응답 형식을 처리하는지 확인하는 것은 <strong>실습 후보</strong>입니다.<sup id="fnref:16"><a href="#fn:16" class="footnote-ref" role="doc-noteref">16</a></sup></td>
+          <td><strong>확인됨:</strong> Bedrock Runtime의 <code>InvokeModel</code>에서 서로 다른 질문의 고정 응답을 SDK로 읽었습니다(<a href="/floci-cloud-lab/lab-11-api-boundaries.html#result">실습 11</a>).<sup id="fnref:16"><a href="#fn:16" class="footnote-ref" role="doc-noteref">16</a></sup></td>
           <td>주어진 데이터로 Athena SQL 결과를 얻는 것은 DuckDB 보조 컨테이너가 필요한 <strong>조건부</strong> 실습입니다. Bedrock의 고정 응답으로 실제 모델의 답변 품질을 평가하는 것은 <strong>범위 밖</strong>입니다.<sup id="fnref1:16"><a href="#fn:16" class="footnote-ref" role="doc-noteref">16</a></sup><sup id="fnref:17"><a href="#fn:17" class="footnote-ref" role="doc-noteref">17</a></sup></td>
       </tr>
       <tr>
