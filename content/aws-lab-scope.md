@@ -1,7 +1,7 @@
 ---
 title: Floci로 어디까지 AWS를 실습할 수 있을까?
 linkTitle: AWS 실습 범위
-description: 연결부터 비용까지 여덟 가지 학습 목표를 나누고, 현재 구성에서 확인한 일과 다음에 검증할 일을 구별합니다.
+description: S3 버킷·SQS 큐·DynamoDB 테이블 등 서비스별 실습 대상을 찾고, 여덟 가지 학습 목표별로 확인된 동작과 다음 실습을 구별합니다.
 weight: 4
 ---
 
@@ -20,6 +20,33 @@ weight: 4
 | **실습 후보** | 해당 버전 문서가 지원하며 현재 설정에서 시도할 수 있지만, 이 설치에서 성공을 확인하지 않았습니다. |
 | **조건부** | 지금 설정만으로는 목표를 확인할 수 없습니다. 필요한 권한·실행기·엔진을 따로 준비해야 합니다. |
 | **범위 밖** | 실제 AWS의 청구·성능·장애 보장처럼 에뮬레이터 결과로 판단할 수 없는 목표입니다. |
+
+## AWS 서비스별 실습 대상 {#service-catalog}
+
+**파일 한 장을 저장하려면 S3 버킷**, **그 파일을 처리할 일을 넘기려면 SQS 큐**, **사진별 처리 상태를 찾으려면 DynamoDB 테이블**부터 보세요. 아래의 서비스 이름은 AWS 공식 한국어 소개로 연결됩니다. 실습 장소는 AWS 계정이 아니라 로컬 Floci입니다. `PutObject` 같은 표기는 복사할 셸 명령이 아니라 해당 작업의 API 이름입니다.
+
+### 현재 구성에서 시작할 대상
+
+| AWS 서비스 | 실습할 자원 | 해 볼 일과 확인할 결과 |
+|---|---|---|
+| [Amazon S3](https://aws.amazon.com/ko/s3/) · 객체 저장 | 버킷 안의 객체 `hello.txt` | **확인됨.** `PutObject`로 올리고 `GetObject`로 내려받은 12바이트 파일이 원본과 일치했습니다. 객체와 버킷도 정리했습니다. [실제 명령·출력]({{< relref "install.md" >}})[^2] |
+| [Amazon SQS](https://aws.amazon.com/ko/sqs/) · 작업 대기열 | 표준 큐, 메시지 | **확인됨:** `ListQueues`로 목록 조회. **실습 후보:** 큐에 사진 ID를 보내고 `ReceiveMessage`로 같은 ID를 받은 뒤 메시지를 삭제합니다. [S3 알림으로 연결하기](#first-lab)[^10] |
+| [Amazon DynamoDB](https://aws.amazon.com/ko/dynamodb/) · 키 기반 저장 | 사진 ID를 키로 쓰는 테이블과 항목 | **실습 후보.** `PutItem`으로 처리 상태를 저장하고 `UpdateItem`으로 바꾼 뒤, `GetItem`으로 같은 사진 ID의 새 상태를 읽습니다.[^11] |
+| [Amazon SNS](https://aws.amazon.com/ko/sns/) · 여러 구독자에게 알림 | 토픽 하나와 SQS 큐 구독 두 개 | **실습 후보.** `Publish` 한 번으로 두 큐 **각각**에 같은 사진 ID가 도착하는지 봅니다. 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.[^14] |
+| [Amazon EventBridge](https://aws.amazon.com/ko/eventbridge/) · 조건에 따라 이벤트 전달 | 이벤트 버스, 규칙, 대상 SQS 큐 | **실습 후보.** 사진과 문서 이벤트를 하나씩 보냅니다. 사진 유형만 고르는 규칙을 두고, 대상 큐에서 어떤 이벤트를 받았는지 비교합니다.[^15] |
+| [Amazon API Gateway](https://aws.amazon.com/ko/api-gateway/) · HTTP 진입점 | REST API 경로 `GET /photos`, 모의 응답(`MOCK`) | **실습 후보.** 함수를 띄우지 않고도 경로를 배포한 뒤 직접 호출해 설정한 HTTP 상태 코드가 나오는지 봅니다.[^12] |
+| [AWS Systems Manager](https://aws.amazon.com/ko/systems-manager/) · 설정 보관 | Parameter Store의 문자열 `/lab/photos/max-width` | **실습 후보.** `PutParameter`로 테스트 값 `320`을 저장하고 `GetParameter`로 `320`을 읽습니다. 실제 비밀 값은 쓰지 않습니다.[^16] |
+| [Amazon CloudWatch](https://aws.amazon.com/ko/cloudwatch/) · 로그 조회 | 로그 그룹, 로그 스트림, 로그 이벤트 | **실습 후보.** `PutLogEvents`로 요청 ID가 든 로그를 직접 남기고 `FilterLogEvents`로 그 ID를 찾습니다. 앱 로그가 자동 수집됐다는 뜻은 아닙니다.[^9] |
+| [AWS CloudFormation](https://aws.amazon.com/ko/cloudformation/) · 자원 구성 자동화 | `AWS::SQS::Queue` 하나를 선언한 스택 | **실습 후보.** 스택을 만든 뒤 **SQS에서도** 큐가 조회되는지 확인합니다. 스택을 지운 뒤 같은 큐가 사라지는 것까지 봅니다.[^5] |
+
+### 추가 조건이 있는 대상
+
+| AWS 서비스 | 실습할 자원과 목표 | 지금 할 수 있는 일과 경계 |
+|---|---|---|
+| [AWS Lambda](https://aws.amazon.com/ko/lambda/) | 함수 · 사진을 축소해 새 S3 객체로 저장 | **조건부.** 함수 코드가 실제로 돌려면 실행기가 필요합니다. 현재는 Docker 데몬이 없고, Kubernetes 실행기를 쓰려면 함수 Pod 권한과 통신 허용이 필요합니다.[^3] |
+| [AWS IAM](https://aws.amazon.com/ko/iam/) | 사용자·정책 · 읽기 전용 사용자의 객체 삭제 거부 | 정책을 작성하는 것과 실제 요청을 거부하는 것은 다릅니다. **거부 검증은 조건부:** 별도 실습 구성에서 정책 집행을 켜야 합니다.[^4] |
+| [Amazon EC2](https://aws.amazon.com/ko/ec2/) | 인스턴스 · 목록 조회와 게스트 프로그램 실행 | `DescribeInstances`는 **실습 후보**입니다. `RunInstances`로 게스트를 띄우는 것은 Docker 데몬이 필요한 **조건부** 실습입니다.[^17][^3] |
+| [Amazon RDS](https://aws.amazon.com/ko/rds/) | DB 인스턴스 · 상태 조회와 SQL 접속 | `DescribeDBInstances`는 **실습 후보**입니다. DB 엔진을 띄우고 접속해 `SELECT 1`을 실행하는 것은 **조건부**입니다. 목록 응답만으로 SQL 접속까지 된 것은 아닙니다.[^13][^3] |
 
 ## 앱이 요청을 처리하는 일
 
@@ -76,3 +103,7 @@ weight: 4
 [^11]: [Floci 2.6.0 · dynamodb](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dynamodb.md)
 [^12]: [Floci 2.6.0 · api-gateway](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/api-gateway.md)
 [^13]: [Floci 2.6.0 · rds](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/rds.md)
+[^14]: [Floci 2.6.0 · SNS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md)
+[^15]: [Floci 2.6.0 · EventBridge](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/eventbridge.md)
+[^16]: [Floci 2.6.0 · Parameter Store](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssm.md)
+[^17]: [Floci 2.6.0 · EC2](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ec2.md)
