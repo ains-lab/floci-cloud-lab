@@ -49,6 +49,20 @@ class PublishedSite(unittest.TestCase):
             self.assertIn('TableOfContents', article.ids)
             self.assertTrue(any(x.startswith('#') and x != '#main' for x in article.links))
 
+    def test_complete_service_catalog(self):
+        name = 'aws-service-catalog.html'
+        self.assertTrue((ROOT / name).is_file(), 'missing complete catalog')
+        page = Page(ROOT / name)
+        prefix = 'https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/'
+        sources = [url for url in page.links if url.startswith(prefix) and 'index.md' not in url]
+        self.assertEqual(len(sources), 146)
+        self.assertEqual(len(set(sources)), 146, 'duplicate service entry')
+        for group in ('connect', 'run', 'data', 'coordinate', 'configure', 'protect', 'observe', 'govern'):
+            self.assertIn(group, page.ids)
+            self.assertIn('#' + group, page.links)
+        for entry in ('index.html', 'aws-lab-scope.html'):
+            self.assertIn(BASE + name, {urljoin(BASE, x) for x in Page(ROOT / entry).links})
+
     def test_install_guide(self):
         for source in ('index.html', 'build-log.html'):
             self.assertIn(BASE + 'install.html', {urljoin(BASE, x) for x in Page(ROOT / source).links})

@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="Floci 2.6.0의 공식 목록을 여덟 가지 역할로 나눴습니다. 서비스 이름으로 대표 호출과 실습 대상을 찾을 수 있습니다."><title>Floci에서 실습할 AWS 서비스·API 146개 전체 목록 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html" aria-current="page">146개 전체 목록</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">146개 전체 목록</p><h1>Floci에서 실습할 AWS 서비스·API 146개 전체 목록</h1><p class="article-description">Floci 2.6.0의 공식 목록을 여덟 가지 역할로 나눴습니다. 서비스 이름으로 대표 호출과 실습 대상을 찾을 수 있습니다.</p></header><div class="article-content"><p>사진을 <strong>저장</strong>하려면 <a href="#data">데이터</a>에서 S3를, 업로드 소식을 <strong>전달</strong>하려면 <a href="#coordinate">조정</a>에서 SQS를, 그 소식에 따라 함수를 <strong>실행</strong>하려면 <a href="#run">실행</a>에서 Lambda를 찾으세요. 서비스 이름을 누르면 이 환경에 설치한 버전의 Floci 문서로 이동합니다.</p>
+<h2 id="count">무엇을 하나로 세었나?</h2>
+<p><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/index.md#service-matrix">Floci 2.6.0 공식 지원표(Service Matrix)</a>의 <strong>한 행을 한 항목</strong>으로 셌습니다. 그래서 DynamoDB와 DynamoDB Streams는 두 항목이고, API Gateway v1과 v2도 따로 나옵니다. <strong>146은 독립된 AWS 제품 수나 이 클러스터에서 성공한 실습 수가 아닙니다.</strong> 표의 ‘원본 번호’는 공식 표의 행 순서입니다.</p>
+<p><strong>실행 기록이 있는 동작은 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회입니다.</strong> <a href="/floci-cloud-lab/install.html#connect">명령과 실제 출력</a>에서 확인할 수 있습니다. 아래에서 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 <strong>실습 후보</strong>입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 <a href="/floci-cloud-lab/aws-lab-scope.html#service-catalog">대표 서비스 13개와 구성 조건</a>부터 보세요.</p>
+<h2 id="groups">분류 기준과 항목 수</h2>
+<p><strong>분류 질문은 ‘이 항목의 대표 실습이 맡는 일은 무엇인가?’입니다.</strong> 앱이 요청을 처리할 때 하는 네 가지 일과, 그 앱을 운영할 때 하는 네 가지 일로 나눴습니다. 여러 역할이 있는 제품도 아래에 고른 <em>대상과 동작</em>을 기준으로 한 곳에만 넣습니다. 조회(<code>Get…</code>)라는 동사가 같아도 읽은 것이 로그면 <strong>관측·복구</strong>, 사용 권한이면 <strong>신원·권한</strong>, 업무 데이터면 <strong>데이터</strong>입니다.</p>
+<p>예를 들어 DynamoDB는 항목의 값을 저장하므로 <strong>데이터</strong>, DynamoDB Streams는 값이 바뀐 사실을 소비자에게 전달하므로 <strong>조정</strong>입니다. CloudFormation은 자원을 만들고 바꾸는 도구라 <strong>구성·변경</strong>, CloudTrail은 누가 무엇을 바꿨는지 기록하는 도구라 <strong>관측·복구</strong>입니다. 이 분류는 AWS의 상품 분류가 아니라 실습을 찾기 위한 색인입니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>누구의 일</th>
+          <th>분류 바로가기</th>
+          <th>구분 기준</th>
+          <th style="text-align: right">항목 수</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>앱</td>
+          <td><a href="#connect">연결</a></td>
+          <td>요청이 도달할 주소·경로·접속점을 정한다.</td>
+          <td style="text-align: right">13</td>
+      </tr>
+      <tr>
+          <td>앱</td>
+          <td><a href="#run">실행</a></td>
+          <td>함수·인스턴스·작업·모델에 계산을 맡기거나 그 실행 환경을 다룬다.</td>
+          <td style="text-align: right">25</td>
+      </tr>
+      <tr>
+          <td>앱</td>
+          <td><a href="#data">데이터</a></td>
+          <td>업무 데이터를 보관·이동하거나 질의해서 값을 얻는다.</td>
+          <td style="text-align: right">25</td>
+      </tr>
+      <tr>
+          <td>앱</td>
+          <td><a href="#coordinate">조정</a></td>
+          <td>이벤트나 메시지로 다음 작업·수신자·실행 시점을 정한다.</td>
+          <td style="text-align: right">17</td>
+      </tr>
+      <tr>
+          <td>운영</td>
+          <td><a href="#configure">구성·변경</a></td>
+          <td>설정값·배포물·배포 절차를 만들거나 바꾼다.</td>
+          <td style="text-align: right">12</td>
+      </tr>
+      <tr>
+          <td>운영</td>
+          <td><a href="#protect">신원·권한</a></td>
+          <td>접근 주체·허용 범위·보호 수단을 다루거나 보안 위협을 점검한다.</td>
+          <td style="text-align: right">26</td>
+      </tr>
+      <tr>
+          <td>운영</td>
+          <td><a href="#observe">관측·복구</a></td>
+          <td>운영 증거를 남기고 상태를 살피거나 장애·복구에 대비한다.</td>
+          <td style="text-align: right">11</td>
+      </tr>
+      <tr>
+          <td>운영</td>
+          <td><a href="#govern">비용·거버넌스</a></td>
+          <td>계정·조직 전체의 자원 목록, 운영 기준, 비용을 관리한다.</td>
+          <td style="text-align: right">17</td>
+      </tr>
+      <tr>
+          <td></td>
+          <td><strong>합계</strong></td>
+          <td><strong>중복 없이 원본 전체</strong></td>
+          <td style="text-align: right"><strong>146</strong></td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="connect">연결 · 13개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">053</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/connect.md">Amazon Connect</a></td>
+          <td><code>DescribeInstance</code></td>
+          <td>고객 문의를 받는 연락 센터 인스턴스 정보 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">012</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/api-gateway.md">API Gateway v1</a></td>
+          <td><code>GetRestApis</code></td>
+          <td>요청을 받을 REST API 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">013</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/api-gateway.md?plain=1#L892">API Gateway v2</a></td>
+          <td><code>GetRoutes</code></td>
+          <td>HTTP API에서 메서드와 경로별 라우트 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">094</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/appsync.md">AppSync</a></td>
+          <td><code>GetGraphqlApi</code></td>
+          <td>클라이언트가 호출할 GraphQL API 주소 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">130</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudmap.md">Cloud Map</a></td>
+          <td><code>GetService</code></td>
+          <td>서비스 검색에 등록한 이름과 네임스페이스 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">124</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudfront.md">CloudFront</a></td>
+          <td><code>GetDistributionConfig</code></td>
+          <td>콘텐츠 배포의 원본과 캐시 경로 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">082</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ec2-instance-connect.md">EC2 Instance Connect</a></td>
+          <td><code>SendSSHPublicKey</code></td>
+          <td>실습 인스턴스에 임시 SSH 공개 키 전달. 실제 접속에는 게스트 필요</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">101</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/elb-classic.md">ELB Classic (v1)</a></td>
+          <td><code>DescribeInstanceHealth</code></td>
+          <td>클래식 로드 밸런서가 반환하는 인스턴스 상태 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">100</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/elb.md">ELB v2</a></td>
+          <td><code>DescribeLoadBalancers</code></td>
+          <td>v2 로드 밸런서의 유형과 주소 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">020</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/globalaccelerator.md">Global Accelerator</a></td>
+          <td><code>DescribeAccelerator</code></td>
+          <td>트래픽 진입점인 가속기의 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">145</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iot.md">IoT Core</a></td>
+          <td><code>CreateThing</code></td>
+          <td>연결할 테스트 기기의 이름과 속성을 레지스트리에 등록</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">127</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/route53resolver.md">Route 53 Resolver</a></td>
+          <td><code>GetResolverEndpoint</code></td>
+          <td>DNS 질의를 전달할 리졸버 엔드포인트 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">126</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/route53.md">Route53</a></td>
+          <td><code>GetHostedZone</code></td>
+          <td>DNS 레코드를 담는 호스팅 영역 확인</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="run">실행 · 25개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">095</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/bedrock.md">Amazon Bedrock</a></td>
+          <td><code>ListFoundationModels</code></td>
+          <td>호출 대상으로 표시되는 기반 모델 목록 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">128</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sagemaker.md">Amazon SageMaker</a></td>
+          <td><code>DescribeModel</code></td>
+          <td>배포할 모델의 컨테이너·모델 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">104</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/applicationautoscaling.md">Application Auto Scaling</a></td>
+          <td><code>DescribeScalableTargets</code></td>
+          <td>앱에서 자동으로 늘리거나 줄일 용량 항목 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">103</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/autoscaling.md">Auto Scaling</a></td>
+          <td><code>DescribeAutoScalingGroups</code></td>
+          <td>인스턴스 그룹의 최소·최대·희망 용량 비교</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">107</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/batch.md">AWS Batch</a></td>
+          <td><code>DescribeJobQueues</code></td>
+          <td>배치 작업이 실행을 기다릴 작업 큐 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">098</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/bedrock-agentcore.md?plain=1#L145">Bedrock AgentCore</a></td>
+          <td><code>InvokeAgentRuntime</code></td>
+          <td>호출이 돌려주는 고정 응답 확인. 에이전트는 실행되지 않음</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">097</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/bedrock-agentcore.md">Bedrock AgentCore Control</a></td>
+          <td><code>GetAgentRuntime</code></td>
+          <td>등록한 에이전트 실행 환경의 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">096</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/bedrock-runtime.md">Bedrock Runtime</a></td>
+          <td><code>Converse</code></td>
+          <td>기본 모드의 고정 응답 형식 확인. 실제 모델 추론은 아님</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">134</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/comprehend.md">Comprehend</a></td>
+          <td><code>DetectSentiment</code></td>
+          <td>감정 분석 응답의 필드 확인. 기본값은 고정 응답</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">081</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ec2.md">EC2</a></td>
+          <td><code>DescribeInstances</code></td>
+          <td>인스턴스 목록과 상태 확인. 게스트 프로그램 실행은 별도 조건</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">079</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ecs.md">ECS</a></td>
+          <td><code>DescribeTaskDefinition</code></td>
+          <td>컨테이너 작업의 이미지·실행 설정 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">099</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/eks.md">EKS</a></td>
+          <td><code>DescribeCluster</code></td>
+          <td>Kubernetes 클러스터 설정 조회. Pod 구동 증거와 구별</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">075</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/emr.md">EMR</a></td>
+          <td><code>DescribeStep</code></td>
+          <td>EMR 클러스터에 제출한 처리 단계의 상태 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">076</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/emr-containers.md">EMR on EKS</a></td>
+          <td><code>DescribeVirtualCluster</code></td>
+          <td>데이터 처리 작업이 올라갈 가상 클러스터 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">077</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/emr-serverless.md">EMR Serverless</a></td>
+          <td><code>GetJobRun</code></td>
+          <td>서버리스 작업의 상태 조회. 기본 모드의 성공은 Spark 실행 증거가 아님</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">009</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda.md">Lambda</a></td>
+          <td><code>GetFunctionConfiguration</code></td>
+          <td>함수 설정 조회. 함수 코드 실행에는 별도 실행기가 필요</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">010</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda-microvms.md">Lambda MicroVMs</a></td>
+          <td><code>ListMicrovmImages</code></td>
+          <td>MicroVM에 쓸 이미지 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">011</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lambda-web-functions.md">Lambda Web Functions</a></td>
+          <td><code>ListWebFunctionRevisions</code></td>
+          <td>웹 함수에 등록된 코드 리비전 비교</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">083</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lightsail.md">Lightsail</a></td>
+          <td><code>create-instances</code></td>
+          <td>경량 인스턴스 생성 요청 살펴보기. 일부 자원은 미구현 오류를 반환</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">024</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/kinesisanalytics.md">Managed Service for Apache Flink</a></td>
+          <td><code>DescribeApplication</code></td>
+          <td>스트림을 처리할 Flink 애플리케이션의 설정·상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">135</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/rekognition.md">Rekognition</a></td>
+          <td><code>DetectLabels</code></td>
+          <td>이미지 라벨 응답의 구조 확인. 기본값은 모의 라벨</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">129</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sagemaker.md?plain=1#L91">SageMaker Runtime</a></td>
+          <td><code>POST /endpoints/{EndpointName}/invocations</code></td>
+          <td>호스팅 엔드포인트 호출. 실제 추론에는 모델 컨테이너 필요</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">133</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/textract.md">Textract</a></td>
+          <td><code>DetectDocumentText</code></td>
+          <td>고정 응답에서 문서 글자 블록 읽기. 실제 OCR은 아님</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">137</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/transcribe.md">Transcribe</a></td>
+          <td><code>GetTranscriptionJob</code></td>
+          <td>음성 변환 작업의 상태 확인. 실제 전사는 하지 않음</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">136</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/translate.md">Translate</a></td>
+          <td><code>TranslateText</code></td>
+          <td>번역 응답의 필드 확인. 기본 설정은 입력 문장을 그대로 반환</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="data">데이터 · 25개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">065</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/athena.md">Athena</a></td>
+          <td><code>GetNamedQuery</code></td>
+          <td>이름을 붙여 저장한 SQL 질의문 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">058</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dsql.md">Aurora DSQL</a></td>
+          <td><code>GetCluster</code></td>
+          <td>분산 SQL 클러스터 정보 조회. SQL 접속에는 백엔드 필요</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">125</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudfront.md?plain=1#L569">CloudFront KeyValueStore</a></td>
+          <td><code>GetKey</code></td>
+          <td>엣지 키-값 저장소에서 키로 값 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">144</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/datasync.md">DataSync</a></td>
+          <td><code>DescribeTask</code></td>
+          <td>파일 복사 작업의 원본·대상 위치 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">070</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dms.md">DMS</a></td>
+          <td><code>DescribeEndpoints</code></td>
+          <td>데이터 이전에 쓸 원본·대상 엔드포인트 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">069</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/docdb.md">DocumentDB</a></td>
+          <td><code>DescribeDBClusters</code></td>
+          <td>문서 데이터베이스 클러스터 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">007</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dynamodb.md">DynamoDB</a></td>
+          <td><code>PutItem</code> · <code>GetItem</code></td>
+          <td>사진 ID로 처리 상태를 저장하고 다시 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">080</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/efs.md">EFS</a></td>
+          <td><code>DescribeFileSystems</code></td>
+          <td>공유 파일시스템의 ID와 상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">056</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/elasticache.md">ElastiCache</a></td>
+          <td><code>DescribeReplicationGroups</code></td>
+          <td>캐시 복제 그룹 구성 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">066</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/glue.md">Glue</a></td>
+          <td><code>GetTable</code></td>
+          <td>데이터 카탈로그에서 테이블의 컬럼과 저장 위치 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">146</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iot.md?plain=1#L191">IoT Data</a></td>
+          <td><code>GetThingShadow</code></td>
+          <td>기기 섀도에 저장된 상태 문서 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">057</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/memorydb.md">MemoryDB</a></td>
+          <td><code>DescribeClusters</code></td>
+          <td>인메모리 데이터베이스 클러스터 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">068</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/neptune.md">Neptune</a></td>
+          <td><code>DescribeDBClusters</code></td>
+          <td>그래프 데이터베이스 클러스터 정보 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">091</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/opensearch.md">OpenSearch</a></td>
+          <td><code>DescribeDomain</code></td>
+          <td>검색 인덱스를 운영할 도메인의 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">071</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/quicksight.md">QuickSight</a></td>
+          <td><code>DescribeDashboard</code></td>
+          <td>분석 대시보드의 정의와 상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">059</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/rds.md">RDS</a></td>
+          <td><code>DescribeDBInstances</code></td>
+          <td>DB 인스턴스 상태 조회. 실제 SQL 접속에는 DB 엔진 필요</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">060</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/rds-data.md">RDS Data API</a></td>
+          <td><code>ExecuteStatement</code></td>
+          <td>실행 중인 호환 DB를 전제로 HTTP API에서 SQL 결과 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">072</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/redshift.md">Redshift</a></td>
+          <td><code>DescribeClusters</code></td>
+          <td>데이터 웨어하우스 클러스터 정보 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">073</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/redshift-data.md">Redshift Data API</a></td>
+          <td><code>DescribeStatement</code></td>
+          <td>요청 ID로 SQL 문의 처리 상태 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">074</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/redshift-serverless.md">Redshift Serverless</a></td>
+          <td><code>GetWorkgroup</code></td>
+          <td>서버리스 데이터 웨어하우스 작업 그룹 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">004</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">S3</a></td>
+          <td><code>PutObject</code> · <code>GetObject</code></td>
+          <td>파일을 올린 뒤 내려받아 원본과 비교. <strong>이 설치에서 확인됨</strong></td>
+      </tr>
+      <tr>
+          <td style="text-align: right">006</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3tables.md">S3 Tables</a></td>
+          <td><code>GetTable</code></td>
+          <td>테이블 버킷 안의 테이블과 저장 위치 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">005</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3vectors.md">S3 Vectors</a></td>
+          <td><code>QueryVectors</code></td>
+          <td>벡터 인덱스에서 입력 벡터와 가까운 항목 찾기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">061</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/timestream-influxdb.md">Timestream for InfluxDB</a></td>
+          <td><code>GetDbInstance</code></td>
+          <td>시계열 데이터를 담을 InfluxDB 인스턴스 정보 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">143</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/transfer.md">Transfer Family</a></td>
+          <td><code>DescribeServer</code></td>
+          <td>파일 전송 서버의 프로토콜과 상태 조회</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="coordinate">조정 · 17개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">054</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/appintegrations.md">Amazon AppIntegrations</a></td>
+          <td><code>GetEventIntegration</code></td>
+          <td>외부 이벤트를 앱에 전달하는 통합 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">063</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/amazonmq.md">Amazon MQ</a></td>
+          <td><code>DescribeBroker</code></td>
+          <td>메시지를 전달할 브로커 구성 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">078</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/firehose.md">Data Firehose</a></td>
+          <td><code>DescribeDeliveryStream</code></td>
+          <td>레코드를 묶어 전달할 스트림의 목적지 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">008</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dynamodb.md?plain=1#L160">DynamoDB Streams</a></td>
+          <td><code>GetRecords</code></td>
+          <td>테이블 변경을 켠 뒤 스트림에서 변경 레코드 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">032</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/eventbridge.md">EventBridge</a></td>
+          <td><code>DescribeRule</code></td>
+          <td>어떤 이벤트를 전달할지 정하는 규칙 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">035</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/pipes.md">EventBridge Pipes</a></td>
+          <td><code>DescribePipe</code></td>
+          <td>파이프의 이벤트 원본과 전달 대상 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">034</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/scheduler.md">EventBridge Scheduler</a></td>
+          <td><code>GetSchedule</code></td>
+          <td>예약한 시각과 호출 대상 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">033</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/eventbridgev2.md">EventBridge V2</a></td>
+          <td><code>DescribeSubscriber</code></td>
+          <td>v2 이벤트 버스에 등록한 구독자의 필터 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">023</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/kinesis.md">Kinesis</a></td>
+          <td><code>PutRecord</code> · <code>GetRecords</code></td>
+          <td>스트림에 보낸 이벤트를 소비자 쪽에서 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">062</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/msk.md">MSK</a></td>
+          <td><code>DescribeCluster</code></td>
+          <td>Kafka 이벤트를 중계할 클러스터의 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">064</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/mwaa.md">MWAA</a></td>
+          <td><code>GetEnvironment</code></td>
+          <td>Airflow 워크플로를 관리할 환경 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">089</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ses.md">SES</a></td>
+          <td><code>GetTemplate</code></td>
+          <td>메일 알림에 쓸 제목·본문 템플릿 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">090</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ses.md?plain=1#L318">SES v2</a></td>
+          <td><code>GetEmailIdentity</code></td>
+          <td>v2 메일 API에서 발신 주소나 도메인의 검증 상태 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">003</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md">SNS</a></td>
+          <td><code>ListSubscriptionsByTopic</code></td>
+          <td>토픽별 알림 구독자 목록 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">002</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">SQS</a></td>
+          <td><code>ListQueues</code></td>
+          <td>표준 큐 목록 조회. <strong>이 설치에서 확인됨</strong></td>
+      </tr>
+      <tr>
+          <td style="text-align: right">028</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/step-functions.md">Step Functions</a></td>
+          <td><code>DescribeStateMachine</code></td>
+          <td>단계별 작업 순서를 정의한 상태 머신 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">029</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/swf.md">SWF</a></td>
+          <td><code>DescribeWorkflowType</code></td>
+          <td>등록한 워크플로 유형과 버전 조회</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="configure">구성·변경 · 12개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">092</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/appconfig.md">AppConfig</a></td>
+          <td><code>ListConfigurationProfiles</code></td>
+          <td>앱 환경에 배포할 설정 프로필 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">093</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/appconfig.md?plain=1#L90">AppConfigData</a></td>
+          <td><code>GetLatestConfiguration</code></td>
+          <td>설정 세션에서 앱이 받아갈 최신 설정 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">031</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudcontrol.md">Cloud Control API</a></td>
+          <td><code>GetResource</code></td>
+          <td>자원 유형과 식별자로 선언한 속성 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">030</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudformation.md">CloudFormation</a></td>
+          <td><code>DescribeStacks</code></td>
+          <td>템플릿으로 만든 스택 상태를 실제 생성 자원과 대조</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">123</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/codeartifact.md">CodeArtifact</a></td>
+          <td><code>ListRepositories</code></td>
+          <td>빌드에 필요한 패키지 저장소 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">106</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/codebuild.md">CodeBuild</a></td>
+          <td><code>BatchGetProjects</code></td>
+          <td>빌드 프로젝트의 소스·환경 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">108</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/codedeploy.md">CodeDeploy</a></td>
+          <td><code>GetApplication</code></td>
+          <td>코드 배포 대상 애플리케이션 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">122</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/codegurureviewer.md">CodeGuru Reviewer</a></td>
+          <td><code>DescribeRepositoryAssociation</code></td>
+          <td>코드 검토에 연결된 저장소 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">109</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/codepipeline.md">CodePipeline</a></td>
+          <td><code>StartPipelineExecution</code></td>
+          <td>실습용 파이프라인을 시작하고 실행 ID로 진행 단계 찾기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">085</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ecr.md">ECR</a></td>
+          <td><code>DescribeRepositories</code></td>
+          <td>배포용 컨테이너 이미지를 둘 저장소 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">105</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/elastic-beanstalk.md">Elastic Beanstalk</a></td>
+          <td><code>DescribeApplicationVersions</code></td>
+          <td>환경에 배포할 애플리케이션 버전 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">001</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssm.md">SSM</a></td>
+          <td><code>GetParameter</code></td>
+          <td>설정 이름으로 Parameter Store 값을 읽기</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="protect">신원·권한 · 26개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">084</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/acm.md">ACM</a></td>
+          <td><code>DescribeCertificate</code></td>
+          <td>테스트 인증서의 도메인과 상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">052</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/detective.md">Amazon Detective</a></td>
+          <td><code>ListGraphs</code></td>
+          <td>보안 조사용 행동 그래프 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">049</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/inspector2.md">Amazon Inspector</a></td>
+          <td><code>BatchGetAccountStatus</code></td>
+          <td>계정별 검사 활성 상태 확인. 실제 취약점 스캔은 아님</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">048</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/macie2.md">Amazon Macie</a></td>
+          <td><code>GetMacieSession</code></td>
+          <td>민감 데이터 탐지 서비스의 활성 상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">050</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/verifiedpermissions.md">Amazon Verified Permissions</a></td>
+          <td><code>GetPolicyStore</code></td>
+          <td>인가 정책을 담는 저장소 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">111</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/network-firewall.md">AWS Network Firewall</a></td>
+          <td><code>DescribeFirewallPolicy</code></td>
+          <td>네트워크 방화벽 정책에 연결된 규칙 그룹 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">016</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iam.md?plain=1#L12">AWS Sign-In</a></td>
+          <td><code>AuthorizeOAuth2Access</code></td>
+          <td>로컬 CLI 로그인에서 동의 후 인증 코드가 발급되는 흐름 살펴보기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">110</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/signer.md">AWS Signer</a></td>
+          <td><code>GetSigningProfile</code></td>
+          <td>배포물 서명에 쓰는 프로필 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">022</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudhsmv2.md">CloudHSM v2</a></td>
+          <td><code>DescribeClusters</code></td>
+          <td>하드웨어 보안 모듈 클러스터 정보 조회. 실제 보안 하드웨어 검증은 제외</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">018</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cognito.md">Cognito</a></td>
+          <td><code>ListUserPools</code></td>
+          <td>앱 사용자를 관리하는 사용자 풀 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">019</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cognitoidentity.md">Cognito Identity</a></td>
+          <td><code>DescribeIdentityPool</code></td>
+          <td>앱 사용자의 AWS 자격 증명에 쓰이는 자격 증명 풀 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">041</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/guardduty.md">GuardDuty</a></td>
+          <td><code>ListDetectors</code></td>
+          <td>위협 탐지기 목록 조회. 실제 트래픽 분석과 구분</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">014</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iam.md">IAM</a></td>
+          <td><code>ListRoles</code></td>
+          <td>로컬 계정에 만든 역할 목록 조회. 정책 집행은 별도 설정</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">043</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/access-analyzer.md">IAM Access Analyzer</a></td>
+          <td><code>GetAnalyzer</code></td>
+          <td>권한 분석기 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">044</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssoadmin.md">IAM Identity Center (SSO Admin)</a></td>
+          <td><code>DescribePermissionSet</code></td>
+          <td>계정에 할당할 권한 집합 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">046</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssoportal.md">IAM Identity Center Access Portal</a></td>
+          <td><code>ListAccountRoles</code></td>
+          <td>접근 포털에서 선택할 수 있는 계정 역할 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">045</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ssooidc.md">IAM Identity Center OIDC</a></td>
+          <td><code>RegisterClient</code></td>
+          <td>로그인 토큰을 요청할 로컬 OIDC 클라이언트 등록</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">047</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/identitystore.md">Identity Store</a></td>
+          <td><code>DescribeGroup</code></td>
+          <td>디렉터리에 등록한 그룹 정보 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">021</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/kms.md">KMS</a></td>
+          <td><code>DescribeKey</code></td>
+          <td>암호화 키의 용도와 상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">067</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/lakeformation.md">Lake Formation</a></td>
+          <td><code>ListPermissions</code></td>
+          <td>데이터 레이크 자원에 부여한 권한 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">025</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/payment-cryptography.md">Payment Cryptography</a></td>
+          <td><code>GetKey</code></td>
+          <td>결제 암호화용 테스트 키의 용도 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">026</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/payment-cryptography-data.md">Payment Cryptography data plane</a></td>
+          <td><code>GenerateMac</code> · <code>VerifyMac</code></td>
+          <td>테스트 메시지의 인증 코드를 만든 뒤 검증</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">027</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/secrets-manager.md">Secrets Manager</a></td>
+          <td><code>GetSecretValue</code></td>
+          <td>가짜 비밀 값만 저장하고 이름으로 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">051</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/securityhub.md">Security Hub</a></td>
+          <td><code>DescribeHub</code></td>
+          <td>보안 결과를 모으는 허브 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">015</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sts.md">STS</a></td>
+          <td><code>GetCallerIdentity</code></td>
+          <td>요청을 보낸 로컬 주체의 계정과 ARN 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">102</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/wafv2.md">WAF v2</a></td>
+          <td><code>GetWebACL</code></td>
+          <td>웹 요청을 허용하거나 차단할 규칙 목록 읽기</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="observe">관측·복구 · 11개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">055</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dlm.md">Amazon Data Lifecycle Manager</a></td>
+          <td><code>GetLifecyclePolicy</code></td>
+          <td>스냅샷 보존·생성 정책 확인. 복구 성공과는 별개</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">120</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/backup.md">AWS Backup</a></td>
+          <td><code>ListBackupVaults</code></td>
+          <td>복구 지점을 담는 백업 보관소 목록 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">131</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/config.md">AWS Config</a></td>
+          <td><code>DescribeConfigRuleEvaluationStatus</code></td>
+          <td>자원 구성 규칙의 평가 상태 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">121</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/fis.md">AWS FIS</a></td>
+          <td><code>GetExperiment</code></td>
+          <td>장애 실험의 기록과 상태 조회. 실제 장애 유발과 구분</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">132</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudtrail.md">CloudTrail</a></td>
+          <td><code>DescribeTrails</code></td>
+          <td>API 호출 이력을 남길 추적 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">037</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudwatch.md">CloudWatch Logs</a></td>
+          <td><code>GetLogEvents</code></td>
+          <td>로그 스트림에 남긴 메시지 읽기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">038</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudwatch.md?plain=1#L431">CloudWatch Metrics</a></td>
+          <td><code>GetMetricStatistics</code></td>
+          <td>기록한 지표를 시간 구간별로 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">036</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/oam.md">CloudWatch OAM</a></td>
+          <td><code>ListSinks</code></td>
+          <td>계정 간 관측 데이터 연결에 쓰는 수집 지점 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">039</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/rum.md">CloudWatch RUM</a></td>
+          <td><code>GetAppMonitor</code></td>
+          <td>사용자 환경을 관측할 앱 모니터 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">119</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/managed-prometheus.md">Managed Prometheus (AMP)</a></td>
+          <td><code>DescribeWorkspace</code></td>
+          <td>Prometheus 지표를 모을 작업 공간 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">040</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/xray.md">X-Ray</a></td>
+          <td><code>GetTraceSummaries</code></td>
+          <td>시간 구간을 지정해 요청 추적 요약 조회</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+<h2 id="govern">비용·거버넌스 · 17개</h2>
+<table>
+  <thead>
+      <tr>
+          <th style="text-align: right">원본 번호</th>
+          <th>서비스·API (Floci 문서)</th>
+          <th>대표 호출</th>
+          <th>실습에서 볼 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td style="text-align: right">042</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/account.md">AWS Account Management</a></td>
+          <td><code>GetAlternateContact</code></td>
+          <td>계정 용도별 대체 연락처를 테스트 값으로 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">114</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/budgets.md">AWS Budgets</a></td>
+          <td><code>DescribeBudget</code></td>
+          <td>예산 한도와 기간 확인. 실제 청구 알림은 아님</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">117</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/marketplace.md">AWS Marketplace</a></td>
+          <td><code>DescribeChangeSet</code></td>
+          <td>마켓플레이스 상품 변경 요청의 상태 확인. 실제 거래는 아님</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">115</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ram.md">AWS RAM</a></td>
+          <td><code>GetResourceShares</code></td>
+          <td>계정 간 공유하도록 등록한 자원 묶음 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">086</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/resource-groups.md">AWS Resource Groups</a></td>
+          <td><code>ListGroupResources</code></td>
+          <td>같은 기준으로 묶은 자원 목록 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">112</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/service-catalog.md">AWS Service Catalog</a></td>
+          <td><code>ListPortfolios</code></td>
+          <td>조직이 배포를 허용한 제품 포트폴리오 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">142</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/bcm-data-exports.md">BCM Data Exports</a></td>
+          <td><code>GetExport</code></td>
+          <td>비용 데이터 내보내기 설정 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">141</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/bcm-pricing-calculator.md">BCM Pricing Calculator</a></td>
+          <td><code>GetWorkloadEstimate</code></td>
+          <td>샘플 워크로드의 예상 비용 조회. 청구서와 구분</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">116</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/controlcatalog.md">Control Catalog</a></td>
+          <td><code>ListControls</code></td>
+          <td>조직에서 적용할 통제 항목 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">118</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/controltower.md">Control Tower</a></td>
+          <td><code>GetLandingZone</code></td>
+          <td>여러 계정을 관리하는 랜딩 존의 설정 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">140</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cur.md">Cost and Usage Reports</a></td>
+          <td><code>DescribeReportDefinitions</code></td>
+          <td>비용·사용량 보고서의 대상과 주기 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">139</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ce.md">Cost Explorer</a></td>
+          <td><code>GetCostAndUsage</code></td>
+          <td>기간별 비용 조회 응답 읽기. 실제 사용료가 아닌 모의 데이터</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">017</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/organizations.md">Organizations</a></td>
+          <td><code>ListRoots</code></td>
+          <td>조직 계층의 최상위 루트 확인</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">138</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/pricing.md">Pricing</a></td>
+          <td><code>GetProducts</code></td>
+          <td>제품 속성에 맞는 가격표 항목 찾기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">088</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/resource-explorer.md">Resource Explorer</a></td>
+          <td><code>Search</code></td>
+          <td>색인에서 이름이나 유형으로 자원 찾기</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">087</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/resource-groups-tagging.md">Resource Groups Tagging API</a></td>
+          <td><code>GetResources</code></td>
+          <td>태그 조건으로 자원 목록 조회</td>
+      </tr>
+      <tr>
+          <td style="text-align: right">113</td>
+          <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/servicequotas.md">Service Quotas</a></td>
+          <td><code>GetServiceQuota</code></td>
+          <td>서비스 자원 한도 조회. 실제 계정 한도와는 별개</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="#groups">분류표로 돌아가기</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#count">무엇을 하나로 세었나?</a></li>
+    <li><a href="#groups">분류 기준과 항목 수</a></li>
+    <li><a href="#connect">연결 · 13개</a></li>
+    <li><a href="#run">실행 · 25개</a></li>
+    <li><a href="#data">데이터 · 25개</a></li>
+    <li><a href="#coordinate">조정 · 17개</a></li>
+    <li><a href="#configure">구성·변경 · 12개</a></li>
+    <li><a href="#protect">신원·권한 · 26개</a></li>
+    <li><a href="#observe">관측·복구 · 11개</a></li>
+    <li><a href="#govern">비용·거버넌스 · 17개</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
