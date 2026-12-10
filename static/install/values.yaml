@@ -1,0 +1,27 @@
+image:
+  tag: "2.6.0"
+  digest: sha256:8e4febf54c41f18b68d7970e81143fea68ed5f50c54688fae0f23a122587a7b5
+floci:
+  baseUrl: http://127.0.0.1:4566
+  lambda:
+    # No Docker socket or daemon is provided. Lambda execution is outside this lab.
+    executor: docker
+rbac:
+  create: false
+serviceAccount:
+  create: false
+cleanup:
+  enabled: false
+persistence:
+  enabled: false
+service:
+  type: ClusterIP
+dataSizeLimit: 128Mi
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: "1"
+    memory: 1Gi
+    ephemeral-storage: 512Mi

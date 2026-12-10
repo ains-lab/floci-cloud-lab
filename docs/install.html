@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="전용 네임스페이스를 만드는 단계부터 AWS CLI로 파일 내용을 대조하는 단계까지, 실제 설치에 쓴 설정과 확인 결과를 따라갑니다."><title>Kubernetes에 Floci 설치하고 첫 파일 읽기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html" aria-current="page">Floci 설치 절차서</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">Floci 설치 절차서</p><h1>Kubernetes에 Floci 설치하고 첫 파일 읽기</h1><p class="article-description">전용 네임스페이스를 만드는 단계부터 AWS CLI로 파일 내용을 대조하는 단계까지, 실제 설치에 쓴 설정과 확인 결과를 따라갑니다.</p></header><div class="article-content"><p><strong>이 클러스터에는 이미 Floci 2.6.0이 설치돼 있습니다.</strong> 써 보기만 하려면 <a href="#connect">4단계: 내 컴퓨터에서 접속하기</a>로 바로 가세요. 새 실습 클러스터에 같은 구성을 만들 때만 1~3단계를 실행합니다. 실제 AWS 계정이나 키는 필요 없습니다.</p>
+<p><a href="images/install-access.png"><img src="images/install-access.png" alt="AWS CLI 요청이 내 컴퓨터의 127.0.0.1:4566에서 kubectl 포트 포워딩을 거쳐 aws-lab의 Floci Pod로 전달된다."></a></p>
+<p><strong>그림 1.</strong> AWS CLI는 그대로 쓰되 요청을 받을 주소만 바꿉니다. <code>svc/floci</code>는 Kubernetes가 대상 Pod를 고를 때 쓰는 서비스 이름입니다. 포트 포워딩을 끄면 내 컴퓨터에서 들어가는 통로만 닫히고 Floci는 계속 실행됩니다. 그림을 누르면 원본 크기로 볼 수 있습니다.</p>
+<h2 id="1-설치할-클러스터와-설정-확인">1. 설치할 클러스터와 설정 확인</h2>
+<p>준비물은 <strong>Bash, Git, kubectl, Helm 3, curl, AWS CLI, Python 3</strong>입니다. 이 기록에서 사용한 환경은 Kubernetes <code>v1.35.9</code>, Helm <code>v3.22.1</code>, AWS CLI <code>1.46.3</code>입니다. 설치자는 네임스페이스·네트워크 정책·워크로드·Helm 릴리스 기록을 만들 권한이 있어야 합니다. 네트워크 정책을 집행하는 플러그인이 있는지 먼저 확인하세요. 여기서는 Calico를 사용했습니다.</p>
+<p>새 터미널에서 다음을 실행합니다. <strong>출력된 컨텍스트가 설치할 클러스터인지 직접 확인</strong>하세요. kubeconfig가 기본 경로에 없다면 <code>CFG</code>에 실제 파일 경로를 지정합니다. 이 문서의 <code>k</code>, <code>h</code>는 아래에서 선택한 대상을 계속 사용하기 위한 명령입니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>set -eu
+</span></span><span style="display:flex;"><span>CFG<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>KUBECONFIG<span style="color:#66d9ef">:-</span>$HOME/.kube/config<span style="color:#e6db74">}</span>   <span style="color:#75715e"># kubeconfig 파일 한 개</span>
+</span></span><span style="display:flex;"><span>CTX<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>kubectl --kubeconfig <span style="color:#e6db74">&#34;</span>$CFG<span style="color:#e6db74">&#34;</span> config current-context<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>printf <span style="color:#e6db74">&#39;설치 대상: %s\n&#39;</span> <span style="color:#e6db74">&#34;</span>$CTX<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>k<span style="color:#f92672">()</span> <span style="color:#f92672">{</span> kubectl --kubeconfig <span style="color:#e6db74">&#34;</span>$CFG<span style="color:#e6db74">&#34;</span> --context <span style="color:#e6db74">&#34;</span>$CTX<span style="color:#e6db74">&#34;</span> --request-timeout<span style="color:#f92672">=</span>15s <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span>; <span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>h<span style="color:#f92672">()</span> <span style="color:#f92672">{</span> helm --kubeconfig <span style="color:#e6db74">&#34;</span>$CFG<span style="color:#e6db74">&#34;</span> --kube-context <span style="color:#e6db74">&#34;</span>$CTX<span style="color:#e6db74">&#34;</span> <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span>; <span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>k get namespace aws-lab --ignore-not-found -o name
+</span></span></code></pre></div><p>마지막 줄에 <code>namespace/aws-lab</code>이 나오면 <strong>설치를 멈추세요.</strong> 기존 공간에 정책을 덮어쓰지 않습니다. 이 실습 환경이라면 4단계로 갑니다. 권한 오류가 나면 네임스페이스가 없다는 뜻이 아닙니다.</p>
+<p>이번 설치에 쓴 파일은 세 개입니다. 빈 작업 디렉터리에서 각각 같은 이름으로 저장하세요.</p>
+<table>
+  <thead>
+      <tr>
+          <th>파일</th>
+          <th>하는 일</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><a href="install/namespace.yaml">namespace.yaml</a></td>
+          <td>실습 전용 공간 <code>aws-lab</code>을 만들고 <code>restricted</code> Pod 보안 기준을 적용합니다.</td>
+      </tr>
+      <tr>
+          <td><a href="install/isolation.yaml">isolation.yaml</a></td>
+          <td>이 공간의 모든 Pod에 들어오고 나가는 일반 네트워크 트래픽을 기본 차단합니다.</td>
+      </tr>
+      <tr>
+          <td><a href="install/values.yaml">values.yaml</a></td>
+          <td>Floci 이미지를 다이제스트로 고정하고 내부 서비스(<code>ClusterIP</code>)만 만듭니다. 영구 볼륨, 함수 실행용 Kubernetes 권한, Docker 소켓은 사용하지 않습니다.</td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="2-설치-전에-만들어질-자원-확인">2. 설치 전에 만들어질 자원 확인</h2>
+<p>Helm 차트는 Kubernetes에 만들 자원을 적은 묶음입니다. 아래는 <strong>아직 설치하지 않고</strong> 공식 차트에 위 설정을 넣어 결과를 파일로 펼쳐 보는 단계입니다. 태그 이름만 믿지 않도록 설치 당시 커밋도 대조합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>git clone --depth <span style="color:#ae81ff">1</span> --branch 2.6.0 --filter<span style="color:#f92672">=</span>blob:none --sparse https://github.com/floci-io/floci.git upstream
+</span></span><span style="display:flex;"><span>git -C upstream sparse-checkout set charts/floci
+</span></span><span style="display:flex;"><span>test <span style="color:#e6db74">&#34;</span><span style="color:#66d9ef">$(</span>git -C upstream rev-parse HEAD<span style="color:#66d9ef">)</span><span style="color:#e6db74">&#34;</span> <span style="color:#f92672">=</span> c4c3208ee64cb3a24ebfa4f9a4daae183a712be6
+</span></span><span style="display:flex;"><span>CHART<span style="color:#f92672">=</span>upstream/charts/floci
+</span></span><span style="display:flex;"><span>helm lint <span style="color:#e6db74">&#34;</span>$CHART<span style="color:#e6db74">&#34;</span> --strict -f values.yaml
+</span></span><span style="display:flex;"><span>helm template floci <span style="color:#e6db74">&#34;</span>$CHART<span style="color:#e6db74">&#34;</span> -n aws-lab --skip-tests -f values.yaml &gt; rendered.yaml
+</span></span></code></pre></div><p><strong>여기서 확인할 것:</strong> <code>rendered.yaml</code>의 자원은 <code>Service/floci</code>와 <code>Deployment/floci</code> 두 개입니다. 서비스 포트는 <code>4566/TCP</code>, 컨테이너의 <code>automountServiceAccountToken</code> 설정은 Pod 사양에서 <code>false</code>입니다. <code>hostPath</code>, <code>LoadBalancer</code>, 권한을 부여하는 <code>RoleBinding</code>은 없어야 합니다. 다르면 설치하지 않습니다. <a href="https://github.com/floci-io/floci/tree/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/charts/floci">고정한 차트 원본</a>에서 같은 내용을 확인할 수 있습니다.</p>
+<h2 id="3-전용-공간을-만든-뒤-floci-설치">3. 전용 공간을 만든 뒤 Floci 설치</h2>
+<p>네임스페이스와 차단 정책을 <strong>Pod보다 먼저</strong> 만듭니다. <code>create</code>는 같은 이름의 자원이 있으면 실패하므로 기존 자원을 덮어쓰지 않습니다. <code>--dry-run=server</code>는 실제 클러스터의 검사를 받되 자원을 저장하지 않습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>k create --dry-run<span style="color:#f92672">=</span>server -f namespace.yaml
+</span></span><span style="display:flex;"><span>k create -f namespace.yaml
+</span></span><span style="display:flex;"><span>k create --dry-run<span style="color:#f92672">=</span>server -f isolation.yaml
+</span></span><span style="display:flex;"><span>k create -f isolation.yaml
+</span></span><span style="display:flex;"><span>k create --dry-run<span style="color:#f92672">=</span>server -f rendered.yaml
+</span></span><span style="display:flex;"><span>h install floci <span style="color:#e6db74">&#34;</span>$CHART<span style="color:#e6db74">&#34;</span> -n aws-lab -f values.yaml --atomic --wait --timeout 5m --hide-notes
+</span></span><span style="display:flex;"><span>k -n aws-lab rollout status deployment/floci --timeout<span style="color:#f92672">=</span>2m
+</span></span><span style="display:flex;"><span>k -n aws-lab get deployment/floci service/floci
+</span></span></code></pre></div><p><strong>성공 기준:</strong> Deployment의 <code>READY</code>가 <code>1/1</code>이고 Service의 <code>TYPE</code>이 <code>ClusterIP</code>입니다. 차트 버전은 <code>0.2.0</code>입니다. <code>helm list</code>의 <code>APP VERSION</code>은 차트의 기본값 <code>2.4.0</code>이므로, 실제 실행 버전은 4단계의 응답에서 확인합니다. 설치가 실패해 Helm이 릴리스를 되돌려도 먼저 만든 네임스페이스와 차단 정책은 남습니다.</p>
+<h2 id="connect">4. 내 컴퓨터에서 접속하기</h2>
+<p><strong>터미널 A — 접속 통로 열기.</strong> 클러스터 접근 권한과 <code>pods/portforward</code> 권한이 있는 컴퓨터에서 실행합니다. 컨텍스트를 보고 대상이 맞을 때만 다음 명령을 실행하세요. <code>Forwarding from 127.0.0.1:4566</code>이 나오면 창을 열어 둡니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>CFG<span style="color:#f92672">=</span><span style="color:#e6db74">${</span>KUBECONFIG<span style="color:#66d9ef">:-</span>$HOME/.kube/config<span style="color:#e6db74">}</span>
+</span></span><span style="display:flex;"><span>CTX<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>kubectl --kubeconfig <span style="color:#e6db74">&#34;</span>$CFG<span style="color:#e6db74">&#34;</span> config current-context<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>printf <span style="color:#e6db74">&#39;접속 대상: %s\n&#39;</span> <span style="color:#e6db74">&#34;</span>$CTX<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>kubectl --kubeconfig <span style="color:#e6db74">&#34;</span>$CFG<span style="color:#e6db74">&#34;</span> --context <span style="color:#e6db74">&#34;</span>$CTX<span style="color:#e6db74">&#34;</span> -n aws-lab port-forward --address 127.0.0.1 svc/floci 4566:4566
+</span></span></code></pre></div><p><strong>터미널 B — 같은 컴퓨터에서 상태 읽기.</strong> 아래 주소는 터미널 A를 실행한 컴퓨터 자신을 가리킵니다. GitHub Pages나 실제 AWS 주소가 아닙니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>curl --noproxy <span style="color:#e6db74">&#39;*&#39;</span> --max-time <span style="color:#ae81ff">10</span> -fsS -w <span style="color:#e6db74">&#39;\nHTTP %{http_code}\n&#39;</span> http://127.0.0.1:4566/_floci/health
+</span></span></code></pre></div><p>설치 직후 받은 응답은 **HTTP <code>200</code>, <code>status: UP</code>, <code>version: 2.6.0</code>**이었습니다. 이 결과만으로는 파일이 저장된다는 사실까지 알 수 없으므로 한 번 더 확인합니다.</p>
+<h2 id="5-파일을-올리고-다시-읽기">5. 파일을 올리고 다시 읽기</h2>
+<p><a href="images/install-checks.png"><img src="images/install-checks.png" alt="검증 순서: Kubernetes에서 Pod 준비 1/1을 확인하고, HTTP 상태 확인에서 200을 받은 뒤, S3에서 돌려받은 파일을 원본과 비교한다."></a></p>
+<p><strong>그림 2.</strong> 왼쪽부터 ‘프로그램이 떴나?’, ‘요청에 응답하나?’, ‘실제로 내 파일을 돌려주나?’를 차례로 검사합니다.</p>
+<p>터미널 B에서 실행합니다. <code>labaws</code>는 <strong>가짜 키와 로컬 주소만</strong> 쓰도록 묶은 AWS CLI 명령입니다. 기존 AWS 프로필을 불러오지 않으며 호출마다 <code>--endpoint-url</code>을 지정합니다. 버킷 이름과 임시 디렉터리를 새로 만들어 다른 실습 파일을 건드리지 않습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>set -eu
+</span></span><span style="display:flex;"><span>work<span style="color:#f92672">=</span><span style="color:#66d9ef">$(</span>mktemp -d<span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>bucket<span style="color:#f92672">=</span>floci-check-<span style="color:#66d9ef">$(</span>python3 -c <span style="color:#e6db74">&#39;import uuid; print(uuid.uuid4().hex[:12])&#39;</span><span style="color:#66d9ef">)</span>
+</span></span><span style="display:flex;"><span>labaws<span style="color:#f92672">()</span> <span style="color:#f92672">{</span>
+</span></span><span style="display:flex;"><span>  env -i PATH<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$PATH<span style="color:#e6db74">&#34;</span> HOME<span style="color:#f92672">=</span><span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">&#34;</span> AWS_CONFIG_FILE<span style="color:#f92672">=</span>/dev/null AWS_SHARED_CREDENTIALS_FILE<span style="color:#f92672">=</span>/dev/null <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    AWS_ACCESS_KEY_ID<span style="color:#f92672">=</span>test AWS_SECRET_ACCESS_KEY<span style="color:#f92672">=</span>test AWS_EC2_METADATA_DISABLED<span style="color:#f92672">=</span>true <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>    AWS_DEFAULT_REGION<span style="color:#f92672">=</span>us-east-1 AWS_PAGER<span style="color:#f92672">=</span><span style="color:#e6db74">&#39;&#39;</span> aws --endpoint-url http://127.0.0.1:4566 <span style="color:#e6db74">&#34;</span>$@<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span><span style="color:#f92672">}</span>
+</span></span><span style="display:flex;"><span>printf <span style="color:#e6db74">&#39;hello floci\n&#39;</span> &gt; <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/input.txt&#34;</span>
+</span></span><span style="display:flex;"><span>labaws s3api create-bucket --bucket <span style="color:#e6db74">&#34;</span>$bucket<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>labaws s3api put-object --bucket <span style="color:#e6db74">&#34;</span>$bucket<span style="color:#e6db74">&#34;</span> --key hello.txt --body <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/input.txt&#34;</span>
+</span></span><span style="display:flex;"><span>labaws s3api get-object --bucket <span style="color:#e6db74">&#34;</span>$bucket<span style="color:#e6db74">&#34;</span> --key hello.txt <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/output.txt&#34;</span> --query ContentLength
+</span></span><span style="display:flex;"><span>cmp <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/input.txt&#34;</span> <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/output.txt&#34;</span>
+</span></span><span style="display:flex;"><span>printf <span style="color:#e6db74">&#39;원본과 일치\n&#39;</span>
+</span></span><span style="display:flex;"><span>labaws sqs list-queues
+</span></span></code></pre></div><p><strong>실제 결과:</strong> 내려받은 파일은 <code>12</code>바이트였고 원본과 바이트 단위로 일치했습니다. SQS는 <code>{&quot;QueueUrls&quot;: []}</code>를 반환했습니다. 큐 목록이 비어 있는 것은 정상입니다. SQS API에 접속한 것이지 S3 업로드 알림이 전달됐다는 뜻은 아닙니다.</p>
+<h2 id="6-내-샘플만-지우고-연결-닫기">6. 내 샘플만 지우고 연결 닫기</h2>
+<p>같은 터미널 B에서 실행하세요. 먼저 객체를 지워야 빈 버킷을 지울 수 있습니다. 마지막 조회에서 <code>0</code>이 나오면 방금 만든 버킷은 남아 있지 않습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>labaws s3api delete-object --bucket <span style="color:#e6db74">&#34;</span>$bucket<span style="color:#e6db74">&#34;</span> --key hello.txt
+</span></span><span style="display:flex;"><span>labaws s3api delete-bucket --bucket <span style="color:#e6db74">&#34;</span>$bucket<span style="color:#e6db74">&#34;</span>
+</span></span><span style="display:flex;"><span>labaws s3api list-buckets --query <span style="color:#e6db74">&#34;length(Buckets[?Name==&#39;</span>$bucket<span style="color:#e6db74">&#39;])&#34;</span> --output text
+</span></span><span style="display:flex;"><span>rm -- <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/input.txt&#34;</span> <span style="color:#e6db74">&#34;</span>$work<span style="color:#e6db74">/output.txt&#34;</span>
+</span></span></code></pre></div><p>터미널 A에서 <strong>Ctrl+C</strong>를 눌러 포트 포워딩을 닫습니다. 설치 검증에서도 샘플 버킷 삭제를 확인하고 통로를 닫았습니다. <strong>공용 실습용 Floci 자체는 그대로 두었습니다.</strong> 이 구성에는 영구 볼륨이 없으므로 Pod가 교체되면 실습 데이터는 사라질 수 있습니다. 보관할 파일은 넣지 마세요.</p>
+<h2 id="막혔을-때-어디부터-볼까">막혔을 때 어디부터 볼까?</h2>
+<table>
+  <thead>
+      <tr>
+          <th>보이는 증상</th>
+          <th>먼저 확인할 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>Pod가 <code>1/1</code>이 되지 않음</td>
+          <td><code>k -n aws-lab get events --sort-by=.lastTimestamp</code>로 이미지 다운로드나 자원 부족 메시지를 확인합니다. 보안 기준을 끄지 않습니다.</td>
+      </tr>
+      <tr>
+          <td>포트 열기에서 <code>address already in use</code></td>
+          <td>내 컴퓨터의 4566번을 다른 프로그램이 쓰고 있습니다. 누가 사용 중인지 확인한 뒤 빈 포트로 열고, <code>curl</code>과 <code>labaws</code>의 로컬 포트도 함께 바꾸세요.</td>
+      </tr>
+      <tr>
+          <td><code>curl</code> 연결 거부 또는 <code>Forbidden</code></td>
+          <td>연결 거부라면 같은 컴퓨터의 터미널 A가 열려 있는지, <code>Forbidden</code>이라면 대상 네임스페이스의 포트 포워딩 권한이 있는지 확인합니다.</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>별도 클러스터에서 설치 전체를 철거할 때만:</strong> 대상과 소유자를 다시 확인한 뒤 1단계 터미널에서 <code>h uninstall floci -n aws-lab</code>을 실행합니다. 앱과 임시 데이터가 제거됩니다. 네임스페이스와 정책은 Helm 소유가 아니므로 남습니다. 다른 자원이 없는지 확인하기 전에는 네임스페이스를 지우지 마세요.</p>
+<p>다음 실습은 <a href="/floci-cloud-lab/build-log.html">S3 업로드 알림을 SQS에서 확인하기</a>입니다.</p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#1-설치할-클러스터와-설정-확인">1. 설치할 클러스터와 설정 확인</a></li>
+    <li><a href="#2-설치-전에-만들어질-자원-확인">2. 설치 전에 만들어질 자원 확인</a></li>
+    <li><a href="#3-전용-공간을-만든-뒤-floci-설치">3. 전용 공간을 만든 뒤 Floci 설치</a></li>
+    <li><a href="#connect">4. 내 컴퓨터에서 접속하기</a></li>
+    <li><a href="#5-파일을-올리고-다시-읽기">5. 파일을 올리고 다시 읽기</a></li>
+    <li><a href="#6-내-샘플만-지우고-연결-닫기">6. 내 샘플만 지우고 연결 닫기</a></li>
+    <li><a href="#막혔을-때-어디부터-볼까">막혔을 때 어디부터 볼까?</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

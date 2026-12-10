@@ -12,6 +12,7 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.links, self.ids, self.text = [], set(), []
+        self.images = []
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
@@ -20,6 +21,8 @@ class Page(HTMLParser):
             self.ids.add(attrs['id'])
         if tag in ('a', 'link') and 'href' in attrs:
             self.links.append(attrs['href'])
+        if tag == 'img':
+            self.images.append((attrs['src'], attrs.get('alt', '')))
 
     def handle_data(self, data):
         self.text.append(data)
@@ -45,6 +48,17 @@ class PublishedSite(unittest.TestCase):
             self.assertIn(BASE + '#categories', {urljoin(BASE, x) for x in article.links})
             self.assertIn('TableOfContents', article.ids)
             self.assertTrue(any(x.startswith('#') and x != '#main' for x in article.links))
+
+    def test_install_guide(self):
+        for source in ('index.html', 'build-log.html'):
+            self.assertIn(BASE + 'install.html', {urljoin(BASE, x) for x in Page(ROOT / source).links})
+        guide = Page(ROOT / 'install.html')
+        self.assertEqual(len(guide.images), 2)
+        for src, alt in guide.images:
+            self.assertTrue(alt.strip())
+            self.assertTrue((ROOT / src).read_bytes().startswith(b'\x89PNG\r\n\x1a\n'))
+        for name in ('namespace', 'isolation', 'values'):
+            self.assertIn(BASE + f'install/{name}.yaml', {urljoin(BASE, x) for x in guide.links})
 
     def test_internal_links_and_anchors(self):
         for path in ROOT.glob('*.html'):
