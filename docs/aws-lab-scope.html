@@ -119,7 +119,7 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/iam/">AWS IAM</a></td>
           <td>사용자·정책 · 읽기 전용 사용자의 객체 삭제 거부</td>
-          <td>정책을 작성하는 것과 실제 요청을 거부하는 것은 다릅니다. <strong>거부 검증은 조건부:</strong> 별도 실습 구성에서 정책 집행을 켜야 합니다.<sup id="fnref:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 확인한 것은 삭제가 아니라 함수의 <strong>읽기 거부</strong>입니다.</td>
+          <td><strong>별도 VM에서 확인됨:</strong> 읽기가 허용된 사용자의 삭제는 거부됐고 관리자가 원본을 다시 읽었습니다(<a href="/floci-cloud-lab/lab-12-iam-readonly.html#result">실습 12</a>). 공유 클러스터의 정책 집행은 바꾸지 않았습니다.<sup id="fnref:12"><a href="#fn:12" class="footnote-ref" role="doc-noteref">12</a></sup> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 확인한 것은 삭제가 아니라 함수의 <strong>읽기 거부</strong>입니다.</td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/ec2/">Amazon EC2</a></td>

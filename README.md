@@ -8,7 +8,7 @@ Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라�
 
 → [실습 2 · Lambda 썸네일](https://ains-lab.github.io/floci-cloud-lab/lab-02-thumbnail.html) → [실습 3 · 권한 거부와 재처리](https://ains-lab.github.io/floci-cloud-lab/lab-03-retry.html)
 
-실습 1은 Kubernetes, 실습 2·3은 IAM 정책 집행을 켠 별도 일회용 VM에서 확인했습니다.
+[후속 실습 4~12 목록](https://ains-lab.github.io/floci-cloud-lab/labs/): DynamoDB 상태, SNS/SQS, EventBridge, API Gateway, SSM/Logs, CloudFormation, 태그·모의 비용, 관리 API·고정 응답, IAM 읽기 전용 사용자. 1·4~11편은 Kubernetes의 Floci에서, 2·3·12편은 IAM 정책 집행을 켠 별도 일회용 VM에서 확인했습니다.
 
 ## 문서 형식
 

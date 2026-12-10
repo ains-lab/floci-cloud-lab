@@ -95,6 +95,25 @@ class PublishedSite(unittest.TestCase):
         for marker in ('SAME KEY: function denied', 'OUTPUT BEFORE REDRIVE: 404', 'GUEST_LAB_EXIT=0'):
             self.assertIn(marker, trace)
 
+    def test_followup_lessons_publish_reproducible_evidence(self):
+        group = Page(ROOT / 'labs/index.html')
+        published = [urljoin(BASE + 'labs/', u) for u in group.links]
+        positions = []
+        for number in range(4, 13):
+            found = list(ROOT.glob(f'lab-{number:02}-*.html'))
+            self.assertEqual(len(found), 1, f'missing or duplicate lab {number}')
+            page = Page(found[0]); tag = found[0].stem.removeprefix('lab-')
+            positions.append(published.index(BASE + found[0].name))
+            trace = (ROOT / 'labs/series' / (tag + '.txt')).read_text()
+            for marker in (' KST]', 'PASS:', 'CLEAN:'):
+                self.assertIn(marker, trace)
+                self.assertIn(marker, ''.join(page.text))
+            for asset in ('floci_lab.py', tag + '.py', tag + '.txt'):
+                link = 'labs/series/' + asset
+                self.assertIn(BASE + link, {urljoin(BASE + found[0].name, u) for u in page.links})
+                self.assertEqual((ROOT / link).read_bytes(), (ROOT.parent / 'static' / link).read_bytes())
+        self.assertEqual(positions, sorted(positions))
+
     def test_complete_service_catalog(self):
         name = 'aws-service-catalog.html'
         self.assertTrue((ROOT / name).is_file(), 'missing complete catalog')

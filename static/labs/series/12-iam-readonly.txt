@@ -1,0 +1,23 @@
+[2026-12-11 05:32:22 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-0580761d3d40
+[2026-12-11 05:32:26 KST] create_bucket {"Bucket": "photo-0580761d3d40"}
+[2026-12-11 05:32:26 KST] put_object {"Bucket": "photo-0580761d3d40", "Key": "photos/keep.txt", "Body": "b'synthetic-photo-reference'"}
+[2026-12-11 05:32:26 KST] create_user {"UserName": "photo-0580761d3d40"}
+[2026-12-11 05:32:26 KST] put_user_policy {"UserName": "photo-0580761d3d40", "PolicyName": "read-one", "PolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": \"arn:aws:s3:::photo-0580761d3d40/photos/keep.txt\"}]}"}
+[2026-12-11 05:32:26 KST] create_access_key {"UserName": "photo-0580761d3d40"}
+[2026-12-11 05:32:26 KST] get_object {"Bucket": "photo-0580761d3d40", "Key": "photos/keep.txt"}
+reader: original bytes match
+[2026-12-11 05:32:27 KST] delete_object {"Bucket": "photo-0580761d3d40", "Key": "photos/keep.txt"}
+observed: AccessDenied
+[2026-12-11 05:32:27 KST] get_object {"Bucket": "photo-0580761d3d40", "Key": "photos/keep.txt"}
+PASS: reader GET allowed, DELETE denied; administrator reread original bytes
+[2026-12-11 05:32:27 KST] delete_access_key {"UserName": "photo-0580761d3d40", "AccessKeyId": "<handle>"}
+[2026-12-11 05:32:27 KST] delete_user_policy {"UserName": "photo-0580761d3d40", "PolicyName": "read-one"}
+[2026-12-11 05:32:27 KST] delete_user {"UserName": "photo-0580761d3d40"}
+[2026-12-11 05:32:27 KST] delete_object {"Bucket": "photo-0580761d3d40", "Key": "photos/keep.txt"}
+[2026-12-11 05:32:27 KST] delete_bucket {"Bucket": "photo-0580761d3d40"}
+[2026-12-11 05:32:27 KST] get_user {"UserName": "photo-0580761d3d40"}
+observed: NoSuchEntity
+[2026-12-11 05:32:27 KST] head_bucket {"Bucket": "photo-0580761d3d40"}
+observed: 404
+CLEAN: temporary key and policy removed; user and bucket absent

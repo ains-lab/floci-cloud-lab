@@ -46,7 +46,7 @@ weight: 4
 | AWS 서비스 | 실습할 자원과 목표 | 지금 할 수 있는 일과 경계 |
 |---|---|---|
 | [AWS Lambda](https://aws.amazon.com/ko/lambda/) | 함수 · 사진을 축소해 새 S3 객체로 저장 | **조건부.** 함수 코드가 실제로 돌려면 실행기가 필요합니다. 현재는 Docker 데몬이 없고, Kubernetes 실행기를 쓰려면 함수 Pod 권한과 통신 허용이 필요합니다.[^3] **별도 VM에서 확인됨:** [실습 2 · 썸네일 생성]({{< relref "lab-02-thumbnail.md#result" >}}). |
-| [AWS IAM](https://aws.amazon.com/ko/iam/) | 사용자·정책 · 읽기 전용 사용자의 객체 삭제 거부 | 정책을 작성하는 것과 실제 요청을 거부하는 것은 다릅니다. **거부 검증은 조건부:** 별도 실습 구성에서 정책 집행을 켜야 합니다.[^4] [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 확인한 것은 삭제가 아니라 함수의 **읽기 거부**입니다. |
+| [AWS IAM](https://aws.amazon.com/ko/iam/) | 사용자·정책 · 읽기 전용 사용자의 객체 삭제 거부 | **별도 VM에서 확인됨:** 읽기가 허용된 사용자의 삭제는 거부됐고 관리자가 원본을 다시 읽었습니다([실습 12]({{< relref "lab-12-iam-readonly.md#result" >}})). 공유 클러스터의 정책 집행은 바꾸지 않았습니다.[^4] [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 확인한 것은 삭제가 아니라 함수의 **읽기 거부**입니다. |
 | [Amazon EC2](https://aws.amazon.com/ko/ec2/) | 인스턴스 · 목록 조회와 게스트 프로그램 실행 | `DescribeInstances`에 실습 이름 필터를 걸어 빈 결과를 확인했습니다([실습 11]({{< relref "lab-11-api-boundaries.md#result" >}})). `RunInstances`로 게스트를 띄우는 것은 Docker 데몬이 필요한 **조건부** 실습입니다.[^17][^3] |
 | [Amazon RDS](https://aws.amazon.com/ko/rds/) | DB 인스턴스 · 상태 조회와 SQL 접속 | `DescribeDBInstances`에 실습 식별자 필터를 걸어 빈 결과를 확인했습니다([실습 11]({{< relref "lab-11-api-boundaries.md#result" >}})). DB 엔진을 띄우고 접속해 `SELECT 1`을 실행하는 것은 **조건부**입니다. 목록 응답만으로 SQL 접속까지 된 것은 아닙니다.[^13][^3] |
 
