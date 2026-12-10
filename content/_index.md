@@ -16,4 +16,13 @@ description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원�
 
 [실습 목록]({{< relref "labs/_index.md" >}})에서 기본 흐름(1~3편)을 먼저 따라가세요. 4~12편은 사진의 상태 기록, 알림 분배, 설정·로그, 비용, 읽기 전용 권한을 직접 비교하는 후속 실습입니다.
 
+## 사진 앱에서 서비스를 함께 쓰는 네 가지 이유
+
+| 배우고 싶은 것 | 조합 실습 |
+|---|---|
+| 같은 요청이 두 번 와도 첫 처리 기록 남기기 | [13 · SQS + DynamoDB]({{< relref "lab-13-idempotent-worker.md" >}}) |
+| 검수할 사진만 작업 큐로 보내기 | [14 · Step Functions + SQS]({{< relref "lab-14-review-workflow.md" >}}) |
+| 로그를 접수한 뒤 파일로 보관됐는지 검증하기 | [15 · Data Firehose + S3]({{< relref "lab-15-firehose-archive.md" >}}) |
+| 업로드와 게시를 분리해 이전 버전으로 돌아가기 | [16 · S3 + Parameter Store]({{< relref "lab-16-release-pointer.md" >}}) |
+
 이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.

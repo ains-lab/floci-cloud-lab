@@ -1,0 +1,31 @@
+[2026-12-11 05:58:39 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-26435dbb4cce
+[2026-12-11 05:58:40 KST] create_bucket {"Bucket": "photo-26435dbb4cce"}
+[2026-12-11 05:58:40 KST] put_bucket_versioning {"Bucket": "photo-26435dbb4cce", "VersioningConfiguration": {"Status": "Enabled"}}
+[2026-12-11 05:58:40 KST] put_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "Body": "b'{\"cover\":\"spring.png\"}'", "ContentType": "application/json"}
+[2026-12-11 05:58:40 KST] put_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version", "Type": "String", "Value": "dad76de9-0a6d-43b1-862f-1996a4e6f811", "Overwrite": false}
+[2026-12-11 05:58:40 KST] put_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "Body": "b'{\"cover\":\"summer.png\"}'", "ContentType": "application/json"}
+[2026-12-11 05:58:40 KST] get_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version"}
+[2026-12-11 05:58:40 KST] get_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "VersionId": "dad76de9-0a6d-43b1-862f-1996a4e6f811"}
+[2026-12-11 05:58:40 KST] get_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json"}
+RESULT: after upload: selected=spring.png; latest=summer.png
+[2026-12-11 05:58:40 KST] put_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version", "Type": "String", "Value": "1f3ff8a8-e9c6-424b-8c11-e9c544fa9b32", "Overwrite": true}
+[2026-12-11 05:58:40 KST] get_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version"}
+[2026-12-11 05:58:40 KST] get_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "VersionId": "1f3ff8a8-e9c6-424b-8c11-e9c544fa9b32"}
+RESULT: after publish: selected=summer.png; parameter revision=2
+[2026-12-11 05:58:40 KST] put_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version", "Type": "String", "Value": "dad76de9-0a6d-43b1-862f-1996a4e6f811", "Overwrite": true}
+[2026-12-11 05:58:40 KST] get_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version"}
+[2026-12-11 05:58:40 KST] get_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "VersionId": "dad76de9-0a6d-43b1-862f-1996a4e6f811"}
+[2026-12-11 05:58:40 KST] get_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json"}
+[2026-12-11 05:58:40 KST] list_object_versions {"Bucket": "photo-26435dbb4cce", "Prefix": "gallery/manifest.json"}
+RESULT: after rollback: selected=spring.png; latest=summer.png; object versions=2; parameter revision=3
+PASS: rollback changed the selected version without rewriting or deleting the latest object
+[2026-12-11 05:58:40 KST] delete_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "VersionId": "1f3ff8a8-e9c6-424b-8c11-e9c544fa9b32"}
+[2026-12-11 05:58:40 KST] delete_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version"}
+[2026-12-11 05:58:40 KST] delete_object {"Bucket": "photo-26435dbb4cce", "Key": "gallery/manifest.json", "VersionId": "dad76de9-0a6d-43b1-862f-1996a4e6f811"}
+[2026-12-11 05:58:40 KST] delete_bucket {"Bucket": "photo-26435dbb4cce"}
+[2026-12-11 05:58:40 KST] get_parameter {"Name": "/lab/gallery/photo-26435dbb4cce/published-version"}
+observed: ParameterNotFound
+[2026-12-11 05:58:40 KST] head_bucket {"Bucket": "photo-26435dbb4cce"}
+observed: 404
+CLEAN: both object versions removed; parameter and bucket absent

@@ -10,6 +10,8 @@ Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라�
 
 [후속 실습 4~12 목록](https://ains-lab.github.io/floci-cloud-lab/labs/): DynamoDB 상태, SNS/SQS, EventBridge, API Gateway, SSM/Logs, CloudFormation, 태그·모의 비용, 관리 API·고정 응답, IAM 읽기 전용 사용자. 1·4~11편은 Kubernetes의 Floci에서, 2·3·12편은 IAM 정책 집행을 켠 별도 일회용 VM에서 확인했습니다.
 
+[서비스 조합 실습 13~16](https://ains-lab.github.io/floci-cloud-lab/#사진-앱에서-서비스를-함께-쓰는-네-가지-이유): 중복 작업 기록, 검수 경로 분기, 로그 배치 보관, 게시 버전 되돌리기. 각 편에 실행 코드와 KST 호출 기록이 있습니다.
+
 ## 문서 형식
 
 [Ains Docs](https://ains-lab.xonacore.com/ains-docs/)의 공개 `css/site.css`, `css/portal.css`를 `static/css/`에 보관해 같은 서체·색·레이아웃을 사용합니다. 페이지를 열 때 원본 서버에 접속하지 않습니다. 포털의 문서 목록과 검색 대상은 이 저장소의 콘텐츠로 한정합니다.
