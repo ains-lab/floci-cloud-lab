@@ -1,0 +1,33 @@
+[2026-12-11 05:56:56 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-9f48529f47b6
+[2026-12-11 05:56:56 KST] create_bucket {"Bucket": "photo-9f48529f47b6"}
+[2026-12-11 05:56:56 KST] create_role {"RoleName": "photo-9f48529f47b6", "AssumeRolePolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"firehose.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}]}"}
+[2026-12-11 05:56:56 KST] put_role_policy {"RoleName": "photo-9f48529f47b6", "PolicyName": "write-audit", "PolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:PutObject\", \"Resource\": \"arn:aws:s3:::photo-9f48529f47b6/audit/*\"}]}"}
+[2026-12-11 05:56:56 KST] create_delivery_stream {"DeliveryStreamName": "photo-9f48529f47b6", "DeliveryStreamType": "DirectPut", "ExtendedS3DestinationConfiguration": {"RoleARN": "arn:aws:iam::000000000000:role/photo-9f48529f47b6", "BucketARN": "arn:aws:s3:::photo-9f48529f47b6", "Prefix": "audit/", "BufferingHints": {"IntervalInSeconds": 5, "SizeInMBs": 1}, "CompressionFormat": "GZIP"}}
+[2026-12-11 05:56:56 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:56:56 KST] put_record_batch {"DeliveryStreamName": "photo-9f48529f47b6", "Records": [{"Data": "b'{\"photoId\": \"photo-9f48529f47b6\", \"step\": \"uploaded\"}\\n'"}, {"Data": "b'{\"photoId\": \"photo-9f48529f47b6\", \"step\": \"reviewed\"}\\n'"}, {"Data": "b'{\"photoId\": \"photo-9f48529f47b6\", \"step\": \"published\"}\\n'"}]}
+RESULT: accepted=3; FailedPutCount=0
+[2026-12-11 05:56:56 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+RESULT: objects at first check after acceptance = 0
+[2026-12-11 05:56:57 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:56:58 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:56:59 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:57:00 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:57:01 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:57:02 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": "audit/"}
+[2026-12-11 05:57:02 KST] get_object {"Bucket": "photo-9f48529f47b6", "Key": "audit/2026/12/10/20/photo-9f48529f47b6-1-2026-12-10-20-55-01-db7a63c0-97e0-4243-afb2-a1f5b8e3d510.gz"}
+RESULT: gzip objects=1; decoded rows=3; steps=uploaded,reviewed,published
+PASS: downloaded archive matches all three original JSON lines byte for byte
+[2026-12-11 05:57:02 KST] delete_delivery_stream {"DeliveryStreamName": "photo-9f48529f47b6"}
+[2026-12-11 05:57:02 KST] delete_role_policy {"RoleName": "photo-9f48529f47b6", "PolicyName": "write-audit"}
+[2026-12-11 05:57:02 KST] delete_role {"RoleName": "photo-9f48529f47b6"}
+[2026-12-11 05:57:02 KST] list_objects_v2 {"Bucket": "photo-9f48529f47b6", "Prefix": ""}
+[2026-12-11 05:57:02 KST] delete_object {"Bucket": "photo-9f48529f47b6", "Key": "audit/2026/12/10/20/photo-9f48529f47b6-1-2026-12-10-20-55-01-db7a63c0-97e0-4243-afb2-a1f5b8e3d510.gz"}
+[2026-12-11 05:57:02 KST] delete_bucket {"Bucket": "photo-9f48529f47b6"}
+[2026-12-11 05:57:02 KST] describe_delivery_stream {"DeliveryStreamName": "photo-9f48529f47b6"}
+observed: ResourceNotFoundException
+[2026-12-11 05:57:02 KST] head_bucket {"Bucket": "photo-9f48529f47b6"}
+observed: 404
+[2026-12-11 05:57:02 KST] get_role {"RoleName": "photo-9f48529f47b6"}
+observed: NoSuchEntity
+CLEAN: delivery stream, archive bucket and role absent

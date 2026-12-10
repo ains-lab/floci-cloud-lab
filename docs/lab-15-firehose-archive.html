@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="Data Firehose에 사진 처리 로그 세 줄을 한꺼번에 보냅니다. 접수 응답과 S3에 실제 저장된 GZIP 파일을 따로 확인합니다."><title>실습 15 · 접수한 사진 로그가 S3에도 도착했을까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 15 · 접수한 사진 로그가 S3에도 도착했을까?</p><h1>실습 15 · 접수한 사진 로그가 S3에도 도착했을까?</h1><p class="article-description">Data Firehose에 사진 처리 로그 세 줄을 한꺼번에 보냅니다. 접수 응답과 S3에 실제 저장된 GZIP 파일을 따로 확인합니다.</p></header><div class="article-content"><p>Data Firehose에 사진 처리 로그 세 줄을 한꺼번에 보냅니다. 접수 응답과 S3에 실제 저장된 GZIP 파일을 따로 확인합니다.</p>
+<h2 id="flow">어떤 API를 왜 연결할까?</h2>
+<p>사진 한 장을 업로드하고 검수한 뒤 게시했습니다. 과정마다 작은 파일을 하나씩 만드는 대신, 앱은 각 단계를 한 줄짜리 JSON으로 보냅니다. 여러 줄을 모아 보관하는 일은 Firehose에 맡깁니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>경계</th>
+          <th>API와 확인 방법</th>
+          <th>이 값만으로 알 수 없는 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>앱 → Firehose</td>
+          <td><code>PutRecordBatch</code>: <code>FailedPutCount</code>와 개별 <code>RecordId</code> 확인</td>
+          <td>S3에 파일이 이미 있는지</td>
+      </tr>
+      <tr>
+          <td>Firehose → S3</td>
+          <td>GZIP, <code>audit/</code> 접두사, 버퍼 시간 5초·크기 1 MiB로 설정. <code>ListObjectsV2</code>로 도착 확인</td>
+          <td>파일 안에 세 줄이 모두 있는지</td>
+      </tr>
+      <tr>
+          <td>S3 → 독자</td>
+          <td><code>GetObject</code> 후 압축을 풀어 업로드·검수·게시 순서와 원문 바이트 대조</td>
+          <td>다른 배치도 같은 수의 파일로 나뉠지</td>
+      </tr>
+  </tbody>
+</table>
+<p>한 레코드가 끝나는 위치는 생산자가 넣은 줄바꿈(<code>\n</code>)으로 표시합니다. <a href="lab-08-settings-logs.html#result">실습 8</a>이 요청 하나의 로그를 <strong>찾는</strong> 예라면, 이번에는 로그 묶음을 파일로 <strong>보관하는</strong> 예입니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/15-firehose-archive.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 15-firehose-archive.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>15-firehose-archive.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/15-firehose-archive.py" download="15-firehose-archive.py">15-firehose-archive.py 다운로드</a></p>
+<pre tabindex="0" aria-label="15-firehose-archive.py 전체 코드"><code data-script="series/15-firehose-archive.py">&#34;&#34;&#34;Distinguish Firehose accepting records from S3 storing their bytes.&#34;&#34;&#34;
+import gzip
+import json
+import time
+from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing
+
+name = begin()
+s3, firehose, iam = client(&#39;s3&#39;), client(&#39;firehose&#39;), client(&#39;iam&#39;)
+prefix = &#39;audit/&#39;
+rows = [{&#39;photoId&#39;: name, &#39;step&#39;: step} for step in (&#39;uploaded&#39;, &#39;reviewed&#39;, &#39;published&#39;)]
+lines = [(json.dumps(row) &#43; &#39;\n&#39;).encode() for row in rows]
+
+def keys(prefix=&#39;&#39;):
+    result = call(s3.list_objects_v2, Bucket=name, Prefix=prefix)
+    check(not result.get(&#39;IsTruncated&#39;), &#39;unexpected number of objects in lab bucket&#39;)
+    return [obj[&#39;Key&#39;] for obj in result.get(&#39;Contents&#39;, [])]
+
+def empty_bucket():
+    for key in keys():
+        call(s3.delete_object, Bucket=name, Key=key)
+
+with ExitStack() as done:
+    call(s3.create_bucket, Bucket=name)
+    done.callback(call, s3.delete_bucket, Bucket=name)
+    done.callback(empty_bucket)
+    trust = {&#39;Version&#39;: &#39;2012-10-17&#39;, &#39;Statement&#39;: [{&#39;Effect&#39;: &#39;Allow&#39;, &#39;Principal&#39;: {&#39;Service&#39;: &#39;firehose.amazonaws.com&#39;}, &#39;Action&#39;: &#39;sts:AssumeRole&#39;}]}
+    role = call(iam.create_role, RoleName=name, AssumeRolePolicyDocument=json.dumps(trust))[&#39;Role&#39;][&#39;Arn&#39;]
+    done.callback(call, iam.delete_role, RoleName=name)
+    policy = {&#39;Version&#39;: &#39;2012-10-17&#39;, &#39;Statement&#39;: [{&#39;Effect&#39;: &#39;Allow&#39;, &#39;Action&#39;: &#39;s3:PutObject&#39;, &#39;Resource&#39;: f&#39;arn:aws:s3:::{name}/{prefix}*&#39;}]}
+    call(iam.put_role_policy, RoleName=name, PolicyName=&#39;write-audit&#39;, PolicyDocument=json.dumps(policy))
+    done.callback(call, iam.delete_role_policy, RoleName=name, PolicyName=&#39;write-audit&#39;)
+    call(firehose.create_delivery_stream, DeliveryStreamName=name, DeliveryStreamType=&#39;DirectPut&#39;,
+         ExtendedS3DestinationConfiguration={&#39;RoleARN&#39;: role, &#39;BucketARN&#39;: &#39;arn:aws:s3:::&#39; &#43; name,
+             &#39;Prefix&#39;: prefix, &#39;BufferingHints&#39;: {&#39;IntervalInSeconds&#39;: 5, &#39;SizeInMBs&#39;: 1}, &#39;CompressionFormat&#39;: &#39;GZIP&#39;})
+    done.callback(call, firehose.delete_delivery_stream, DeliveryStreamName=name)
+    check(not keys(prefix), &#39;fresh bucket is not empty&#39;)
+    response = call(firehose.put_record_batch, DeliveryStreamName=name, Records=[{&#39;Data&#39;: line} for line in lines])
+    ids = [item.get(&#39;RecordId&#39;) for item in response[&#39;RequestResponses&#39;]]
+    check(response[&#39;FailedPutCount&#39;] == 0 and len(ids) == 3 and all(ids) and len(set(ids)) == 3, &#39;batch not accepted&#39;)
+    print(&#39;RESULT: accepted=3; FailedPutCount=0&#39;)
+    deadline = time.monotonic() &#43; 25
+    objects = keys(prefix)
+    print(&#39;RESULT: objects at first check after acceptance =&#39;, len(objects))
+    while not objects and time.monotonic() &lt; deadline:
+        time.sleep(1)
+        objects = keys(prefix)
+    check(len(objects) == 1, &#39;expected one archive in this run&#39;)
+    obj = call(s3.get_object, Bucket=name, Key=objects[0])
+    body = obj[&#39;Body&#39;].read()
+    decoded = gzip.decompress(body)
+    check(decoded == b&#39;&#39;.join(lines), &#39;archive bytes or record order differ&#39;)
+    print(&#39;RESULT: gzip objects=1; decoded rows=3; steps=uploaded,reviewed,published&#39;)
+    print(&#39;PASS: downloaded archive matches all three original JSON lines byte for byte&#39;)
+missing(firehose.describe_delivery_stream, {&#39;ResourceNotFoundException&#39;}, DeliveryStreamName=name)
+missing(s3.head_bucket, {&#39;404&#39;, &#39;NoSuchBucket&#39;, &#39;NotFound&#39;}, Bucket=name)
+missing(iam.get_role, {&#39;NoSuchEntity&#39;}, RoleName=name)
+print(&#39;CLEAN: delivery stream, archive bucket and role absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/15-firehose-archive.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 05:56:56 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>[2026-12-11 05:56:56 KST] put_record_batch {&#34;DeliveryStreamName&#34;: &#34;photo-9f48529f47b6&#34;, &#34;Records&#34;: [{&#34;Data&#34;: &#34;b&#39;{\&#34;photoId\&#34;: \&#34;photo-9f48529f47b6\&#34;, \&#34;step\&#34;: \&#34;uploaded\&#34;}\\n&#39;&#34;}, {&#34;Data&#34;: &#34;b&#39;{\&#34;photoId\&#34;: \&#34;photo-9f48529f47b6\&#34;, \&#34;step\&#34;: \&#34;reviewed\&#34;}\\n&#39;&#34;}, {&#34;Data&#34;: &#34;b&#39;{\&#34;photoId\&#34;: \&#34;photo-9f48529f47b6\&#34;, \&#34;step\&#34;: \&#34;published\&#34;}\\n&#39;&#34;}]}
+</span></span><span style="display:flex;"><span>RESULT: accepted=3; FailedPutCount=0
+</span></span><span style="display:flex;"><span>RESULT: objects at first check after acceptance = 0
+</span></span><span style="display:flex;"><span>[2026-12-11 05:57:02 KST] get_object {&#34;Bucket&#34;: &#34;photo-9f48529f47b6&#34;, &#34;Key&#34;: &#34;audit/2026/12/10/20/photo-9f48529f47b6-1-2026-12-10-20-55-01-db7a63c0-97e0-4243-afb2-a1f5b8e3d510.gz&#34;}
+</span></span><span style="display:flex;"><span>RESULT: gzip objects=1; decoded rows=3; steps=uploaded,reviewed,published
+</span></span><span style="display:flex;"><span>PASS: downloaded archive matches all three original JSON lines byte for byte
+</span></span><span style="display:flex;"><span>observed: ResourceNotFoundException
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>observed: NoSuchEntity
+</span></span><span style="display:flex;"><span>CLEAN: delivery stream, archive bucket and role absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>접수 직후 첫 S3 목록은 비어 있었습니다. 스크립트가 잠시 기다려 다시 조회하자 압축 객체 하나가 보였고, 풀어 보니 보낸 세 줄과 바이트까지 같았습니다. S3에 쓰는 코드는 생산자 스크립트에 없습니다. 실습 후 전송 스트림을 삭제하고, 전용 버킷 안의 객체·버킷·역할을 정리했습니다. <strong>5초는 버퍼 설정이지 전달 시간 보장이 아닙니다.</strong> 실제 AWS의 권한 정책 적합성, 대량 전송 성능이나 재시도 시 중복은 시험하지 않았습니다.</p>
+<p><strong>이해 확인:</strong> <code>PutRecordBatch</code>의 HTTP 응답이 성공인데도 일부 로그를 다시 보내야 할 수 있을까요? 배치 응답에서는 개별 실패가 있을 수 있으므로 <code>FailedPutCount</code>와 각 레코드 결과를 봐야 합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/firehose.md">Data Firehose</a> · <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">S3</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">어떤 API를 왜 연결할까?</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
