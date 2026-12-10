@@ -67,7 +67,7 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/dynamodb/">Amazon DynamoDB</a> · 키 기반 저장</td>
           <td>사진 ID를 키로 쓰는 테이블과 항목</td>
-          <td><strong>실습 후보.</strong> <code>PutItem</code>으로 처리 상태를 저장하고 <code>UpdateItem</code>으로 바꾼 뒤, <code>GetItem</code>으로 같은 사진 ID의 새 상태를 읽습니다.<sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></td>
+          <td><strong>확인됨:</strong> 같은 사진 ID가 <code>queued</code>에서 <code>ready</code>로 바뀌었습니다. <a href="/floci-cloud-lab/lab-04-dynamodb.html#result">실습 4</a><sup id="fnref:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/sns/">Amazon SNS</a> · 여러 구독자에게 알림</td>
@@ -155,7 +155,7 @@
       </tr>
       <tr>
           <td><strong>데이터</strong> · 무엇을 저장하고 다시 읽나?</td>
-          <td><strong>확인됨:</strong> S3 객체 쓰기·읽기·삭제. <strong>실습 후보:</strong> DynamoDB에 사진 ID와 처리 상태를 저장하고 갱신하기.<sup id="fnref1:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></td>
+          <td><strong>확인됨:</strong> S3 객체 쓰기·읽기·삭제. <strong>확인됨:</strong> DynamoDB의 같은 사진 ID에서 갱신된 상태 재조회(<a href="/floci-cloud-lab/lab-04-dynamodb.html#result">실습 4</a>).<sup id="fnref1:4"><a href="#fn:4" class="footnote-ref" role="doc-noteref">4</a></sup></td>
           <td>S3는 12바이트 파일의 원본과 내려받은 사본이 일치했습니다. DynamoDB는 같은 키를 다시 읽었을 때 변경한 상태가 나와야 합니다.</td>
       </tr>
       <tr>

@@ -1,0 +1,16 @@
+[2026-12-11 05:19:52 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-bd965681dd67
+[2026-12-11 05:19:52 KST] create_table {"TableName": "photo-bd965681dd67", "BillingMode": "PAY_PER_REQUEST", "KeySchema": [{"AttributeName": "photoId", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "photoId", "AttributeType": "S"}]}
+[2026-12-11 05:19:52 KST] put_item {"TableName": "photo-bd965681dd67", "Item": {"photoId": {"S": "photo-bd965681dd67"}, "state": {"S": "queued"}}}
+[2026-12-11 05:19:52 KST] get_item {"TableName": "photo-bd965681dd67", "Key": {"photoId": {"S": "photo-bd965681dd67"}}, "ConsistentRead": true}
+read: photo-bd965681dd67 queued
+[2026-12-11 05:19:52 KST] update_item {"TableName": "photo-bd965681dd67", "Key": {"photoId": {"S": "photo-bd965681dd67"}}, "UpdateExpression": "SET #s = :next", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":next": {"S": "ready"}}}
+[2026-12-11 05:19:52 KST] get_item {"TableName": "photo-bd965681dd67", "Key": {"photoId": {"S": "photo-bd965681dd67"}}, "ConsistentRead": true}
+read: photo-bd965681dd67 ready
+PASS: same photo ID; queued -> ready
+[2026-12-11 05:19:52 KST] delete_item {"TableName": "photo-bd965681dd67", "Key": {"photoId": {"S": "photo-bd965681dd67"}}}
+[2026-12-11 05:19:52 KST] get_item {"TableName": "photo-bd965681dd67", "Key": {"photoId": {"S": "photo-bd965681dd67"}}, "ConsistentRead": true}
+[2026-12-11 05:19:52 KST] delete_table {"TableName": "photo-bd965681dd67"}
+[2026-12-11 05:19:52 KST] describe_table {"TableName": "photo-bd965681dd67"}
+observed: ResourceNotFoundException
+CLEAN: item and table absent
