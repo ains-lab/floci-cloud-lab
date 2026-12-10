@@ -1,1 +1,4 @@
-{{ define "body" }}<aside aria-label="이 문서 목차"><strong>이 문서에서</strong>{{ .TableOfContents }}</aside>{{ .Content }}{{ end }}
+{{ define "body" }}
+<div class="article-shell wrap"><article><a class="back-link" href="{{ "" | relURL }}#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">{{ .LinkTitle }}</p><h1>{{ .Title }}</h1><p class="article-description">{{ .Description }}</p></header><div class="article-content">{{ .Content }}</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary>{{ .TableOfContents }}</details></aside></div>
+{{ end }}

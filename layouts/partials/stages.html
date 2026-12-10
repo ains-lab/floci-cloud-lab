@@ -1,0 +1,1 @@
+<ol aria-label="구축 단계">{{ range $i, $s := site.Data.stages }}<li>{{ if not $ }}<span class="layer-index">{{ printf "%02d" (add $i 1) }}</span>{{ end }}<strong>{{ $s.title }}</strong> <span class="state{{ if eq $s.status "다음 작업" }} next{{ end }}">{{ $s.status }}</span>{{ if $ }}<p>{{ $s.check }}</p>{{ end }}</li>{{ end }}</ol>

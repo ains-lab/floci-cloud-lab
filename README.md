@@ -4,6 +4,10 @@
 
 Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라우드의 여덟 가지 역할을 배우는 프로젝트입니다. 완료·다음 작업·예정은 구분해 기록합니다.
 
+## 문서 형식
+
+[Ains Docs](https://ains-lab.xonacore.com/ains-docs/)의 공개 `css/site.css`, `css/portal.css`를 `static/css/`에 보관해 같은 서체·색·레이아웃을 사용합니다. 페이지를 열 때 원본 서버에 접속하지 않습니다. 포털의 문서 목록과 검색 대상은 이 저장소의 콘텐츠로 한정합니다.
+
 ## 문서 갱신과 게시
 
 1. `content/`의 Markdown을 수정합니다. 새 문서에 `title`, `linkTitle`, `weight`를 지정하면 상단 탐색에 반영됩니다. 구축 단계·상태·검증 기준은 `data/stages.json`에서 한 번만 수정합니다.

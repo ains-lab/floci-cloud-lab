@@ -1,11 +1,10 @@
 <!doctype html>
-<html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-{{ hugo.Generator }}<title>{{ .Title }} | {{ site.Title }}</title>
-<link rel="stylesheet" href="{{ "notebook.css" | relURL }}">
-</head><body><a class="skip" href="#main">본문으로 건너뛰기</a>
-<header><div class="frame"><a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a><nav aria-label="전체 문서">
-<a href="{{ site.Home.RelPermalink }}" {{ if .IsHome }}aria-current="page"{{ end }}>전체 조망</a>
-{{ range site.RegularPages.ByWeight }}<a href="{{ .RelPermalink }}" {{ if eq . $ }}aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end }}
-</nav></div></header><main id="main" class="frame"><article><h1>{{ .Title }}</h1>{{ block "body" . }}{{ .Content }}{{ end }}</article></main>
-<footer class="frame"><a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></footer></body></html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+{{ hugo.Generator }}<meta name="description" content="{{ .Description | default site.Title }}"><title>{{ .Title }} | {{ site.Title }}</title>
+<link rel="stylesheet" href="{{ "css/site.css" | relURL }}"><link rel="stylesheet" href="{{ "css/portal.css" | relURL }}">
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="{{ "" | relURL }}" aria-label="{{ site.Title }} 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>{{ site.Title }}<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="{{ "" | relURL }}">전체 조망</a><a href="{{ "" | relURL }}#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리">{{ range site.RegularPages.ByWeight }}<a href="{{ .RelPermalink }}"{{ if eq . $ }} aria-current="page"{{ end }}>{{ .LinkTitle }}</a>{{ end }}</nav></header>
+<main id="main">{{ block "body" . }}{{ .Content }}{{ end }}</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

@@ -1,3 +1,1 @@
-<ol class="stages" aria-label="구축 단계">
-{{ range site.Data.stages }}<li><strong>{{ .title }}</strong><span>{{ .status }}</span>{{ if $.Get "details" }}<p>{{ .check }}</p>{{ end }}</li>{{ end }}
-</ol>
+{{ partial "stages.html" (.Get "details") }}

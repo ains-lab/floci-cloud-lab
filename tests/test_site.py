@@ -36,6 +36,16 @@ class PublishedSite(unittest.TestCase):
         for name in ('cloud-map.html', 'build-log.html'):
             self.assertIn(BASE + name, targets)
 
+    def test_portal_navigation(self):
+        home = Page(ROOT / 'index.html')
+        self.assertIn('categories', home.ids, 'home needs a document directory')
+        self.assertIn('site-search-q', home.ids, 'directory needs a search field')
+        for name in ('cloud-map.html', 'build-log.html'):
+            article = Page(ROOT / name)
+            self.assertIn(BASE + '#categories', {urljoin(BASE, x) for x in article.links})
+            self.assertIn('TableOfContents', article.ids)
+            self.assertTrue(any(x.startswith('#') and x != '#main' for x in article.links))
+
     def test_internal_links_and_anchors(self):
         for path in ROOT.glob('*.html'):
             for link in Page(path).links:

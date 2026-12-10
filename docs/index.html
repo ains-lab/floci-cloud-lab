@@ -1,14 +1,35 @@
 <!doctype html>
-<html lang="ko"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="generator" content="Hugo 0.152.2"><title>클라우드 실습 한눈에 보기 | Floci 클라우드 실습 노트</title>
-<link rel="stylesheet" href="/floci-cloud-lab/notebook.css">
-</head><body><a class="skip" href="#main">본문으로 건너뛰기</a>
-<header><div class="frame"><a class="brand" href="/floci-cloud-lab/index.html">Floci 클라우드 실습 노트</a><nav aria-label="전체 문서">
-<a href="/floci-cloud-lab/index.html" aria-current="page">전체 조망</a>
-<a href="/floci-cloud-lab/cloud-map.html" >클라우드 역할</a><a href="/floci-cloud-lab/build-log.html" >구축 기록</a>
-</nav></div></header><main id="main" class="frame"><article><h1>클라우드 실습 한눈에 보기</h1><p>사진 한 장을 올려 썸네일을 받기까지, 어떤 자원이 일하고 누가 그 자원을 운영할까요? Kubernetes 위의 Floci에서 이 흐름을 따라갑니다. 이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.</p>
-<h2 id="클라우드의-여덟-가지-역할">클라우드의 여덟 가지 역할</h2>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="사진 한 장을 올려 썸네일을 받기까지, 어떤 자원이 일하고 누가 운영할까요? Kubernetes 위의 Floci에서 그 흐름을 따라갑니다."><title>클라우드 실습 한눈에 보기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a></nav></header>
+<main id="main">
+<section class="hero wrap"><div class="hero-copy"><p class="eyebrow">FLOCI CLOUD LAB</p><h1>클라우드의 역할을 보고,<br><span>구축 과정을 따라갑니다.</span></h1><p class="hero-description">사진 한 장을 올려 썸네일을 받기까지, 어떤 자원이 일하고 누가 운영할까요? Kubernetes 위의 Floci에서 그 흐름을 따라갑니다.</p><a class="primary-link" href="#categories">실습 문서 살펴보기 ↗</a></div>
+<aside class="stack-map" id="구축-진척" aria-label="구축 진척"><div class="map-heading"><strong>구축 진척</strong><span class="small-note">실습 로드맵</span></div><ol aria-label="구축 단계"><li><span class="layer-index">01</span><strong>프로젝트 개설</strong> <span class="state">완료</span></li><li><span class="layer-index">02</span><strong>배포 전 점검</strong> <span class="state next">다음 작업</span></li><li><span class="layer-index">03</span><strong>Floci 설치</strong> <span class="state">예정</span></li><li><span class="layer-index">04</span><strong>S3 → SQS</strong> <span class="state">예정</span></li><li><span class="layer-index">05</span><strong>Lambda와 실패 복구</strong> <span class="state">예정</span></li></ol>
+<p class="map-caption">단계별 확인 결과는 구축 기록에 남깁니다. 실시간 상태판은 아닙니다.</p></aside></section>
+<section class="journal wrap" id="categories"><div class="section-heading"><div><p class="eyebrow">CATEGORIES</p><h2>필요한 문서부터.</h2></div></div>
+<form class="site-search" role="search" hidden><label for="site-search-q">실습 문서 검색</label><div class="search-fields"><input id="site-search-q" type="search" maxlength="200" placeholder="제목, 본문 또는 키워드"><button>검색</button></div><p role="status">검색어를 비우면 모든 문서를 표시합니다.</p></form>
+<div class="entry-list"><article class="entry category-entry" data-search="클라우드를 보는 여덟 가지 질문 사진 처리 앱을 예로 들어 애플리케이션의 네 역할과 운영자의 네 책임을 구분합니다. 분류하는 대상은 서비스가 아니라 행위입니다. 사진을 S3에 저장하는 일과, 특정 역할에 그 사진을 읽도록 허용하는 일은 둘 다 S3와 관련 있지만 답하려는 질문이 다릅니다. 여기서는 클라우드를 사용하는 팀의 일을 두 가지로 나눕니다.
+1. 애플리케이션이 사용자 요청을 처리하는 일 책임 질문 사진 처리 앱에서 하는 일 연결 요청을 어느 주소와 경로로 보낼까? 클라이언트가 실제 AWS가 아니라 실습용 엔드포인트에 접속한다. 실행 어느 코드가 결과를 만들까? Lambda 함수가 원본을 읽어 썸네일을 만든다. 데이터 무엇을 어디에 남기고 어떻게 읽을까? S3 버킷에 원본과 썸네일을 서로 다른 키로 저장한다. 조정 어떤 사건이 다음 작업을 시작시킬까? 원본 업로드 알림을 SQS에 넣고 처리기가 꺼낸다. 썸네일 업로드는 다시 처리하지 않는다. 2. 그 애플리케이션을 만들고 운영하는 일 책임 질문 운영자가 확인할 것 구성·변경 빈 환경에 같은 자원을 다시 만들 수 있는가? 버킷·큐·알림 설정을 기록하고 재구성한다. 앱 자원 선언에는 CloudFormation이 한 예다. 신원·권한 누가 어떤 일을 할 수 있는가? 처리기는 원본을 읽을 수 있지만, 읽기 전용 역할은 원본을 지울 수 없어야 한다. 관측·복구 어디서 멈췄고 어떻게 복구하는가? 처리 실패 로그와 큐에 남은 메시지를 찾고, 원인을 고친 뒤 재처리한다. 비용·거버넌스 누가 자원과 비용을 책임지는가? 소유자와 용도를 표시하고 실습 종료 시 삭제할 자원을 정한다. 경계가 헷갈릴 때: 메시지를 보관한다는 이유만으로 SQS를 ‘데이터’로 분류하지 않습니다. 이 앱에서 큐에 넣는 목적은 다음 작업에 일을 넘기는 것입니다. 반대로 처리한 결과를 나중에 다시 읽으려고 보관한다면 그 행위는 데이터 관리입니다.
+Floci에서의 성공과 실제 AWS에서의 성공 실습에서 관찰할 수 있는 것: 같은 파일을 다시 내려받아 내용이 일치하는지, 업로드한 파일의 키가 큐의 알림에 나타나는지 확인합니다. 조건을 갖춰야 관찰할 수 있는 것: Kubernetes에서 Lambda 함수 코드를 실행하려면 함수 Pod를 만들 권한과 이를 허용하는 정책이 필요합니다. IAM 거부 동작을 실습하려면 기본값으로 꺼져 있는 정책 집행도 먼저 켜야 합니다. 이 실습으로 입증할 수 없는 것: 실제 리전의 지연, 가용 영역 장애 시 복구 시간, 실제 AWS 청구액입니다. 마찬가지로 RDS 관리 API의 성공은 데이터베이스 연결이나 SQL 실행 성공을 뜻하지 않습니다. 공식 자료: Floci 서비스별 API · Kubernetes 실행 조건 · IAM 정책 집행 · 비용 모형의 범위
+다음: 구축 기록 보기
+"><div class="entry-meta"><span class="mono">클라우드 역할</span></div><div class="entry-body"><h3><a href="/floci-cloud-lab/cloud-map.html">클라우드를 보는 여덟 가지 질문</a></h3><p>사진 처리 앱을 예로 들어 애플리케이션의 네 역할과 운영자의 네 책임을 구분합니다.</p></div><a class="entry-arrow" href="/floci-cloud-lab/cloud-map.html" aria-label="클라우드를 보는 여덟 가지 질문 열기">↗</a></article><article class="entry category-entry" data-search="구축 기록과 다음 실습 프로젝트 개설부터 S3 업로드 알림까지, 단계별 선택과 확인 기준을 실제 결과와 구분해 기록합니다. 현재 단계: 프로젝트 개설. Floci는 아직 설치하지 않았습니다. 아래에서 ‘완료’는 실제로 확인한 작업에만 붙입니다. 단계별 확인 기준은 아직 얻지 않은 결과와 구별해서 읽어 주세요.
+프로젝트 개설 완료GitHub 저장소에서 개념 문서와 구축 기록을 읽을 수 있다.
+배포 전 점검 다음 작업사용할 차트·이미지 버전을 고정하고, Helm이 생성할 리소스와 필요한 권한을 확인한다.
+Floci 설치 예정격리된 네임스페이스에 배포한 뒤 외부 공개 없이 로컬 포트 포워딩으로 실습 엔드포인트에 접속한다.
+S3 → SQS 예정고유한 테스트 키로 파일을 올리고 다시 읽어 내용을 비교한다. 큐에서 같은 버킷 이름과 키가 든 객체 생성 알림을 확인한다.
+Lambda와 실패 복구 예정함수가 실제로 썸네일을 만든다. 읽기 권한을 거부했을 때의 실패와 권한 복구 후 재처리 결과를 각각 확인한다.
+기록 0 · 저장소와 문서 개설 2026-12-10 — 먼저 GitHub 저장소를 만들었습니다. 독자가 클라우드의 역할과 실제 진행 상황을 구분해 읽을 수 있도록 두 문서를 분리했습니다. 처음에는 main의 docs/에 Markdown 문서를 두고 GitHub Pages로 게시했습니다. 별도 웹 서버나 클러스터 접근 권한은 필요하지 않습니다.
+문서가 바뀐 경위는 커밋 기록에서, 사이트 게시 결과는 GitHub Pages 실행 기록에서 확인할 수 있습니다.
+문서 개편 · Hugo 도입 2026-12-10 — 여덟 가지 역할과 구축 단계를 첫 화면에서 함께 보도록 바꿨습니다. 단계 이름·상태·확인 기준은 한 곳에서 관리해 첫 화면과 이 기록이 일치하도록 했습니다. 기존 주소와 main:/docs 게시 설정은 유지하고, 이제 docs/에는 Hugo로 생성한 정적 파일을 담습니다.
+문서 개편 · Ains Docs 형식 적용 Ains Docs의 헤더, 카테고리 목록, 본문 옆 목차를 적용했습니다. 첫 화면의 진행 단계와 이 기록은 계속 같은 데이터를 사용합니다. 검색은 이 실습 노트의 공개 문서만 대상으로 합니다.
+다음 기록 · 설치 전에 무엇을 확인할까? 첫 실습에는 S3와 SQS만 필요합니다. Floci 공식 Helm 문서를 기준으로 다음 내용을 먼저 검토합니다. 아래는 계획이며 실행 기록이 아닙니다.
+설치 입력: 차트 출처·리비전, 컨테이너 이미지, 격리할 네임스페이스와 배포 주체를 정합니다. 변경 범위: helm template 결과에서 외부 IP, 호스트 소켓, 함수 Pod 생성 권한이 필요 없이 첫 실습을 할 수 있는지 확인합니다. 기존 서비스와 저장소는 재사용하지 않습니다. 접속과 정리: 실습용 자격증명과 명시적인 로컬 엔드포인트만 사용합니다. 보존이 불필요한 샘플만 쓰고, 무엇을 삭제하면 되는지 설치 전에 정합니다. 각 구축 단계에는 선택한 이유 → 실제 명령과 고정 버전 → 관찰한 결과 → 실패·정리 방법을 남깁니다. 예상 결과를 실행 결과처럼 기록하지 않으며 비밀 값이나 내부 주소는 게시하지 않습니다.
+"><div class="entry-meta"><span class="mono">구축 기록</span></div><div class="entry-body"><h3><a href="/floci-cloud-lab/build-log.html">구축 기록과 다음 실습</a></h3><p>프로젝트 개설부터 S3 업로드 알림까지, 단계별 선택과 확인 기준을 실제 결과와 구분해 기록합니다.</p></div><a class="entry-arrow" href="/floci-cloud-lab/build-log.html" aria-label="구축 기록과 다음 실습 열기">↗</a></article></div></section>
+<section class="journal wrap"><div class="article-content"><h2 id="클라우드의-여덟-가지-역할">클라우드의 여덟 가지 역할</h2>
 <table>
   <thead>
       <tr>
@@ -36,11 +57,8 @@
   </tbody>
 </table>
 <p><a href="/floci-cloud-lab/cloud-map.html">사진 처리 예제로 각 역할 살펴보기</a></p>
-<h2 id="구축-진척">구축 진척</h2>
-<ol class="stages" aria-label="구축 단계">
-<li><strong>프로젝트 개설</strong><span>완료</span></li><li><strong>배포 전 점검</strong><span>다음 작업</span></li><li><strong>Floci 설치</strong><span>예정</span></li><li><strong>S3 → SQS</strong><span>예정</span></li><li><strong>Lambda와 실패 복구</strong><span>예정</span></li>
-</ol>
-
-<p><a href="/floci-cloud-lab/build-log.html">단계별 확인 기준과 실제 구축 기록</a></p>
-</article></main>
-<footer class="frame"><a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></footer></body></html>
+<p>이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.</p>
+</div></section>
+<script defer src="/floci-cloud-lab/js/search.js"></script>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
