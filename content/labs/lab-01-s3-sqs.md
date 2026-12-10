@@ -8,6 +8,14 @@ url: /lab-01-s3-sqs.html
 
 **S3에는 이미지가 남고, SQS에는 그 이미지가 어디에 있는지 알려 주는 메시지가 도착합니다.** 이번 실습에서는 산과 해를 그린 작은 SVG 파일을 올렸습니다. 내려받은 파일은 원본과 같았고, 큐에서 받은 `ObjectCreated:Put` 알림에는 방금 올린 버킷 이름과 객체 키가 그대로 들어 있었습니다. 메시지를 손으로 보내거나 Lambda를 실행하지 않았습니다.
 
+## S3에서 SQS까지: 파일과 알림의 경로 {#flow}
+
+[![로컬 AWS CLI로 S3에 이미지를 올리면 Floci가 SQS에 객체 생성 알림을 보낸다. CLI는 S3에서 파일을 내려받고 SQS에서 알림을 읽어 버킷 이름과 객체 키를 대조한다.](images/lab01-flow.svg)](images/lab01-flow.svg)
+
+[Archify](https://github.com/tt-a1i/archify/tree/528adc47b50aae0bc4bf04fe1e6c1c3c465b6e45)로 그린 실습 흐름입니다. 위에서 아래로 읽으세요. S3에서 SQS로 향하는 화살표는 **파일 전송이 아니라 객체 생성 알림**입니다. 파일은 `GetObject`로 S3에서 받고, 알림은 `ReceiveMessage`로 SQS에서 읽습니다.
+
+**실제 실행 화면**
+
 [![S3 업로드 명령과 SQS에서 읽은 알림의 실제 출력. 위쪽 명령의 버킷과 키가 아래쪽 이벤트의 bucket과 key에 일치한다.](images/lab01-event.png)](images/lab01-event.png)
 
 **그림 읽는 법:** 위쪽 `--bucket`과 `--key`를 아래쪽 `bucket=`과 `key=`에 각각 대조해 보세요. 이 그림은 이번 CLI 실행 로그의 두 부분을 한 화면에 놓고 캡처한 것입니다. AWS 콘솔 화면이 아닙니다.

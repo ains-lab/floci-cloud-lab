@@ -9,6 +9,10 @@
 <nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
 <main id="main">
 <div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 1 · S3 → SQS</p><h1>실습 1 · S3에 올린 이미지의 알림을 SQS에서 받기</h1><p class="article-description">작은 이미지 한 장으로 파일 저장과 이벤트 전달을 따로 검증합니다. 따라 할 스크립트와 실행 직전 한국 시각, 실제 출력이 있습니다.</p></header><div class="article-content"><p><strong>S3에는 이미지가 남고, SQS에는 그 이미지가 어디에 있는지 알려 주는 메시지가 도착합니다.</strong> 이번 실습에서는 산과 해를 그린 작은 SVG 파일을 올렸습니다. 내려받은 파일은 원본과 같았고, 큐에서 받은 <code>ObjectCreated:Put</code> 알림에는 방금 올린 버킷 이름과 객체 키가 그대로 들어 있었습니다. 메시지를 손으로 보내거나 Lambda를 실행하지 않았습니다.</p>
+<h2 id="flow">S3에서 SQS까지: 파일과 알림의 경로</h2>
+<p><a href="images/lab01-flow.svg"><img src="images/lab01-flow.svg" alt="로컬 AWS CLI로 S3에 이미지를 올리면 Floci가 SQS에 객체 생성 알림을 보낸다. CLI는 S3에서 파일을 내려받고 SQS에서 알림을 읽어 버킷 이름과 객체 키를 대조한다."></a></p>
+<p><a href="https://github.com/tt-a1i/archify/tree/528adc47b50aae0bc4bf04fe1e6c1c3c465b6e45">Archify</a>로 그린 실습 흐름입니다. 위에서 아래로 읽으세요. S3에서 SQS로 향하는 화살표는 <strong>파일 전송이 아니라 객체 생성 알림</strong>입니다. 파일은 <code>GetObject</code>로 S3에서 받고, 알림은 <code>ReceiveMessage</code>로 SQS에서 읽습니다.</p>
+<p><strong>실제 실행 화면</strong></p>
 <p><a href="images/lab01-event.png"><img src="images/lab01-event.png" alt="S3 업로드 명령과 SQS에서 읽은 알림의 실제 출력. 위쪽 명령의 버킷과 키가 아래쪽 이벤트의 bucket과 key에 일치한다."></a></p>
 <p><strong>그림 읽는 법:</strong> 위쪽 <code>--bucket</code>과 <code>--key</code>를 아래쪽 <code>bucket=</code>과 <code>key=</code>에 각각 대조해 보세요. 이 그림은 이번 CLI 실행 로그의 두 부분을 한 화면에 놓고 캡처한 것입니다. AWS 콘솔 화면이 아닙니다.</p>
 <h2 id="run">직접 따라 하기</h2>
@@ -86,6 +90,7 @@
 </div></article>
 <aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
   <ul>
+    <li><a href="#flow">S3에서 SQS까지: 파일과 알림의 경로</a></li>
     <li><a href="#run">직접 따라 하기</a></li>
     <li><a href="#1-큐를-먼저-만들고-알림-연결하기">1. 큐를 먼저 만들고 알림 연결하기</a></li>
     <li><a href="#data">2. S3에 파일이 저장됐는지 확인하기</a></li>
