@@ -22,6 +22,7 @@
 <p><strong>2026-12-10</strong> — <code>aws-lab</code>이 비어 있는 이름인지, 이 공간을 대상으로 하는 Argo CD 프로젝트가 없는지 확인했습니다. 기존 프로젝트의 권한을 넓히지 않고 전용 네임스페이스와 기본 차단 정책을 먼저 만든 뒤 Helm으로 설치했습니다. 공식 차트 <code>0.2.0</code>을 고정하고, 함수 실행용 권한과 영구 볼륨 없이 Deployment와 내부 Service만 생성되는지 확인했습니다.</p>
 <h2 id="기록-2--설치와-첫-aws-api-호출">기록 2 · 설치와 첫 AWS API 호출</h2>
 <p><strong>2026-12-10</strong> — Helm 릴리스 <code>floci</code>가 <code>deployed</code>(revision <code>1</code>), Pod가 <code>1/1 Ready</code>가 됐습니다. 포트 포워딩으로 <code>/_floci/health</code>에서 HTTP <code>200</code>, <code>UP</code>, 실행 버전 <code>2.6.0</code>을 확인했습니다. AWS CLI로 S3에 올린 12바이트 파일은 다시 읽어도 원본과 같았습니다. SQS 큐 목록 조회도 성공했습니다. 검증 뒤 해당 객체와 버킷만 지우고 포트 포워딩을 닫았습니다. Floci는 유지합니다.</p>
+<p><strong>재확인 · 2026-12-11 01:32 KST</strong> — 기존 릴리스를 그대로 둔 채 상태 조회부터 샘플 파일 삭제까지 다시 실행했습니다. <a href="/floci-cloud-lab/install.html#connect">설치 절차서의 접속 기록</a>부터 각 명령 직전의 한국 시각과 실제 출력을 볼 수 있습니다. 최초 설치 당시의 Helm 출력은 같은 문서 3단계에 별도로 남겼습니다.</p>
 <p>다음에 확인할 것은 <strong>파일을 올렸을 때 큐에 같은 버킷과 키의 알림이 도착하는지</strong>입니다. 이번 설치 점검에서 그 알림을 생성하거나 소비하지는 않았습니다.</p>
 </div></article>
 <aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
