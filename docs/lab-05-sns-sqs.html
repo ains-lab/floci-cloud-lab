@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="같은 사진 ID를 큐에 직접 보낼 때와 SNS 토픽에 한 번 발행할 때 받는 곳이 어떻게 달라지는지 비교합니다."><title>실습 5 · 한 작업을 보낼 때와 두 구독자에게 알릴 때 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 5 · 한 작업을 보낼 때와 두 구독자에게 알릴 때</p><h1>실습 5 · 한 작업을 보낼 때와 두 구독자에게 알릴 때</h1><p class="article-description">같은 사진 ID를 큐에 직접 보낼 때와 SNS 토픽에 한 번 발행할 때 받는 곳이 어떻게 달라지는지 비교합니다.</p></header><div class="article-content"><p>같은 사진 ID를 큐에 직접 보낼 때와 SNS 토픽에 한 번 발행할 때 받는 곳이 어떻게 달라지는지 비교합니다.</p>
+<h2 id="flow">무엇을 비교하나?</h2>
+<ol>
+<li>전용 토픽에 인덱싱 큐와 감사 큐를 구독시킵니다. 두 큐는 서로 다른 소비자를 나타냅니다.</li>
+<li>인덱싱 큐에 직접 보낸 메시지를 읽고 삭제합니다. 감사 큐는 이 메시지를 받지 않아야 합니다.</li>
+<li>토픽에 한 번 발행합니다. 각 큐에서 SNS 알림 본문의 사진 ID와 발행 메시지 ID를 모두 확인한 뒤 삭제합니다.</li>
+</ol>
+<h2 id="run">직접 따라 하기</h2>
+<p>터미널 A에서 <a href="/floci-cloud-lab/install.html#connect">기존 Floci 연결 방법</a>대로 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 스크립트는 <code>127.0.0.1:4566</code>의 Floci 2.6.0인지 확인한 뒤 실행하며 실제 AWS 키는 필요 없습니다. <a href="labs/series/floci_lab.py">공통 연결 파일</a>과 <a href="labs/series/05-sns-sqs.py">이번 실습 코드</a>를 같은 폴더에 각각 <code>floci_lab.py</code>와 <code>05-sns-sqs.py</code>로 저장합니다. Python 3의 가상환경에서 다음과 같이 실행하세요. 격리 환경이라면 SDK를 먼저 준비합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 05-sns-sqs.py
+</span></span></code></pre></div><h2 id="result">실제 호출과 결과</h2>
+<p>다음은 같은 실행에서 기록한 한국 시각(KST), SDK 메서드·인자, 확인한 값입니다. 매번 새 실습 이름을 쓰므로 그대로 입력할 필요는 없습니다. <a href="labs/series/05-sns-sqs.txt">전체 실행 기록</a></p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>Floci 2.6.0 UP; lab = photo-6169e749bb7a
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] create_topic {&#34;Name&#34;: &#34;photo-6169e749bb7a&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] create_queue {&#34;QueueName&#34;: &#34;photo-6169e749bb7a-index&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] get_queue_attributes {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;, &#34;AttributeNames&#34;: [&#34;QueueArn&#34;]}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] subscribe {&#34;TopicArn&#34;: &#34;arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a&#34;, &#34;Protocol&#34;: &#34;sqs&#34;, &#34;Endpoint&#34;: &#34;arn:aws:sqs:us-east-1:000000000000:photo-6169e749bb7a-index&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] create_queue {&#34;QueueName&#34;: &#34;photo-6169e749bb7a-audit&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] get_queue_attributes {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit&#34;, &#34;AttributeNames&#34;: [&#34;QueueArn&#34;]}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] subscribe {&#34;TopicArn&#34;: &#34;arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a&#34;, &#34;Protocol&#34;: &#34;sqs&#34;, &#34;Endpoint&#34;: &#34;arn:aws:sqs:us-east-1:000000000000:photo-6169e749bb7a-audit&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] send_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;, &#34;MessageBody&#34;: &#34;photo-6169e749bb7a&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] receive_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;, &#34;WaitTimeSeconds&#34;: 1}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] delete_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;, &#34;ReceiptHandle&#34;: &#34;&lt;handle&gt;&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:02 KST] receive_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit&#34;, &#34;WaitTimeSeconds&#34;: 1}
+</span></span><span style="display:flex;"><span>direct: index=1 audit=0
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] publish {&#34;TopicArn&#34;: &#34;arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a&#34;, &#34;Message&#34;: &#34;photo-6169e749bb7a&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] receive_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;, &#34;WaitTimeSeconds&#34;: 1}
+</span></span><span style="display:flex;"><span>subscription: photo-6169e749bb7a-index 70b7e7ef-6202-4972-965c-708f6e001e2e photo-6169e749bb7a
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] delete_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;, &#34;ReceiptHandle&#34;: &#34;&lt;handle&gt;&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] receive_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit&#34;, &#34;WaitTimeSeconds&#34;: 1}
+</span></span><span style="display:flex;"><span>subscription: photo-6169e749bb7a-audit 70b7e7ef-6202-4972-965c-708f6e001e2e photo-6169e749bb7a
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] delete_message {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit&#34;, &#34;ReceiptHandle&#34;: &#34;&lt;handle&gt;&#34;}
+</span></span><span style="display:flex;"><span>PASS: one publish; same photo and SNS message ID in both queues
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] unsubscribe {&#34;SubscriptionArn&#34;: &#34;arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a:b88064ca-0aa5-41e5-aec9-2d6e433af31b&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] delete_queue {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] unsubscribe {&#34;SubscriptionArn&#34;: &#34;arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a:fc9d9624-79ab-4c25-b1b6-f4c087de2965&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] delete_queue {&#34;QueueUrl&#34;: &#34;http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] delete_topic {&#34;TopicArn&#34;: &#34;arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a&#34;}
+</span></span><span style="display:flex;"><span>[2026-12-11 05:22:03 KST] list_queues {&#34;QueueNamePrefix&#34;: &#34;photo-6169e749bb7a&#34;}
+</span></span><span style="display:flex;"><span>CLEAN: topic and both queues absent
+</span></span></code></pre></div><h2 id="cleanup">정리와 해석</h2>
+<p>작업자 둘이 <strong>한 큐를 공유</strong>하는 경우와 <strong>독립된 두 큐가 토픽을 구독</strong>하는 경우는 다릅니다. 이번 실습은 후자의 두 사본을 검증합니다. <code>PASS</code>는 위 비교를 통과한 시점, <code>CLEAN</code>은 정리 확인 또는 읽기 전용 실습 종료 시점입니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md">sns</a> · <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">sqs</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">무엇을 비교하나?</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">정리와 해석</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

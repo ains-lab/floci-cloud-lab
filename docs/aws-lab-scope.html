@@ -62,7 +62,7 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/sqs/">Amazon SQS</a> · 작업 대기열</td>
           <td>표준 큐, 메시지</td>
-          <td><strong>확인됨:</strong> 큐 목록 조회와 S3 업로드 알림 수신·삭제. <strong>실습 후보:</strong> 큐에 사진 ID를 보내고 <code>ReceiveMessage</code>로 같은 ID를 받은 뒤 메시지를 삭제합니다. <a href="#first-lab">S3 알림으로 연결하기</a><sup id="fnref1:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
+          <td><strong>확인됨:</strong> 큐 목록 조회와 S3 업로드 알림 수신·삭제. <strong>확인됨:</strong> 직접 보낸 사진 ID의 수신·삭제(<a href="/floci-cloud-lab/lab-05-sns-sqs.html#result">실습 5</a>). <a href="#first-lab">S3 알림으로 연결하기</a><sup id="fnref1:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/dynamodb/">Amazon DynamoDB</a> · 키 기반 저장</td>
@@ -72,7 +72,7 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/sns/">Amazon SNS</a> · 여러 구독자에게 알림</td>
           <td>토픽 하나와 SQS 큐 구독 두 개</td>
-          <td><strong>실습 후보.</strong> <code>Publish</code> 한 번으로 두 큐 <strong>각각</strong>에 같은 사진 ID가 도착하는지 봅니다. 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup></td>
+          <td><strong>확인됨:</strong> 한 번 발행한 사진 ID와 SNS 메시지 ID가 두 큐 각각에 도착했습니다(<a href="/floci-cloud-lab/lab-05-sns-sqs.html#result">실습 5</a>). 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.<sup id="fnref:5"><a href="#fn:5" class="footnote-ref" role="doc-noteref">5</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/eventbridge/">Amazon EventBridge</a> · 조건에 따라 이벤트 전달</td>
@@ -160,7 +160,7 @@
       </tr>
       <tr>
           <td><strong>조정</strong> · 어떤 일이 다음 일을 깨우나?</td>
-          <td><strong>확인됨:</strong> SQS 큐 목록 조회와 S3 객체 생성 → SQS 알림. 이후 SNS 토픽으로 한 메시지를 두 큐에 나눠 보내는 실습으로 확장할 수 있습니다.<sup id="fnref1:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup><sup id="fnref2:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup><sup id="fnref2:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
+          <td><strong>확인됨:</strong> SQS 큐 목록 조회와 S3 객체 생성 → SQS 알림. SNS 토픽의 단일 발행이 두 구독 큐에 각각 도달하는 것도 확인했습니다(<a href="/floci-cloud-lab/lab-05-sns-sqs.html#result">실습 5</a>).<sup id="fnref1:3"><a href="#fn:3" class="footnote-ref" role="doc-noteref">3</a></sup><sup id="fnref2:1"><a href="#fn:1" class="footnote-ref" role="doc-noteref">1</a></sup><sup id="fnref2:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
           <td>S3 알림에서 방금 올린 파일의 버킷과 키를 찾습니다. SNS 실습이라면 <strong>두 큐 각각</strong>에서 같은 실습 식별자를 찾아야 합니다.</td>
       </tr>
   </tbody>

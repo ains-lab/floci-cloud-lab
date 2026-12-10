@@ -32,9 +32,9 @@ weight: 4
 | AWS 서비스 | 실습할 자원 | 해 볼 일과 확인할 결과 |
 |---|---|---|
 | [Amazon S3](https://aws.amazon.com/ko/s3/) · 객체 저장 | 버킷 안의 객체 `hello.txt` | **확인됨.** `PutObject`로 올리고 `GetObject`로 내려받은 12바이트 파일이 원본과 일치했습니다. 객체와 버킷도 정리했습니다. [실제 명령·출력]({{< relref "install.md" >}})[^2] |
-| [Amazon SQS](https://aws.amazon.com/ko/sqs/) · 작업 대기열 | 표준 큐, 메시지 | **확인됨:** 큐 목록 조회와 S3 업로드 알림 수신·삭제. **실습 후보:** 큐에 사진 ID를 보내고 `ReceiveMessage`로 같은 ID를 받은 뒤 메시지를 삭제합니다. [S3 알림으로 연결하기](#first-lab)[^10] |
+| [Amazon SQS](https://aws.amazon.com/ko/sqs/) · 작업 대기열 | 표준 큐, 메시지 | **확인됨:** 큐 목록 조회와 S3 업로드 알림 수신·삭제. **확인됨:** 직접 보낸 사진 ID의 수신·삭제([실습 5]({{< relref "lab-05-sns-sqs.md#result" >}})). [S3 알림으로 연결하기](#first-lab)[^10] |
 | [Amazon DynamoDB](https://aws.amazon.com/ko/dynamodb/) · 키 기반 저장 | 사진 ID를 키로 쓰는 테이블과 항목 | **확인됨:** 같은 사진 ID가 `queued`에서 `ready`로 바뀌었습니다. [실습 4]({{< relref "lab-04-dynamodb.md#result" >}})[^11] |
-| [Amazon SNS](https://aws.amazon.com/ko/sns/) · 여러 구독자에게 알림 | 토픽 하나와 SQS 큐 구독 두 개 | **실습 후보.** `Publish` 한 번으로 두 큐 **각각**에 같은 사진 ID가 도착하는지 봅니다. 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.[^14] |
+| [Amazon SNS](https://aws.amazon.com/ko/sns/) · 여러 구독자에게 알림 | 토픽 하나와 SQS 큐 구독 두 개 | **확인됨:** 한 번 발행한 사진 ID와 SNS 메시지 ID가 두 큐 각각에 도착했습니다([실습 5]({{< relref "lab-05-sns-sqs.md#result" >}})). 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.[^14] |
 | [Amazon EventBridge](https://aws.amazon.com/ko/eventbridge/) · 조건에 따라 이벤트 전달 | 이벤트 버스, 규칙, 대상 SQS 큐 | **실습 후보.** 사진과 문서 이벤트를 하나씩 보냅니다. 사진 유형만 고르는 규칙을 두고, 대상 큐에서 어떤 이벤트를 받았는지 비교합니다.[^15] |
 | [Amazon API Gateway](https://aws.amazon.com/ko/api-gateway/) · HTTP 진입점 | REST API 경로 `GET /photos`, 모의 응답(`MOCK`) | **실습 후보.** 함수를 띄우지 않고도 경로를 배포한 뒤 직접 호출해 설정한 HTTP 상태 코드가 나오는지 봅니다.[^12] |
 | [AWS Systems Manager](https://aws.amazon.com/ko/systems-manager/) · 설정 보관 | Parameter Store의 문자열 `/lab/photos/max-width` | **실습 후보.** `PutParameter`로 테스트 값 `320`을 저장하고 `GetParameter`로 `320`을 읽습니다. 실제 비밀 값은 쓰지 않습니다.[^16] |
@@ -57,7 +57,7 @@ weight: 4
 | **연결** · 요청이 어디에 닿았나? | **확인됨:** 로컬 포트 포워딩으로 Floci 접속. **실습 후보:** API Gateway에서 백엔드 없이 고정 응답을 주는 `MOCK` 경로 만들기.[^12] | 전자는 상태 응답 `UP 2.6.0`을 확인했습니다. 후자는 설정 조회가 아니라 배포한 경로를 직접 호출해 지정한 상태 코드를 받아야 합니다. |
 | **실행** · 누가 입력을 결과로 바꾸나? | **별도 VM에서 확인됨:** [실습 2 · 썸네일 생성]({{< relref "lab-02-thumbnail.md#result" >}}). 기존 클러스터에는 함수 실행기를 추가하지 않았습니다.[^3] | 함수 등록이나 `Invoke`의 HTTP 성공만으로는 부족합니다. 다른 키로 저장된 결과물을 내려받아 이미지 크기가 실제로 줄었는지 봅니다. |
 | **데이터** · 무엇을 저장하고 다시 읽나? | **확인됨:** S3 객체 쓰기·읽기·삭제. **확인됨:** DynamoDB의 같은 사진 ID에서 갱신된 상태 재조회([실습 4]({{< relref "lab-04-dynamodb.md#result" >}})).[^11] | S3는 12바이트 파일의 원본과 내려받은 사본이 일치했습니다. DynamoDB는 같은 키를 다시 읽었을 때 변경한 상태가 나와야 합니다. |
-| **조정** · 어떤 일이 다음 일을 깨우나? | **확인됨:** SQS 큐 목록 조회와 S3 객체 생성 → SQS 알림. 이후 SNS 토픽으로 한 메시지를 두 큐에 나눠 보내는 실습으로 확장할 수 있습니다.[^1][^2][^10] | S3 알림에서 방금 올린 파일의 버킷과 키를 찾습니다. SNS 실습이라면 **두 큐 각각**에서 같은 실습 식별자를 찾아야 합니다. |
+| **조정** · 어떤 일이 다음 일을 깨우나? | **확인됨:** SQS 큐 목록 조회와 S3 객체 생성 → SQS 알림. SNS 토픽의 단일 발행이 두 구독 큐에 각각 도달하는 것도 확인했습니다([실습 5]({{< relref "lab-05-sns-sqs.md#result" >}})).[^1][^2][^10] | S3 알림에서 방금 올린 파일의 버킷과 키를 찾습니다. SNS 실습이라면 **두 큐 각각**에서 같은 실습 식별자를 찾아야 합니다. |
 
 ## 그 앱을 운영하는 일
 

@@ -1,0 +1,29 @@
+[2026-12-11 05:22:02 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-6169e749bb7a
+[2026-12-11 05:22:02 KST] create_topic {"Name": "photo-6169e749bb7a"}
+[2026-12-11 05:22:02 KST] create_queue {"QueueName": "photo-6169e749bb7a-index"}
+[2026-12-11 05:22:02 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index", "AttributeNames": ["QueueArn"]}
+[2026-12-11 05:22:02 KST] subscribe {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a", "Protocol": "sqs", "Endpoint": "arn:aws:sqs:us-east-1:000000000000:photo-6169e749bb7a-index"}
+[2026-12-11 05:22:02 KST] create_queue {"QueueName": "photo-6169e749bb7a-audit"}
+[2026-12-11 05:22:02 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit", "AttributeNames": ["QueueArn"]}
+[2026-12-11 05:22:02 KST] subscribe {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a", "Protocol": "sqs", "Endpoint": "arn:aws:sqs:us-east-1:000000000000:photo-6169e749bb7a-audit"}
+[2026-12-11 05:22:02 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index", "MessageBody": "photo-6169e749bb7a"}
+[2026-12-11 05:22:02 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index", "WaitTimeSeconds": 1}
+[2026-12-11 05:22:02 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index", "ReceiptHandle": "<handle>"}
+[2026-12-11 05:22:02 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit", "WaitTimeSeconds": 1}
+direct: index=1 audit=0
+[2026-12-11 05:22:03 KST] publish {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a", "Message": "photo-6169e749bb7a"}
+[2026-12-11 05:22:03 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index", "WaitTimeSeconds": 1}
+subscription: photo-6169e749bb7a-index 70b7e7ef-6202-4972-965c-708f6e001e2e photo-6169e749bb7a
+[2026-12-11 05:22:03 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index", "ReceiptHandle": "<handle>"}
+[2026-12-11 05:22:03 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit", "WaitTimeSeconds": 1}
+subscription: photo-6169e749bb7a-audit 70b7e7ef-6202-4972-965c-708f6e001e2e photo-6169e749bb7a
+[2026-12-11 05:22:03 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit", "ReceiptHandle": "<handle>"}
+PASS: one publish; same photo and SNS message ID in both queues
+[2026-12-11 05:22:03 KST] unsubscribe {"SubscriptionArn": "arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a:b88064ca-0aa5-41e5-aec9-2d6e433af31b"}
+[2026-12-11 05:22:03 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-audit"}
+[2026-12-11 05:22:03 KST] unsubscribe {"SubscriptionArn": "arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a:fc9d9624-79ab-4c25-b1b6-f4c087de2965"}
+[2026-12-11 05:22:03 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-6169e749bb7a-index"}
+[2026-12-11 05:22:03 KST] delete_topic {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-6169e749bb7a"}
+[2026-12-11 05:22:03 KST] list_queues {"QueueNamePrefix": "photo-6169e749bb7a"}
+CLEAN: topic and both queues absent
