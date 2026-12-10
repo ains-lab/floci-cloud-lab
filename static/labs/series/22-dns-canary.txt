@@ -1,0 +1,23 @@
+[2026-12-11 06:21:17 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-a7e327078744
+[2026-12-11 06:21:18 KST] create_hosted_zone {"Name": "photo-a7e327078744.example.", "CallerReference": "photo-a7e327078744"}
+[2026-12-11 06:21:18 KST] change_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK", "ChangeBatch": {"Changes": [{"Action": "CREATE", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "stable", "Weight": 100, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.10"}]}}, {"Action": "CREATE", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "canary", "Weight": 0, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.20"}]}}]}}
+[2026-12-11 06:21:18 KST] get_change {"Id": "/change/CYS16SQHKM7S13"}
+[2026-12-11 06:21:18 KST] list_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK"}
+RESULT: initial weights: stable=100, canary=0
+[2026-12-11 06:21:18 KST] change_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK", "ChangeBatch": {"Changes": [{"Action": "UPSERT", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "stable", "Weight": 95, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.10"}]}}, {"Action": "UPSERT", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "canary", "Weight": 5, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.20"}]}}]}}
+[2026-12-11 06:21:18 KST] get_change {"Id": "/change/CDU8R24QLT0QTI"}
+[2026-12-11 06:21:18 KST] list_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK"}
+RESULT: trial weights: stable=95, canary=5; same endpoints and TTL
+[2026-12-11 06:21:18 KST] change_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK", "ChangeBatch": {"Changes": [{"Action": "UPSERT", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "canary", "Weight": 0, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.20"}]}}, {"Action": "UPSERT", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "stable", "Weight": 100, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.10"}]}}]}}
+[2026-12-11 06:21:18 KST] get_change {"Id": "/change/C6S2XBVONNO12X"}
+[2026-12-11 06:21:18 KST] list_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK"}
+PASS: rollback restored both original A record sets, including targets, TTL and weights
+[2026-12-11 06:21:18 KST] list_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK"}
+[2026-12-11 06:21:18 KST] change_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK", "ChangeBatch": {"Changes": [{"Action": "DELETE", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "canary", "Weight": 0, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.20"}]}}, {"Action": "DELETE", "ResourceRecordSet": {"Name": "gallery.photo-a7e327078744.example.", "Type": "A", "SetIdentifier": "stable", "Weight": 100, "TTL": 60, "ResourceRecords": [{"Value": "192.0.2.10"}]}}]}}
+[2026-12-11 06:21:18 KST] get_change {"Id": "/change/CD1JN2RL0JZ43H"}
+[2026-12-11 06:21:18 KST] list_resource_record_sets {"HostedZoneId": "/hostedzone/ZN1E2AL6IONG6AK"}
+[2026-12-11 06:21:18 KST] delete_hosted_zone {"Id": "/hostedzone/ZN1E2AL6IONG6AK"}
+[2026-12-11 06:21:18 KST] get_hosted_zone {"Id": "/hostedzone/ZN1E2AL6IONG6AK"}
+observed: NoSuchHostedZone
+CLEAN: lab A records and hosted zone absent

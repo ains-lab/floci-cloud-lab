@@ -306,6 +306,17 @@ python3 -m venv .venv .venv/bin/pip install &#39;boto3==1.40.60&#39; .venv/bin/p
 [2026-12-11 06:19:30 KST] GET /_floci/health [2026-12-11 06:19:30 KST] get_shard_iterator {&#34;StreamName&#34;: &#34;photo-b57ebc7783ea&#34;, &#34;ShardId&#34;: &#34;shardId-000000000000&#34;, &#34;ShardIteratorType&#34;: &#34;TRIM_HORIZON&#34;} RESULT: first reader checked A and B; checkpoint saved at B [2026-12-11 06:19:31 KST] get_shard_iterator {&#34;StreamName&#34;: &#34;photo-b57ebc7783ea&#34;, &#34;ShardId&#34;: &#34;shardId-000000000000&#34;, &#34;ShardIteratorType&#34;: &#34;AT_SEQUENCE_NUMBER&#34;, &#34;StartingSequenceNumber&#34;: &#34;1796937449667&#34;} [2026-12-11 06:19:31 KST] get_shard_iterator {&#34;StreamName&#34;: &#34;photo-b57ebc7783ea&#34;, &#34;ShardId&#34;: &#34;shardId-000000000000&#34;, &#34;ShardIteratorType&#34;: &#34;AFTER_SEQUENCE_NUMBER&#34;, &#34;StartingSequenceNumber&#34;: &#34;1796937449667&#34;} RESULT: fresh reader: AT saved sequence = B; AFTER saved sequence = C PASS: separate reader resumed after B and stored the producer sequence of C observed: ResourceNotFoundException observed: ResourceNotFoundException CLEAN: stream and checkpoint table absent 결과 읽기와 정리 한 스트림·한 샤드·한 작업자의 순번 복구를 확인했습니다. 작업 프로세스 장애를 강제로 내거나 실제 색인을 갱신하지는 않았습니다. 업무 결과를 쓴 뒤 체크포인트를 쓰기 전에 죽으면 같은 작업이 다시 올 수 있습니다. 13번의 중복 처리 방지와 함께 보세요. 다중 작업자 임대, 샤드 분할, 정확히 한 번 처리는 이 실험의 보장이 아닙니다.
 이해 확인: 재시작 시 B를 반드시 다시 읽어야 할까요? B까지 처리 완료를 기록했다면 C부터, B의 처리를 다시 점검하려면 B부터 읽습니다.
 Floci 2.6.0 구현 문서: Kinesis Data Streams · DynamoDB
+ 실습 22 · DNS 카나리 설정을 바꾸고 원래 레코드로 되돌리기 갤러리의 기존 버전과 시험 버전에 같은 DNS 이름을 부여합니다. 가중치를 100:0에서 95:5로 바꿨다가 원래 주소·TTL·가중치로 돌아왔는지 관리 API로 확인합니다.
+어떤 API를 왜 연결할까? 운영 상황: 새 버전을 전면 공개하기 전에 일부 DNS 응답만 새 주소로 유도하려 합니다. 장애 신호가 보이면 이전 설정으로 돌려야 하므로 운영자는 변경하기 전에 레코드 전체를 읽어 둡니다. 여기서는 실제 도메인 대신 .example. 아래 임시 영역과 문서용 IP 주소를 씁니다.
+단계 운영자가 호출하는 API 재조회에서 확인할 것 기준 저장 CreateHostedZone → ChangeResourceRecordSets(CREATE) 같은 이름·유형의 A 레코드 두 개. SetIdentifier는 stable과 canary, 가중치는 100과 0 일부 전환 설정 두 레코드를 한 변경 묶음으로 UPSERT → GetChange INSYNC 뒤 ListResourceRecordSets에서 가중치 95와 5. 주소와 TTL 60초는 그대로 원복 저장해 둔 레코드 묶음을 다시 UPSERT 다시 읽은 두 레코드가 변경 전 사본과 완전히 같음 95:5는 DNS가 두 대상을 고를 때 쓸 상대 가중치입니다. 사용자 100명 중 정확히 5명이 새 버전을 보게 하는 설정은 아닙니다. 여러 사용자가 리졸버의 캐시를 함께 쓸 수 있고, 설정을 되돌려도 캐시된 답은 곧바로 바뀌지 않습니다.
+운영 참고: AWS 설명 · 가중치 기반 라우팅
+직접 따라 하기 Floci 연결 방법대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 실습 파일과 공통 파일을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 127.0.0.1:4566의 Floci 2.6.0에서만 진행합니다.
+python3 -m venv .venv .venv/bin/pip install &#39;boto3==1.40.60&#39; .venv/bin/python 22-dns-canary.py 실습에 사용한 스크립트 22-dns-canary.py · 이번 실습의 실행·검증·정리 코드 22-dns-canary.py 다운로드
+&#34;&#34;&#34;Exercise weighted DNS configuration, not DNS answers or live request ratios.&#34;&#34;&#34; import time from contextlib import ExitStack from floci_lab import begin, call, check, client, missing name = begin() dns = client(&#39;route53&#39;) domain = name &#43; &#39;.example.&#39; host = &#39;gallery.&#39; &#43; domain addresses = {&#39;stable&#39;: &#39;192.0.2.10&#39;, &#39;canary&#39;: &#39;192.0.2.20&#39;} def desired(stable, canary): return [{&#39;Name&#39;: host, &#39;Type&#39;: &#39;A&#39;, &#39;SetIdentifier&#39;: tag, &#39;Weight&#39;: weight, &#39;TTL&#39;: 60, &#39;ResourceRecords&#39;: [{&#39;Value&#39;: addresses[tag]}]} for tag, weight in [(&#39;stable&#39;, stable), (&#39;canary&#39;, canary)]] def change(zone, action, records): batch = [{&#39;Action&#39;: action, &#39;ResourceRecordSet&#39;: r} for r in records] cid = call(dns.change_resource_record_sets, HostedZoneId=zone, ChangeBatch={&#39;Changes&#39;: batch})[&#39;ChangeInfo&#39;][&#39;Id&#39;] for _ in range(30): if call(dns.get_change, Id=cid)[&#39;ChangeInfo&#39;][&#39;Status&#39;] == &#39;INSYNC&#39;: return time.sleep(1) raise RuntimeError(&#39;change not in sync&#39;) def read(zone): records = call(dns.list_resource_record_sets, HostedZoneId=zone)[&#39;ResourceRecordSets&#39;] return sorted([r for r in records if r[&#39;Name&#39;] == host and r[&#39;Type&#39;] == &#39;A&#39;], key=lambda r: r[&#39;SetIdentifier&#39;]) def remove_records(zone): records = read(zone) if records: change(zone, &#39;DELETE&#39;, records) check(read(zone) == [], &#39;lab A records remain&#39;) with ExitStack() as done: zone = call(dns.create_hosted_zone, Name=domain, CallerReference=name)[&#39;HostedZone&#39;][&#39;Id&#39;] done.callback(call, dns.delete_hosted_zone, Id=zone) done.callback(remove_records, zone) original = desired(100, 0) change(zone, &#39;CREATE&#39;, original) before = read(zone) check(before == sorted(original, key=lambda r: r[&#39;SetIdentifier&#39;]), &#39;baseline differs&#39;) print(&#39;RESULT: initial weights: stable=100, canary=0&#39;) trial = desired(95, 5) change(zone, &#39;UPSERT&#39;, trial) check(read(zone) == sorted(trial, key=lambda r: r[&#39;SetIdentifier&#39;]), &#39;canary configuration differs&#39;) print(&#39;RESULT: trial weights: stable=95, canary=5; same endpoints and TTL&#39;) change(zone, &#39;UPSERT&#39;, before) check(read(zone) == before, &#39;rollback differs from recorded baseline&#39;) print(&#39;PASS: rollback restored both original A record sets, including targets, TTL and weights&#39;) missing(dns.get_hosted_zone, {&#39;NoSuchHostedZone&#39;}, Id=zone) print(&#39;CLEAN: lab A records and hosted zone absent&#39;) floci_lab.py · Floci 클라이언트와 한국 시각 기록 floci_lab.py 다운로드
+&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34; import json import os import uuid from datetime import datetime, timezone, timedelta from urllib.request import urlopen import boto3 from botocore.config import Config from botocore.exceptions import ClientError ENDPOINT = &#39;http://127.0.0.1:4566&#39; KST = timezone(timedelta(hours=9), &#39;KST&#39;) os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;) def check(ok, complaint): if not ok: raise RuntimeError(complaint) def clock(): return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;) def begin(): print(clock(), &#39;GET /_floci/health&#39;, flush=True) with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f: health = json.load(f) check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;) name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12] print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True) return name def client(service, access=&#39;test&#39;, secret=&#39;test&#39;): return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access, aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={})) def call(method, **args): safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()} print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True) return method(**args) def missing(method, codes, **kwargs): try: call(method, **kwargs) except ClientError as exc: code = exc.response[&#39;Error&#39;][&#39;Code&#39;] check(code in codes, &#39;unexpected error: &#39;&#43;code) print(&#39;observed:&#39;, code) return raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__) 실제 호출과 결과 전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.
+[2026-12-11 06:21:17 KST] GET /_floci/health [2026-12-11 06:21:18 KST] get_change {&#34;Id&#34;: &#34;/change/CYS16SQHKM7S13&#34;} RESULT: initial weights: stable=100, canary=0 [2026-12-11 06:21:18 KST] get_change {&#34;Id&#34;: &#34;/change/CDU8R24QLT0QTI&#34;} RESULT: trial weights: stable=95, canary=5; same endpoints and TTL [2026-12-11 06:21:18 KST] get_change {&#34;Id&#34;: &#34;/change/C6S2XBVONNO12X&#34;} PASS: rollback restored both original A record sets, including targets, TTL and weights [2026-12-11 06:21:18 KST] get_change {&#34;Id&#34;: &#34;/change/CD1JN2RL0JZ43H&#34;} observed: NoSuchHostedZone CLEAN: lab A records and hosted zone absent 결과 읽기와 정리 이번 판정은 관리 API가 보존한 설정을 대상으로 합니다. 고정한 Floci 버전의 DNS는 가중치에 따른 응답 선택을 구현하지 않습니다. DNS 질의 비율·HTTP 트래픽·전파 소요 시간·새 버전의 정상 동작은 검증하지 않았고, 실제 DNS 서비스의 설정도 변경하지 않았습니다. 운영에서는 버전별 오류율과 지연을 따로 보고 확대 또는 롤백을 결정합니다.
+이해 확인: 관리 API의 상태가 INSYNC이면 새 버전이 고객 요청의 5%를 정상 처리했다고 말할 수 있을까요? 여기서 확인한 것은 레코드 변경입니다. 고객 요청 수와 응답 결과는 서비스 측에서 따로 재야 합니다.
+Floci 2.6.0 구현 문서: Route 53
 "><div class="entry-meta"><span class="mono">실습</span></div><div class="entry-body"><h3><a href="/floci-cloud-lab/labs/">실습</a></h3><p>Floci에서 직접 실행한 실습을 순서대로 모았습니다. 각 문서에서 따라 할 절차와 실제 실행 결과를 확인하세요.</p></div><a class="entry-arrow" href="/floci-cloud-lab/labs/" aria-label="실습 열기">↗</a></article></div></section>
 <section class="journal wrap"><div class="article-content"><h2 id="클라우드의-여덟-가지-역할">클라우드의 여덟 가지 역할</h2>
 <table>
@@ -360,6 +371,41 @@ Floci 2.6.0 구현 문서: Kinesis Data Streams · DynamoDB
       <tr>
           <td>업로드와 게시를 분리해 이전 버전으로 돌아가기</td>
           <td><a href="/floci-cloud-lab/lab-16-release-pointer.html">16 · S3 + Parameter Store</a></td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="ops-patterns">현업 운영 패턴: 어떤 문제부터 풀까요?</h2>
+<table>
+  <thead>
+      <tr>
+          <th>업무 상황</th>
+          <th>실습에서 확인할 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>큰 파일을 앱 서버가 중계하지 않게 하고 싶다</td>
+          <td><a href="/floci-cloud-lab/lab-17-direct-upload.html">17 · S3 직접 업로드</a> — URL을 발급한 시점과 파일이 저장된 시점을 구분합니다.</td>
+      </tr>
+      <tr>
+          <td>기존 소비자에게 영향을 주지 않고 새 값을 점검하고 싶다</td>
+          <td><a href="/floci-cloud-lab/lab-18-secret-promotion.html">18 · Secrets Manager 버전 승격</a> — 후보를 읽는 점검자와 기본 버전을 읽는 앱을 비교합니다.</td>
+      </tr>
+      <tr>
+          <td>작업자가 오류를 남겼는데 당직 알림이 오지 않는다</td>
+          <td><a href="/floci-cloud-lab/lab-19-oncall-alarm.html">19 · CloudWatch → SNS → SQS</a> — 오류 지표와 수신 큐의 경보를 따로 확인합니다.</td>
+      </tr>
+      <tr>
+          <td>삭제한 데이터를 복구하되 현재 테이블은 그대로 두고 싶다</td>
+          <td><a href="/floci-cloud-lab/lab-20-restore-drill.html">20 · DynamoDB 백업 복원</a> — 복구본과 현재 테이블에서 같은 두 키를 읽습니다.</td>
+      </tr>
+      <tr>
+          <td>배포 뒤 작업자가 마지막 처리 위치부터 이어 읽어야 한다</td>
+          <td><a href="/floci-cloud-lab/lab-21-stream-checkpoint.html">21 · Kinesis + DynamoDB</a> — 마지막 레코드를 다시 읽는 방식과 그 다음부터 읽는 방식을 비교합니다.</td>
+      </tr>
+      <tr>
+          <td>새 버전의 DNS 가중치를 시험한 뒤 원래대로 돌리고 싶다</td>
+          <td><a href="/floci-cloud-lab/lab-22-dns-canary.html">22 · Route 53 카나리 설정</a> — 변경 전후 레코드를 대조합니다. 실제 트래픽 비율은 측정하지 않습니다.</td>
       </tr>
   </tbody>
 </table>

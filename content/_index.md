@@ -25,4 +25,15 @@ description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원�
 | 로그를 접수한 뒤 파일로 보관됐는지 검증하기 | [15 · Data Firehose + S3]({{< relref "lab-15-firehose-archive.md" >}}) |
 | 업로드와 게시를 분리해 이전 버전으로 돌아가기 | [16 · S3 + Parameter Store]({{< relref "lab-16-release-pointer.md" >}}) |
 
+## 현업 운영 패턴: 어떤 문제부터 풀까요? {#ops-patterns}
+
+| 업무 상황 | 실습에서 확인할 것 |
+|---|---|
+| 큰 파일을 앱 서버가 중계하지 않게 하고 싶다 | [17 · S3 직접 업로드]({{< relref "lab-17-direct-upload.md" >}}) — URL을 발급한 시점과 파일이 저장된 시점을 구분합니다. |
+| 기존 소비자에게 영향을 주지 않고 새 값을 점검하고 싶다 | [18 · Secrets Manager 버전 승격]({{< relref "lab-18-secret-promotion.md" >}}) — 후보를 읽는 점검자와 기본 버전을 읽는 앱을 비교합니다. |
+| 작업자가 오류를 남겼는데 당직 알림이 오지 않는다 | [19 · CloudWatch → SNS → SQS]({{< relref "lab-19-oncall-alarm.md" >}}) — 오류 지표와 수신 큐의 경보를 따로 확인합니다. |
+| 삭제한 데이터를 복구하되 현재 테이블은 그대로 두고 싶다 | [20 · DynamoDB 백업 복원]({{< relref "lab-20-restore-drill.md" >}}) — 복구본과 현재 테이블에서 같은 두 키를 읽습니다. |
+| 배포 뒤 작업자가 마지막 처리 위치부터 이어 읽어야 한다 | [21 · Kinesis + DynamoDB]({{< relref "lab-21-stream-checkpoint.md" >}}) — 마지막 레코드를 다시 읽는 방식과 그 다음부터 읽는 방식을 비교합니다. |
+| 새 버전의 DNS 가중치를 시험한 뒤 원래대로 돌리고 싶다 | [22 · Route 53 카나리 설정]({{< relref "lab-22-dns-canary.md" >}}) — 변경 전후 레코드를 대조합니다. 실제 트래픽 비율은 측정하지 않습니다. |
+
 이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.
