@@ -1,0 +1,17 @@
+[2026-12-11 05:24:24 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-48965737a461
+[2026-12-11 05:24:24 KST] create_rest_api {"name": "photo-48965737a461"}
+[2026-12-11 05:24:24 KST] get_resources {"restApiId": "c61cea0e91"}
+[2026-12-11 05:24:24 KST] create_resource {"restApiId": "c61cea0e91", "parentId": "61768ee6", "pathPart": "photos"}
+[2026-12-11 05:24:24 KST] put_method {"restApiId": "c61cea0e91", "resourceId": "abc5793c", "httpMethod": "GET", "authorizationType": "NONE"}
+[2026-12-11 05:24:24 KST] put_method_response {"restApiId": "c61cea0e91", "resourceId": "abc5793c", "httpMethod": "GET", "statusCode": "200"}
+[2026-12-11 05:24:24 KST] put_integration {"restApiId": "c61cea0e91", "resourceId": "abc5793c", "httpMethod": "GET", "type": "MOCK", "requestTemplates": {"application/json": "{\"statusCode\":200}"}}
+[2026-12-11 05:24:24 KST] put_integration_response {"restApiId": "c61cea0e91", "resourceId": "abc5793c", "httpMethod": "GET", "statusCode": "200", "responseTemplates": {"application/json": "{\"photos\": [\"photo-48965737a461\"]}"}}
+[2026-12-11 05:24:24 KST] create_deployment {"restApiId": "c61cea0e91", "stageName": "lab"}
+[2026-12-11 05:24:24 KST] GET /restapis/c61cea0e91/lab/_user_request_/photos
+HTTP 200 {'photos': ['photo-48965737a461']}
+PASS: deployed GET returned the configured photo ID
+[2026-12-11 05:24:24 KST] delete_rest_api {"restApiId": "c61cea0e91"}
+[2026-12-11 05:24:24 KST] get_rest_api {"restApiId": "c61cea0e91"}
+observed: NotFoundException
+CLEAN: REST API absent

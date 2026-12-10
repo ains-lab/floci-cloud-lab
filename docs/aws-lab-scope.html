@@ -82,7 +82,7 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/api-gateway/">Amazon API Gateway</a> · HTTP 진입점</td>
           <td>REST API 경로 <code>GET /photos</code>, 모의 응답(<code>MOCK</code>)</td>
-          <td><strong>실습 후보.</strong> 함수를 띄우지 않고도 경로를 배포한 뒤 직접 호출해 설정한 HTTP 상태 코드가 나오는지 봅니다.<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup></td>
+          <td><strong>확인됨:</strong> <code>GET /photos</code>를 배포한 뒤 HTTP 200과 설정한 JSON을 받았습니다(<a href="/floci-cloud-lab/lab-07-api-gateway.html#result">실습 7</a>).<sup id="fnref:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/systems-manager/">AWS Systems Manager</a> · 설정 보관</td>
@@ -145,7 +145,7 @@
   <tbody>
       <tr>
           <td><strong>연결</strong> · 요청이 어디에 닿았나?</td>
-          <td><strong>확인됨:</strong> 로컬 포트 포워딩으로 Floci 접속. <strong>실습 후보:</strong> API Gateway에서 백엔드 없이 고정 응답을 주는 <code>MOCK</code> 경로 만들기.<sup id="fnref1:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup></td>
+          <td><strong>확인됨:</strong> 로컬 포트 포워딩으로 Floci 접속. <strong>확인됨:</strong> 백엔드 없는 <code>MOCK</code> 경로를 배포하고 직접 호출했습니다(<a href="/floci-cloud-lab/lab-07-api-gateway.html#result">실습 7</a>).<sup id="fnref1:7"><a href="#fn:7" class="footnote-ref" role="doc-noteref">7</a></sup></td>
           <td>전자는 상태 응답 <code>UP 2.6.0</code>을 확인했습니다. 후자는 설정 조회가 아니라 배포한 경로를 직접 호출해 지정한 상태 코드를 받아야 합니다.</td>
       </tr>
       <tr>
