@@ -1,0 +1,16 @@
+[2026-12-11 06:03:29 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-a0dd45b96910
+[2026-12-11 06:03:29 KST] create_bucket {"Bucket": "photo-a0dd45b96910"}
+[2026-12-11 06:03:29 KST] generate_presigned_url PutObject; ExpiresIn=60; URL omitted
+[2026-12-11 06:03:29 KST] head_object {"Bucket": "photo-a0dd45b96910", "Key": "incoming/photo-a0dd45b96910.svg"}
+observed: 404
+RESULT: URL issued; target object still absent
+[2026-12-11 06:03:29 KST] HTTP PUT to local S3; signed query omitted
+[2026-12-11 06:03:29 KST] get_object {"Bucket": "photo-a0dd45b96910", "Key": "incoming/photo-a0dd45b96910.svg"}
+RESULT: HTTP 200 bytes= 95 sha256= 63051ad592a1ca08aa3d576b99329626f6e7369d8e21caf2903e6a9dcf23b7cf
+PASS: plain HTTP uploader stored the exact bytes at the issued key
+[2026-12-11 06:03:29 KST] delete_object {"Bucket": "photo-a0dd45b96910", "Key": "incoming/photo-a0dd45b96910.svg"}
+[2026-12-11 06:03:29 KST] delete_bucket {"Bucket": "photo-a0dd45b96910"}
+[2026-12-11 06:03:29 KST] head_bucket {"Bucket": "photo-a0dd45b96910"}
+observed: 404
+CLEAN: uploaded object removed and bucket absent
