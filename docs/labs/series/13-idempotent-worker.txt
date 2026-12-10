@@ -1,0 +1,22 @@
+[2026-12-11 05:53:21 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-df9eb30a0ddc
+[2026-12-11 05:53:21 KST] create_queue {"QueueName": "photo-df9eb30a0ddc"}
+[2026-12-11 05:53:21 KST] create_table {"TableName": "photo-df9eb30a0ddc", "BillingMode": "PAY_PER_REQUEST", "KeySchema": [{"AttributeName": "jobId", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "jobId", "AttributeType": "S"}]}
+[2026-12-11 05:53:21 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc", "MessageBody": "photo-df9eb30a0ddc-thumbnail"}
+[2026-12-11 05:53:21 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc", "MessageBody": "photo-df9eb30a0ddc-thumbnail"}
+[2026-12-11 05:53:21 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc", "MaxNumberOfMessages": 1, "WaitTimeSeconds": 2}
+[2026-12-11 05:53:21 KST] put_item {"TableName": "photo-df9eb30a0ddc", "Item": {"jobId": {"S": "photo-df9eb30a0ddc-thumbnail"}, "firstMessage": {"S": "023e0c1c-0d72-43ad-9618-50d459336a25"}}, "ConditionExpression": "attribute_not_exists(jobId)"}
+[2026-12-11 05:53:21 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc", "ReceiptHandle": "<handle>"}
+[2026-12-11 05:53:21 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc", "MaxNumberOfMessages": 1, "WaitTimeSeconds": 2}
+[2026-12-11 05:53:21 KST] put_item {"TableName": "photo-df9eb30a0ddc", "Item": {"jobId": {"S": "photo-df9eb30a0ddc-thumbnail"}, "firstMessage": {"S": "090e0ef3-8986-4e21-ae8d-3fc4a7f72393"}}, "ConditionExpression": "attribute_not_exists(jobId)"}
+observed: ConditionalCheckFailedException
+[2026-12-11 05:53:21 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc", "ReceiptHandle": "<handle>"}
+[2026-12-11 05:53:21 KST] get_item {"TableName": "photo-df9eb30a0ddc", "Key": {"jobId": {"S": "photo-df9eb30a0ddc-thumbnail"}}, "ConsistentRead": true}
+RESULT: different SQS IDs = 2; inserted = 1; rejected = 1
+PASS: original message ID retained for the same job
+[2026-12-11 05:53:21 KST] delete_table {"TableName": "photo-df9eb30a0ddc"}
+[2026-12-11 05:53:21 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-df9eb30a0ddc"}
+[2026-12-11 05:53:21 KST] describe_table {"TableName": "photo-df9eb30a0ddc"}
+observed: ResourceNotFoundException
+[2026-12-11 05:53:21 KST] list_queues {"QueueNamePrefix": "photo-df9eb30a0ddc"}
+CLEAN: queue and table absent
