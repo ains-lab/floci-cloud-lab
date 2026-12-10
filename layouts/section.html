@@ -1,0 +1,11 @@
+{{ define "body" }}
+<section class="journal wrap">
+  <a class="back-link" href="{{ "" | relURL }}#categories">← 전체 문서 목록</a>
+  <header class="article-header"><h1>{{ .Title }}</h1><p class="article-description">{{ .Description }}</p></header>
+  <ol class="entry-list" aria-label="실습 목록">
+    {{- range .RegularPages.ByWeight }}
+    <li class="entry category-entry"><div class="entry-body"><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p>{{ .Description }}</p></div></li>
+    {{- end }}
+  </ol>
+</section>
+{{ end }}

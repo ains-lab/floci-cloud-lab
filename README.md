@@ -4,7 +4,7 @@
 
 Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라우드의 여덟 가지 역할을 배우는 프로젝트입니다. 완료·다음 작업·예정은 구분해 기록합니다.
 
-[실습 1 · S3 이미지 업로드 → SQS 알림 받기](https://ains-lab.github.io/floci-cloud-lab/lab-01-s3-sqs.html)
+[실습 목록](https://ains-lab.github.io/floci-cloud-lab/labs/) → [실습 1 · S3 이미지 업로드 → SQS 알림 받기](https://ains-lab.github.io/floci-cloud-lab/lab-01-s3-sqs.html)
 
 ## 문서 형식
 
@@ -12,7 +12,7 @@ Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라�
 
 ## 문서 갱신과 게시
 
-1. `content/`의 Markdown을 수정합니다. 새 문서에 `title`, `linkTitle`, `weight`를 지정하면 상단 탐색에 반영됩니다. 구축 단계·상태·검증 기준은 `data/stages.json`에서 한 번만 수정합니다.
+1. `content/`의 Markdown을 수정합니다. 최상위 문서와 섹션만 상단 메뉴에 표시합니다. 새 실습은 `content/labs/`에 Markdown 파일을 추가하고 `title`, `description`, `weight`(실습 순서)를 지정하세요. Hugo를 빌드하면 **실습** 목록에 자동으로 나타납니다. 첫 실습은 공유된 주소를 보존하기 위해 `url`을 고정했으므로 새 파일에 그 값을 복사하지 않습니다. 구축 단계·상태·검증 기준은 `data/stages.json`에서 한 번만 수정합니다.
 2. [Hugo 0.152.2](https://github.com/gohugoio/hugo/releases/tag/v0.152.2) 일반판으로 `hugo server`를 실행해 표시된 로컬 URL에서 미리 봅니다.
 3. 저장소 루트에서 다음 명령을 실행합니다. `docs/`는 생성물 전용입니다.
 

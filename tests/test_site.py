@@ -12,13 +12,18 @@ class Page(HTMLParser):
     def __init__(self, path):
         super().__init__()
         self.links, self.ids, self.text = [], set(), []
-        self.images = []
+        self.images, self.category_links = [], []
+        self.in_categories = False
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
         if 'id' in attrs:
             self.ids.add(attrs['id'])
+        if tag == 'nav':
+            self.in_categories = attrs.get('aria-label') == '문서 카테고리'
+        if tag == 'a' and self.in_categories:
+            self.category_links.append((attrs['href'], attrs.get('aria-current')))
         if tag in ('a', 'link') and 'href' in attrs:
             self.links.append(attrs['href'])
         if tag == 'img':
@@ -26,6 +31,10 @@ class Page(HTMLParser):
 
     def handle_data(self, data):
         self.text.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == 'nav':
+            self.in_categories = False
 
 
 class PublishedSite(unittest.TestCase):
@@ -48,6 +57,20 @@ class PublishedSite(unittest.TestCase):
             self.assertIn(BASE + '#categories', {urljoin(BASE, x) for x in article.links})
             self.assertIn('TableOfContents', article.ids)
             self.assertTrue(any(x.startswith('#') and x != '#main' for x in article.links))
+
+    def test_labs_are_grouped_under_one_menu(self):
+        group = ROOT / 'labs/index.html'
+        self.assertTrue(group.is_file(), 'missing 실습 section index')
+        lesson = 'lab-01-s3-sqs.html'  # preserve the published bookmark and its fragments
+        for path, current in [('index.html', None), ('labs/index.html', 'page'), (lesson, 'location')]:
+            page = Page(ROOT / path)
+            nav = [(urljoin(BASE + path, url), state) for url, state in page.category_links]
+            self.assertEqual([s for u, s in nav if u == BASE + 'labs/'], [current])
+            self.assertNotIn(BASE + lesson, [u for u, _ in nav])
+        self.assertIn(BASE + lesson, {urljoin(BASE + 'labs/', u) for u in Page(group).links})
+        lesson_page = Page(ROOT / lesson)
+        self.assertIn('event', lesson_page.ids)
+        self.assertIn('← 실습 목록', lesson_page.text)
 
     def test_complete_service_catalog(self):
         name = 'aws-service-catalog.html'
@@ -75,9 +98,9 @@ class PublishedSite(unittest.TestCase):
             self.assertIn(BASE + f'install/{name}.yaml', {urljoin(BASE, x) for x in guide.links})
 
     def test_internal_links_and_anchors(self):
-        for path in ROOT.glob('*.html'):
+        for path in ROOT.rglob('*.html'):
             for link in Page(path).links:
-                url = urlsplit(urljoin(BASE + path.name, link))
+                url = urlsplit(urljoin(BASE + path.relative_to(ROOT).as_posix(), link))
                 if url.netloc != urlsplit(BASE).netloc:
                     continue
                 self.assertTrue(url.path.startswith(urlsplit(BASE).path), (path, link))

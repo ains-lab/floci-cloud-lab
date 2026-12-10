@@ -1,4 +1,4 @@
 {{ define "body" }}
-<div class="article-shell wrap"><article><a class="back-link" href="{{ "" | relURL }}#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">{{ .LinkTitle }}</p><h1>{{ .Title }}</h1><p class="article-description">{{ .Description }}</p></header><div class="article-content">{{ .Content }}</div></article>
+<div class="article-shell wrap"><article>{{ if .Parent.IsSection }}<a class="back-link" href="{{ .Parent.RelPermalink }}">← {{ .Parent.LinkTitle }} 목록</a>{{ else }}<a class="back-link" href="{{ "" | relURL }}#categories">← 전체 문서 목록</a>{{ end }}<header class="article-header"><p class="eyebrow">{{ .LinkTitle }}</p><h1>{{ .Title }}</h1><p class="article-description">{{ .Description }}</p></header><div class="article-content">{{ .Content }}</div></article>
 <aside class="article-sidebar"><details open><summary>이 글의 순서</summary>{{ .TableOfContents }}</details></aside></div>
 {{ end }}
