@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="작업자는 INFO와 ERROR 로그만 씁니다. 오류 지표가 1이 된 것과 CloudWatch 경보가 SNS를 거쳐 당직 수신 큐에 도착한 것을 각각 확인합니다."><title>실습 19 · 오류 로그 한 줄이 당직 알림까지 도착했을까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 19 · 오류 로그 한 줄이 당직 알림까지 도착했을까?</p><h1>실습 19 · 오류 로그 한 줄이 당직 알림까지 도착했을까?</h1><p class="article-description">작업자는 INFO와 ERROR 로그만 씁니다. 오류 지표가 1이 된 것과 CloudWatch 경보가 SNS를 거쳐 당직 수신 큐에 도착한 것을 각각 확인합니다.</p></header><div class="article-content"><p>작업자는 INFO와 ERROR 로그만 씁니다. 오류 지표가 1이 된 것과 CloudWatch 경보가 SNS를 거쳐 당직 수신 큐에 도착한 것을 각각 확인합니다.</p>
+<h2 id="flow">어떤 API를 왜 연결할까?</h2>
+<p><strong>당직자의 질문:</strong> 애플리케이션에서 오류가 났는데 호출이 오지 않았습니다. 필터가 로그를 놓친 것인지, 경보가 아직 평가되지 않았는지, 알림 전달이 끊긴 것인지 어떻게 나눠 볼까요?</p>
+<table>
+  <thead>
+      <tr>
+          <th>확인 위치</th>
+          <th>설정 또는 API</th>
+          <th>이번 성공 기준</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>로그 → 지표</td>
+          <td><code>PutMetricFilter</code> 후 <code>PutLogEvents</code>에 INFO·ERROR 한 줄씩</td>
+          <td><code>GetMetricStatistics</code>: <code>Sum=1</code>, <code>SampleCount=1</code></td>
+      </tr>
+      <tr>
+          <td>지표 → 경보</td>
+          <td><code>PutMetricAlarm</code>: 60초 합계가 1 이상인 구간 하나</td>
+          <td>사람이 <code>SetAlarmState</code>를 호출하지 않아도 경보 상태 전환</td>
+      </tr>
+      <tr>
+          <td>경보 → 당직 채널</td>
+          <td><code>AlarmActions</code>의 SNS 토픽 → SQS 구독</td>
+          <td><code>ReceiveMessage</code> 안의 토픽·경보 이름과 <code>NewStateValue=ALARM</code> 일치</td>
+      </tr>
+  </tbody>
+</table>
+<p>완료된 평가 구간을 재현하기 위해 합성 로그의 발생 시각은 Floci HTTP 응답의 <code>Date</code>를 기준으로 <strong>직전 분</strong>에 둡니다. 원본 기록의 KST는 호출을 보낸 시각이며, 합성 이벤트의 발생 시각과 다릅니다.</p>
+<p><strong>운영 참고:</strong> <a href="https://docs.aws.amazon.com/AmazonCloudWatch/latest/monitoring/AlarmThatSendsEmail.html">AWS 설명 · 지표 경보와 상태 전환 알림</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/19-oncall-alarm.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 19-oncall-alarm.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>19-oncall-alarm.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/19-oncall-alarm.py" download="19-oncall-alarm.py">19-oncall-alarm.py 다운로드</a></p>
+<pre tabindex="0" aria-label="19-oncall-alarm.py 전체 코드"><code data-script="series/19-oncall-alarm.py">&#34;&#34;&#34;An ERROR log becomes a metric sample, an alarm transition and an SNS delivery.&#34;&#34;&#34;
+import json
+import time
+from contextlib import ExitStack
+from datetime import timedelta
+from email.utils import parsedate_to_datetime
+from urllib.request import urlopen
+from floci_lab import ENDPOINT, begin, call, check, client, clock, missing
+
+name = begin()
+logs, cw, sns, sqs = (client(s) for s in (&#39;logs&#39;, &#39;cloudwatch&#39;, &#39;sns&#39;, &#39;sqs&#39;))
+group, stream = &#39;/lab/gallery/&#39; &#43; name, &#39;worker&#39;
+namespace, metric = &#39;Lab/Gallery/&#39; &#43; name, &#39;ThumbnailErrors&#39;
+with ExitStack() as done:
+    url = call(sqs.create_queue, QueueName=name)[&#39;QueueUrl&#39;]
+    done.callback(call, sqs.delete_queue, QueueUrl=url)
+    arn = call(sqs.get_queue_attributes, QueueUrl=url, AttributeNames=[&#39;QueueArn&#39;])[&#39;Attributes&#39;][&#39;QueueArn&#39;]
+    topic = call(sns.create_topic, Name=name)[&#39;TopicArn&#39;]
+    done.callback(call, sns.delete_topic, TopicArn=topic)
+    policy = {&#39;Version&#39;: &#39;2012-10-17&#39;, &#39;Statement&#39;: [{&#39;Effect&#39;: &#39;Allow&#39;, &#39;Principal&#39;: {&#39;Service&#39;: &#39;sns.amazonaws.com&#39;},
+              &#39;Action&#39;: &#39;sqs:SendMessage&#39;, &#39;Resource&#39;: arn, &#39;Condition&#39;: {&#39;ArnEquals&#39;: {&#39;aws:SourceArn&#39;: topic}}}]}
+    call(sqs.set_queue_attributes, QueueUrl=url, Attributes={&#39;Policy&#39;: json.dumps(policy)})
+    sub = call(sns.subscribe, TopicArn=topic, Protocol=&#39;sqs&#39;, Endpoint=arn)[&#39;SubscriptionArn&#39;]
+    done.callback(call, sns.unsubscribe, SubscriptionArn=sub)
+    call(logs.create_log_group, logGroupName=group)
+    done.callback(call, logs.delete_log_group, logGroupName=group)
+    call(logs.create_log_stream, logGroupName=group, logStreamName=stream)
+    call(logs.put_metric_filter, logGroupName=group, filterName=&#39;count-errors&#39;, filterPattern=&#39;{ $.level = &#34;ERROR&#34; }&#39;,
+         metricTransformations=[{&#39;metricNamespace&#39;: namespace, &#39;metricName&#39;: metric, &#39;metricValue&#39;: &#39;1&#39;}])
+    done.callback(call, logs.delete_metric_filter, logGroupName=group, filterName=&#39;count-errors&#39;)
+    call(cw.put_metric_alarm, AlarmName=name, Namespace=namespace, MetricName=metric, Statistic=&#39;Sum&#39;, Period=60,
+         EvaluationPeriods=1, Threshold=1, ComparisonOperator=&#39;GreaterThanOrEqualToThreshold&#39;,
+         TreatMissingData=&#39;notBreaching&#39;, AlarmActions=[topic])
+    done.callback(call, cw.delete_alarms, AlarmNames=[name])
+    # Choose timestamps in a completed minute on the evaluator clock.
+    print(clock(), &#39;GET /_floci/health for evaluator HTTP Date&#39;)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as resp:
+        now = parsedate_to_datetime(resp.headers[&#39;Date&#39;])
+    event_time = now.replace(second=0, microsecond=0) - timedelta(seconds=15)
+    levels = [&#39;INFO&#39;, &#39;ERROR&#39;]
+    events = [{&#39;timestamp&#39;: int(event_time.timestamp()*1000), &#39;message&#39;: json.dumps({&#39;level&#39;: level, &#39;job&#39;: name})} for level in levels]
+    call(logs.put_log_events, logGroupName=group, logStreamName=stream, logEvents=events)
+    deadline = time.monotonic() &#43; 85
+    notice = None
+    while time.monotonic() &lt; deadline and notice is None:
+        for msg in call(sqs.receive_message, QueueUrl=url, WaitTimeSeconds=5).get(&#39;Messages&#39;, []):
+            envelope = json.loads(msg[&#39;Body&#39;])
+            alarm = json.loads(envelope[&#39;Message&#39;])
+            check(envelope[&#39;TopicArn&#39;] == topic and alarm[&#39;AlarmName&#39;] == name and alarm[&#39;NewStateValue&#39;] == &#39;ALARM&#39;, &#39;wrong alarm delivery&#39;)
+            notice = alarm
+            call(sqs.delete_message, QueueUrl=url, ReceiptHandle=msg[&#39;ReceiptHandle&#39;])
+    check(notice is not None, &#39;no alarm notification within observation window&#39;)
+    samples = call(cw.get_metric_statistics, Namespace=namespace, MetricName=metric, StartTime=now-timedelta(minutes=2),
+                   EndTime=now&#43;timedelta(minutes=2), Period=60, Statistics=[&#39;Sum&#39;, &#39;SampleCount&#39;])[&#39;Datapoints&#39;]
+    check(sum(p[&#39;Sum&#39;] for p in samples) == 1 and sum(p[&#39;SampleCount&#39;] for p in samples) == 1, &#39;expected only ERROR to count&#39;)
+    print(&#39;RESULT: input INFO &#43; ERROR; metric Sum=1, SampleCount=1&#39;)
+    print(&#39;RESULT: SNS notification in SQS: matching topic and alarm; NewStateValue=ALARM&#39;)
+    print(&#39;PASS: application only wrote logs; matching metric and downstream alert observed&#39;)
+check(not call(cw.describe_alarms, AlarmNames=[name])[&#39;MetricAlarms&#39;], &#39;alarm remains&#39;)
+check(not call(logs.describe_log_groups, logGroupNamePrefix=group)[&#39;logGroups&#39;], &#39;log group remains&#39;)
+missing(sns.get_topic_attributes, {&#39;NotFound&#39;, &#39;NotFoundException&#39;}, TopicArn=topic)
+check(not call(sqs.list_queues, QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;queue remains&#39;)
+print(&#39;CLEAN: alarm, group, topic and queue absent; metric sample subject to retention&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/19-oncall-alarm.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 06:10:51 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>[2026-12-11 06:10:51 KST] put_log_events {&#34;logGroupName&#34;: &#34;/lab/gallery/photo-8003167df7ae&#34;, &#34;logStreamName&#34;: &#34;worker&#34;, &#34;logEvents&#34;: [{&#34;timestamp&#34;: 1796936865000, &#34;message&#34;: &#34;{\&#34;level\&#34;: \&#34;INFO\&#34;, \&#34;job\&#34;: \&#34;photo-8003167df7ae\&#34;}&#34;}, {&#34;timestamp&#34;: 1796936865000, &#34;message&#34;: &#34;{\&#34;level\&#34;: \&#34;ERROR\&#34;, \&#34;job\&#34;: \&#34;photo-8003167df7ae\&#34;}&#34;}]}
+</span></span><span style="display:flex;"><span>[2026-12-11 06:11:00 KST] get_metric_statistics {&#34;Namespace&#34;: &#34;Lab/Gallery/photo-8003167df7ae&#34;, &#34;MetricName&#34;: &#34;ThumbnailErrors&#34;, &#34;StartTime&#34;: &#34;2026-12-10 21:06:50+00:00&#34;, &#34;EndTime&#34;: &#34;2026-12-10 21:10:50+00:00&#34;, &#34;Period&#34;: 60, &#34;Statistics&#34;: [&#34;Sum&#34;, &#34;SampleCount&#34;]}
+</span></span><span style="display:flex;"><span>RESULT: input INFO + ERROR; metric Sum=1, SampleCount=1
+</span></span><span style="display:flex;"><span>RESULT: SNS notification in SQS: matching topic and alarm; NewStateValue=ALARM
+</span></span><span style="display:flex;"><span>PASS: application only wrote logs; matching metric and downstream alert observed
+</span></span><span style="display:flex;"><span>observed: NotFound
+</span></span><span style="display:flex;"><span>CLEAN: alarm, group, topic and queue absent; metric sample subject to retention
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>첫 시도에서는 지표 1이 조회됐지만 관찰 시간 안에 알림이 오지 않았습니다. 클라이언트 시계가 Floci의 HTTP 시각보다 약 2분 앞서 있었습니다. 게재한 실행에서는 완료된 구간에 입력을 넣어 실제 SNS 알림을 수신했습니다. 따라서 이 실습으로 운영 경보의 지연 시간을 추정하면 안 됩니다. 당직 채널은 외부 메일·문자 대신 로컬 큐입니다. 필터·로그 그룹·경보·토픽·큐는 삭제했으며, 이미 기록된 사용자 지표 표본은 보존 대상입니다.</p>
+<p><strong>이해 확인:</strong> 경보가 설정돼 있다는 것만으로 당직 알림 테스트에 합격할 수 있을까요? 수신 큐에서 같은 경보 이름과 전환 상태를 확인해야 합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/cloudwatch.md">CloudWatch Logs·경보</a> · <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md">SNS</a> · <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">SQS</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">어떤 API를 왜 연결할까?</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

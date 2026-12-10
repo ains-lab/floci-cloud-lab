@@ -1,0 +1,32 @@
+[2026-12-11 06:10:51 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-8003167df7ae
+[2026-12-11 06:10:51 KST] create_queue {"QueueName": "photo-8003167df7ae"}
+[2026-12-11 06:10:51 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-8003167df7ae", "AttributeNames": ["QueueArn"]}
+[2026-12-11 06:10:51 KST] create_topic {"Name": "photo-8003167df7ae"}
+[2026-12-11 06:10:51 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-8003167df7ae", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"sns.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-8003167df7ae\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:sns:us-east-1:000000000000:photo-8003167df7ae\"}}}]}"}}
+[2026-12-11 06:10:51 KST] subscribe {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-8003167df7ae", "Protocol": "sqs", "Endpoint": "arn:aws:sqs:us-east-1:000000000000:photo-8003167df7ae"}
+[2026-12-11 06:10:51 KST] create_log_group {"logGroupName": "/lab/gallery/photo-8003167df7ae"}
+[2026-12-11 06:10:51 KST] create_log_stream {"logGroupName": "/lab/gallery/photo-8003167df7ae", "logStreamName": "worker"}
+[2026-12-11 06:10:51 KST] put_metric_filter {"logGroupName": "/lab/gallery/photo-8003167df7ae", "filterName": "count-errors", "filterPattern": "{ $.level = \"ERROR\" }", "metricTransformations": [{"metricNamespace": "Lab/Gallery/photo-8003167df7ae", "metricName": "ThumbnailErrors", "metricValue": "1"}]}
+[2026-12-11 06:10:51 KST] put_metric_alarm {"AlarmName": "photo-8003167df7ae", "Namespace": "Lab/Gallery/photo-8003167df7ae", "MetricName": "ThumbnailErrors", "Statistic": "Sum", "Period": 60, "EvaluationPeriods": 1, "Threshold": 1, "ComparisonOperator": "GreaterThanOrEqualToThreshold", "TreatMissingData": "notBreaching", "AlarmActions": ["arn:aws:sns:us-east-1:000000000000:photo-8003167df7ae"]}
+[2026-12-11 06:10:51 KST] GET /_floci/health for evaluator HTTP Date
+[2026-12-11 06:10:51 KST] put_log_events {"logGroupName": "/lab/gallery/photo-8003167df7ae", "logStreamName": "worker", "logEvents": [{"timestamp": 1796936865000, "message": "{\"level\": \"INFO\", \"job\": \"photo-8003167df7ae\"}"}, {"timestamp": 1796936865000, "message": "{\"level\": \"ERROR\", \"job\": \"photo-8003167df7ae\"}"}]}
+[2026-12-11 06:10:51 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-8003167df7ae", "WaitTimeSeconds": 5}
+[2026-12-11 06:10:56 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-8003167df7ae", "WaitTimeSeconds": 5}
+[2026-12-11 06:11:00 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-8003167df7ae", "ReceiptHandle": "<handle>"}
+[2026-12-11 06:11:00 KST] get_metric_statistics {"Namespace": "Lab/Gallery/photo-8003167df7ae", "MetricName": "ThumbnailErrors", "StartTime": "2026-12-10 21:06:50+00:00", "EndTime": "2026-12-10 21:10:50+00:00", "Period": 60, "Statistics": ["Sum", "SampleCount"]}
+RESULT: input INFO + ERROR; metric Sum=1, SampleCount=1
+RESULT: SNS notification in SQS: matching topic and alarm; NewStateValue=ALARM
+PASS: application only wrote logs; matching metric and downstream alert observed
+[2026-12-11 06:11:00 KST] delete_alarms {"AlarmNames": ["photo-8003167df7ae"]}
+[2026-12-11 06:11:00 KST] delete_metric_filter {"logGroupName": "/lab/gallery/photo-8003167df7ae", "filterName": "count-errors"}
+[2026-12-11 06:11:00 KST] delete_log_group {"logGroupName": "/lab/gallery/photo-8003167df7ae"}
+[2026-12-11 06:11:00 KST] unsubscribe {"SubscriptionArn": "arn:aws:sns:us-east-1:000000000000:photo-8003167df7ae:364d58d2-7616-43e6-a497-33df456d7a9a"}
+[2026-12-11 06:11:00 KST] delete_topic {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-8003167df7ae"}
+[2026-12-11 06:11:00 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-8003167df7ae"}
+[2026-12-11 06:11:00 KST] describe_alarms {"AlarmNames": ["photo-8003167df7ae"]}
+[2026-12-11 06:11:00 KST] describe_log_groups {"logGroupNamePrefix": "/lab/gallery/photo-8003167df7ae"}
+[2026-12-11 06:11:00 KST] get_topic_attributes {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-8003167df7ae"}
+observed: NotFound
+[2026-12-11 06:11:00 KST] list_queues {"QueueNamePrefix": "photo-8003167df7ae"}
+CLEAN: alarm, group, topic and queue absent; metric sample subject to retention
