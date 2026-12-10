@@ -1,0 +1,29 @@
+[2026-12-11 05:55:17 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-555ef38747d6
+[2026-12-11 05:55:17 KST] create_queue {"QueueName": "photo-555ef38747d6"}
+[2026-12-11 05:55:17 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-555ef38747d6", "AttributeNames": ["QueueArn"]}
+[2026-12-11 05:55:17 KST] create_role {"RoleName": "photo-555ef38747d6", "AssumeRolePolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"states.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}]}"}
+[2026-12-11 05:55:17 KST] put_role_policy {"RoleName": "photo-555ef38747d6", "PolicyName": "review-queue", "PolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-555ef38747d6\"}]}"}
+[2026-12-11 05:55:17 KST] create_state_machine {"name": "photo-555ef38747d6", "definition": "{\"StartAt\": \"Decide\", \"States\": {\"Decide\": {\"Type\": \"Choice\", \"Choices\": [{\"Variable\": \"$.review\", \"BooleanEquals\": true, \"Next\": \"Enqueue\"}], \"Default\": \"Skip\"}, \"Enqueue\": {\"Type\": \"Task\", \"Resource\": \"arn:aws:states:::sqs:sendMessage\", \"Parameters\": {\"QueueUrl\": \"http://127.0.0.1:4566/000000000000/photo-555ef38747d6\", \"MessageBody.$\": \"$.photoId\"}, \"End\": true}, \"Skip\": {\"Type\": \"Succeed\"}}}", "roleArn": "arn:aws:iam::000000000000:role/photo-555ef38747d6"}
+[2026-12-11 05:55:17 KST] start_execution {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-555ef38747d6", "input": "{\"photoId\": \"photo-555ef38747d6-Skip\", \"review\": false}"}
+[2026-12-11 05:55:17 KST] describe_execution {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-555ef38747d6:91d30ad3-bdcb-43f5-a7ab-2b34a1afd0f8"}
+[2026-12-11 05:55:17 KST] get_execution_history {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-555ef38747d6:91d30ad3-bdcb-43f5-a7ab-2b34a1afd0f8"}
+[2026-12-11 05:55:17 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-555ef38747d6", "WaitTimeSeconds": 1}
+RESULT: review=False; states=['Decide', 'Skip']; received=0; status=SUCCEEDED
+[2026-12-11 05:55:18 KST] start_execution {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-555ef38747d6", "input": "{\"photoId\": \"photo-555ef38747d6-Enqueue\", \"review\": true}"}
+[2026-12-11 05:55:18 KST] describe_execution {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-555ef38747d6:579993c0-2410-481b-8827-5f665230d089"}
+[2026-12-11 05:55:18 KST] get_execution_history {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-555ef38747d6:579993c0-2410-481b-8827-5f665230d089"}
+[2026-12-11 05:55:18 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-555ef38747d6", "WaitTimeSeconds": 1}
+[2026-12-11 05:55:18 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-555ef38747d6", "ReceiptHandle": "<handle>"}
+RESULT: review=True; states=['Decide', 'Enqueue']; received=1; status=SUCCEEDED
+PASS: both executions succeeded; only the review branch delivered its photo
+[2026-12-11 05:55:18 KST] delete_state_machine {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-555ef38747d6"}
+[2026-12-11 05:55:18 KST] delete_role_policy {"RoleName": "photo-555ef38747d6", "PolicyName": "review-queue"}
+[2026-12-11 05:55:18 KST] delete_role {"RoleName": "photo-555ef38747d6"}
+[2026-12-11 05:55:18 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-555ef38747d6"}
+[2026-12-11 05:55:18 KST] describe_state_machine {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-555ef38747d6"}
+observed: StateMachineDoesNotExist
+[2026-12-11 05:55:18 KST] get_role {"RoleName": "photo-555ef38747d6"}
+observed: NoSuchEntity
+[2026-12-11 05:55:18 KST] list_queues {"QueueNamePrefix": "photo-555ef38747d6"}
+CLEAN: state machine, role and queue absent
