@@ -97,7 +97,7 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/cloudformation/">AWS CloudFormation</a> · 자원 구성 자동화</td>
           <td><code>AWS::SQS::Queue</code> 하나를 선언한 스택</td>
-          <td><strong>실습 후보.</strong> 스택을 만든 뒤 <strong>SQS에서도</strong> 큐가 조회되는지 확인합니다. 스택을 지운 뒤 같은 큐가 사라지는 것까지 봅니다.<sup id="fnref:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup></td>
+          <td><strong>확인됨:</strong> 스택이 만든 큐를 SQS에서 조회하고 스택 삭제 후 큐가 없음을 확인했습니다(<a href="/floci-cloud-lab/lab-09-cloudformation.html#result">실습 9</a>).<sup id="fnref:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup></td>
       </tr>
   </tbody>
 </table>
@@ -177,7 +177,7 @@
   <tbody>
       <tr>
           <td><strong>구성·변경</strong> · 같은 구성을 다시 만들 수 있나?</td>
-          <td><strong>실습 후보:</strong> CloudFormation 템플릿으로 SQS 큐 하나를 만들고 스택과 함께 삭제하기.<sup id="fnref1:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup></td>
+          <td><strong>확인됨:</strong> 템플릿으로 SQS 큐를 만들고 스택과 함께 삭제했습니다(<a href="/floci-cloud-lab/lab-09-cloudformation.html#result">실습 9</a>).<sup id="fnref1:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup></td>
           <td><code>CREATE_COMPLETE</code>만 보지 않습니다. SQS에서 해당 큐를 조회하고, 스택 삭제 뒤에는 같은 큐가 없어야 합니다. 지원하지 않는 자원도 가짜 ID를 받고 스택이 성공할 수 있습니다.<sup id="fnref2:10"><a href="#fn:10" class="footnote-ref" role="doc-noteref">10</a></sup></td>
       </tr>
       <tr>

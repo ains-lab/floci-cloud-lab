@@ -1,0 +1,14 @@
+[2026-12-11 05:26:36 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-0d83898bf115
+[2026-12-11 05:26:36 KST] list_queues {"QueueNamePrefix": "photo-0d83898bf115"}
+[2026-12-11 05:26:36 KST] create_stack {"StackName": "photo-0d83898bf115", "TemplateBody": "{\"AWSTemplateFormatVersion\": \"2010-09-09\", \"Resources\": {\"PhotoQueue\": {\"Type\": \"AWS::SQS::Queue\", \"Properties\": {\"QueueName\": \"photo-0d83898bf115\", \"VisibilityTimeout\": 27}}}}"}
+[2026-12-11 05:26:36 KST] describe_stacks {"StackName": "arn:aws:cloudformation:us-east-1:000000000000:stack/photo-0d83898bf115/f6488900-f56e-4730-b782-688c15838558"}
+[2026-12-11 05:26:36 KST] get_queue_url {"QueueName": "photo-0d83898bf115"}
+[2026-12-11 05:26:36 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-0d83898bf115", "AttributeNames": ["VisibilityTimeout"]}
+observed: CREATE_COMPLETE photo-0d83898bf115 27
+PASS: stack-created queue exists in SQS; visibility timeout=27
+[2026-12-11 05:26:36 KST] delete_stack {"StackName": "arn:aws:cloudformation:us-east-1:000000000000:stack/photo-0d83898bf115/f6488900-f56e-4730-b782-688c15838558"}
+[2026-12-11 05:26:36 KST] get_queue_url {"QueueName": "photo-0d83898bf115"}
+observed: AWS.SimpleQueueService.NonExistentQueue
+[2026-12-11 05:26:36 KST] list_queues {"QueueNamePrefix": "photo-0d83898bf115"}
+CLEAN: stack deleted; SQS queue absent without DeleteQueue
