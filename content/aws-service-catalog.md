@@ -11,7 +11,7 @@ weight: 5
 
 [Floci 2.6.0 공식 지원표(Service Matrix)](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/index.md#service-matrix)의 **한 행을 한 항목**으로 셌습니다. 그래서 DynamoDB와 DynamoDB Streams는 두 항목이고, API Gateway v1과 v2도 따로 나옵니다. **146은 독립된 AWS 제품 수나 이 클러스터에서 성공한 실습 수가 아닙니다.** 표의 ‘원본 번호’는 공식 표의 행 순서입니다.
 
-**실행 기록이 있는 동작은 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회입니다.** [명령과 실제 출력]({{< relref "install.md#connect" >}})에서 확인할 수 있습니다. 아래에서 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 **실습 후보**입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 [대표 서비스 13개와 구성 조건]({{< relref "aws-lab-scope.md#service-catalog" >}})부터 보세요.
+[설치 점검]({{< relref "install.md#connect" >}})에서는 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회를 확인했습니다. [첫 실습]({{< relref "lab-01-s3-sqs.md#event" >}})에서는 S3 객체 생성 알림을 SQS에서 받아 버킷과 키를 대조했습니다. 아래에서 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 **실습 후보**입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 [대표 서비스 13개와 구성 조건]({{< relref "aws-lab-scope.md#service-catalog" >}})부터 보세요.
 
 ## 분류 기준과 항목 수 {#groups}
 
@@ -133,7 +133,7 @@ weight: 5
 | 089 | [SES](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ses.md) | `GetTemplate` | 메일 알림에 쓸 제목·본문 템플릿 확인 |
 | 090 | [SES v2](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ses.md?plain=1#L318) | `GetEmailIdentity` | v2 메일 API에서 발신 주소나 도메인의 검증 상태 확인 |
 | 003 | [SNS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md) | `ListSubscriptionsByTopic` | 토픽별 알림 구독자 목록 확인 |
-| 002 | [SQS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md) | `ListQueues` | 표준 큐 목록 조회. **이 설치에서 확인됨** |
+| 002 | [SQS](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md) | `ListQueues` · `ReceiveMessage` | 표준 큐 목록 조회와 S3 업로드 알림 수신. **이 설치에서 확인됨** |
 | 028 | [Step Functions](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/step-functions.md) | `DescribeStateMachine` | 단계별 작업 순서를 정의한 상태 머신 조회 |
 | 029 | [SWF](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/swf.md) | `DescribeWorkflowType` | 등록한 워크플로 유형과 버전 조회 |
 

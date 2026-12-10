@@ -6,12 +6,12 @@
 </head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
 <nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
-<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html" aria-current="page">146개 전체 목록</a></nav></header>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html" aria-current="page">146개 전체 목록</a><a href="/floci-cloud-lab/lab-01-s3-sqs.html">실습 1 · S3 → SQS</a></nav></header>
 <main id="main">
 <div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">146개 전체 목록</p><h1>Floci에서 실습할 AWS 서비스·API 146개 전체 목록</h1><p class="article-description">Floci 2.6.0의 공식 목록을 여덟 가지 역할로 나눴습니다. 서비스 이름으로 대표 호출과 실습 대상을 찾을 수 있습니다.</p></header><div class="article-content"><p>사진을 <strong>저장</strong>하려면 <a href="#data">데이터</a>에서 S3를, 업로드 소식을 <strong>전달</strong>하려면 <a href="#coordinate">조정</a>에서 SQS를, 그 소식에 따라 함수를 <strong>실행</strong>하려면 <a href="#run">실행</a>에서 Lambda를 찾으세요. 서비스 이름을 누르면 이 환경에 설치한 버전의 Floci 문서로 이동합니다.</p>
 <h2 id="count">무엇을 하나로 세었나?</h2>
 <p><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/index.md#service-matrix">Floci 2.6.0 공식 지원표(Service Matrix)</a>의 <strong>한 행을 한 항목</strong>으로 셌습니다. 그래서 DynamoDB와 DynamoDB Streams는 두 항목이고, API Gateway v1과 v2도 따로 나옵니다. <strong>146은 독립된 AWS 제품 수나 이 클러스터에서 성공한 실습 수가 아닙니다.</strong> 표의 ‘원본 번호’는 공식 표의 행 순서입니다.</p>
-<p><strong>실행 기록이 있는 동작은 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회입니다.</strong> <a href="/floci-cloud-lab/install.html#connect">명령과 실제 출력</a>에서 확인할 수 있습니다. 아래에서 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 <strong>실습 후보</strong>입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 <a href="/floci-cloud-lab/aws-lab-scope.html#service-catalog">대표 서비스 13개와 구성 조건</a>부터 보세요.</p>
+<p><a href="/floci-cloud-lab/install.html#connect">설치 점검</a>에서는 S3 파일 쓰기·읽기·삭제와 SQS 큐 목록 조회를 확인했습니다. <a href="/floci-cloud-lab/lab-01-s3-sqs.html#event">첫 실습</a>에서는 S3 객체 생성 알림을 SQS에서 받아 버킷과 키를 대조했습니다. 아래에서 ‘이 설치에서 확인됨’ 표시가 없는 행은 해당 버전의 문서를 보고 고른 <strong>실습 후보</strong>입니다. API 응답이 나온다고 실제 서버가 기동하거나 모델이 추론하거나 AWS에 요금이 청구된 것은 아닙니다. 처음이라면 <a href="/floci-cloud-lab/aws-lab-scope.html#service-catalog">대표 서비스 13개와 구성 조건</a>부터 보세요.</p>
 <h2 id="groups">분류 기준과 항목 수</h2>
 <p><strong>분류 질문은 ‘이 항목의 대표 실습이 맡는 일은 무엇인가?’입니다.</strong> 앱이 요청을 처리할 때 하는 네 가지 일과, 그 앱을 운영할 때 하는 네 가지 일로 나눴습니다. 여러 역할이 있는 제품도 아래에 고른 <em>대상과 동작</em>을 기준으로 한 곳에만 넣습니다. 조회(<code>Get…</code>)라는 동사가 같아도 읽은 것이 로그면 <strong>관측·복구</strong>, 사용 권한이면 <strong>신원·권한</strong>, 업무 데이터면 <strong>데이터</strong>입니다.</p>
 <p>예를 들어 DynamoDB는 항목의 값을 저장하므로 <strong>데이터</strong>, DynamoDB Streams는 값이 바뀐 사실을 소비자에게 전달하므로 <strong>조정</strong>입니다. CloudFormation은 자원을 만들고 바꾸는 도구라 <strong>구성·변경</strong>, CloudTrail은 누가 무엇을 바꿨는지 기록하는 도구라 <strong>관측·복구</strong>입니다. 이 분류는 AWS의 상품 분류가 아니라 실습을 찾기 위한 색인입니다.</p>
@@ -599,8 +599,8 @@
       <tr>
           <td style="text-align: right">002</td>
           <td><a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">SQS</a></td>
-          <td><code>ListQueues</code></td>
-          <td>표준 큐 목록 조회. <strong>이 설치에서 확인됨</strong></td>
+          <td><code>ListQueues</code> · <code>ReceiveMessage</code></td>
+          <td>표준 큐 목록 조회와 S3 업로드 알림 수신. <strong>이 설치에서 확인됨</strong></td>
       </tr>
       <tr>
           <td style="text-align: right">028</td>

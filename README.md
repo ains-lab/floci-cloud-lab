@@ -4,6 +4,8 @@
 
 Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라우드의 여덟 가지 역할을 배우는 프로젝트입니다. 완료·다음 작업·예정은 구분해 기록합니다.
 
+[실습 1 · S3 이미지 업로드 → SQS 알림 받기](https://ains-lab.github.io/floci-cloud-lab/lab-01-s3-sqs.html)
+
 ## 문서 형식
 
 [Ains Docs](https://ains-lab.xonacore.com/ains-docs/)의 공개 `css/site.css`, `css/portal.css`를 `static/css/`에 보관해 같은 서체·색·레이아웃을 사용합니다. 페이지를 열 때 원본 서버에 접속하지 않습니다. 포털의 문서 목록과 검색 대상은 이 저장소의 콘텐츠로 한정합니다.

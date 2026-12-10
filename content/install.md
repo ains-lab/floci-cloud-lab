@@ -259,4 +259,4 @@ $ labaws s3api list-buckets --query 'length(Buckets[?Name=='"'"'floci-check-1eef
 
 **별도 클러스터에서 설치 전체를 철거할 때만:** 대상과 소유자를 다시 확인한 뒤 1단계 터미널에서 `h uninstall floci -n aws-lab`을 실행합니다. 앱과 임시 데이터가 제거됩니다. 네임스페이스와 정책은 Helm 소유가 아니므로 남습니다. 다른 자원이 없는지 확인하기 전에는 네임스페이스를 지우지 마세요.
 
-다음 실습은 [S3 업로드 알림을 SQS에서 확인하기]({{< relref "build-log.md" >}})입니다.
+이어서 [실습 1 · S3 업로드 알림을 SQS에서 확인하기]({{< relref "lab-01-s3-sqs.md" >}})를 진행하세요.

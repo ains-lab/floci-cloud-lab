@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="작은 이미지 한 장으로 파일 저장과 이벤트 전달을 따로 검증합니다. 따라 할 스크립트와 실행 직전 한국 시각, 실제 출력이 있습니다."><title>실습 1 · S3에 올린 이미지의 알림을 SQS에서 받기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/lab-01-s3-sqs.html" aria-current="page">실습 1 · S3 → SQS</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">실습 1 · S3 → SQS</p><h1>실습 1 · S3에 올린 이미지의 알림을 SQS에서 받기</h1><p class="article-description">작은 이미지 한 장으로 파일 저장과 이벤트 전달을 따로 검증합니다. 따라 할 스크립트와 실행 직전 한국 시각, 실제 출력이 있습니다.</p></header><div class="article-content"><p><strong>S3에는 이미지가 남고, SQS에는 그 이미지가 어디에 있는지 알려 주는 메시지가 도착합니다.</strong> 이번 실습에서는 산과 해를 그린 작은 SVG 파일을 올렸습니다. 내려받은 파일은 원본과 같았고, 큐에서 받은 <code>ObjectCreated:Put</code> 알림에는 방금 올린 버킷 이름과 객체 키가 그대로 들어 있었습니다. 메시지를 손으로 보내거나 Lambda를 실행하지 않았습니다.</p>
+<p><a href="images/lab01-event.png"><img src="images/lab01-event.png" alt="S3 업로드 명령과 SQS에서 읽은 알림의 실제 출력. 위쪽 명령의 버킷과 키가 아래쪽 이벤트의 bucket과 key에 일치한다."></a></p>
+<p><strong>그림 읽는 법:</strong> 위쪽 <code>--bucket</code>과 <code>--key</code>를 아래쪽 <code>bucket=</code>과 <code>key=</code>에 각각 대조해 보세요. 이 그림은 이번 CLI 실행 로그의 두 부분을 한 화면에 놓고 캡처한 것입니다. AWS 콘솔 화면이 아닙니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<ol>
+<li><strong>터미널 A:</strong> <a href="/floci-cloud-lab/install.html#connect">설치 절차서의 접속 단계</a>에 따라 <code>aws-lab</code>의 <code>svc/floci</code>로 포트 포워딩을 엽니다. <code>Forwarding from 127.0.0.1:4566</code>이 나오면 이 창을 열어 두세요. 이미 설치된 Floci를 다시 설치할 필요는 없습니다.</li>
+<li><strong>같은 컴퓨터의 터미널 B:</strong> Bash, AWS CLI(<code>aws</code>), <code>jq</code>, Python 3, <code>curl</code>, <code>cmp</code>, <code>sha256sum</code>이 필요합니다. <a href="labs/01-s3-sqs.sh">이번에 실행한 스크립트</a>를 <code>01-s3-sqs.sh</code>로 저장하고 내용을 확인한 뒤 실행하세요.</li>
+</ol>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>bash 01-s3-sqs.sh
+</span></span></code></pre></div><ol start="3">
+<li><code>PASS: bucket + key match</code>와 <code>remaining bucket=0 queue=0</code>까지 확인하면 끝입니다. **터미널 A에서 <code>Ctrl+C</code>**를 눌러 통로만 닫으세요. Floci 배포는 그대로 둡니다.</li>
+</ol>
+<p>스크립트는 로컬 주소 <code>http://127.0.0.1:4566</code>, 리전 <code>us-east-1</code>, 실습용 가짜 키만 사용합니다. 실행할 때마다 새 이름을 만들고 그 이름의 버킷·큐가 이미 있으면 중단합니다. 아래의 이름과 시각은 복사할 입력이 아니라 <strong>이번 실행 기록</strong>입니다. <code>$</code> 앞의 시각은 명령을 시작하기 직전에 찍었습니다.</p>
+<h2 id="1-큐를-먼저-만들고-알림-연결하기">1. 큐를 먼저 만들고 알림 연결하기</h2>
+<p>버킷은 파일을 담는 곳이고, 큐는 알림을 기다리는 곳입니다. 스크립트는 표준 큐를 만든 뒤 <code>get-queue-attributes</code>로 그 큐의 ARN(자원 식별자)을 구합니다. <strong>파일을 올리기 전에</strong> 이 ARN과 <code>s3:ObjectCreated:Put</code>을 버킷에 등록합니다. 순서를 바꾸면 이미 끝난 업로드는 이번 규칙의 대상이 아닙니다.</p>
+<p><strong>실제 출력:</strong> 알림 설정 명령은 출력 없이 끝났습니다. 곧이어 설정을 다시 읽어 대상 큐와 이벤트 종류를 확인했습니다. 아래 JSON은 응답에서 해당 큐 설정만 골라낸 것입니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 03:42:27 KST]
+</span></span><span style="display:flex;"><span>$ labaws s3api put-bucket-notification-configuration --bucket floci-photo-034801512ba74f08 --notification-configuration file://notification.json
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:27 KST]
+</span></span><span style="display:flex;"><span>$ labaws s3api get-bucket-notification-configuration --bucket floci-photo-034801512ba74f08
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>  &#34;Id&#34;: &#34;photo-put&#34;,
+</span></span><span style="display:flex;"><span>  &#34;QueueArn&#34;: &#34;arn:aws:sqs:us-east-1:000000000000:floci-events-034801512ba74f08&#34;,
+</span></span><span style="display:flex;"><span>  &#34;Events&#34;: [
+</span></span><span style="display:flex;"><span>    &#34;s3:ObjectCreated:Put&#34;
+</span></span><span style="display:flex;"><span>  ]
+</span></span><span style="display:flex;"><span>}
+</span></span></code></pre></div><h2 id="data">2. S3에 파일이 저장됐는지 확인하기</h2>
+<p><code>put-object</code>로 SVG를 올리고 <code>get-object</code>로 다른 파일에 받습니다. 다운로드 결과 <code>204</code>는 HTTP 상태 코드가 아니라 **파일 크기(바이트)**입니다. <code>cmp</code>가 차이를 찾지 못해 아무것도 출력하지 않았고, 두 파일의 SHA-256도 같습니다. 여기까지는 <strong>저장 성공</strong>이지, 아직 알림 성공은 아닙니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 03:42:27 KST]
+</span></span><span style="display:flex;"><span>$ labaws s3api put-object --bucket floci-photo-034801512ba74f08 --key photos/034801512ba74f08.svg --body photo.svg --content-type image/svg+xml
+</span></span><span style="display:flex;"><span>{
+</span></span><span style="display:flex;"><span>    &#34;ETag&#34;: &#34;\&#34;6d86c2b0e2c3e37dca633d5283473d40\&#34;&#34;,
+</span></span><span style="display:flex;"><span>    &#34;ChecksumCRC32&#34;: &#34;0Uk16Q==&#34;,
+</span></span><span style="display:flex;"><span>    &#34;ChecksumType&#34;: &#34;FULL_OBJECT&#34;,
+</span></span><span style="display:flex;"><span>    &#34;ServerSideEncryption&#34;: &#34;AES256&#34;
+</span></span><span style="display:flex;"><span>}
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ labaws s3api get-object --bucket floci-photo-034801512ba74f08 --key photos/034801512ba74f08.svg copy.svg --query ContentLength --output text
+</span></span><span style="display:flex;"><span>204
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ cmp photo.svg copy.svg
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ sha256sum photo.svg copy.svg
+</span></span><span style="display:flex;"><span>231bb260dc3384bfcd24043d306c226185ac56f53695ce20f41a8c6cce379937  photo.svg
+</span></span><span style="display:flex;"><span>231bb260dc3384bfcd24043d306c226185ac56f53695ce20f41a8c6cce379937  copy.svg
+</span></span></code></pre></div><h2 id="event">3. SQS 알림이 내 파일을 가리키는지 확인하기</h2>
+<p><code>receive-message</code>로 큐를 읽고, 스크립트의 <code>match_event</code>가 메시지 <code>Body</code>의 JSON을 풉니다. 설정 확인용 <code>s3:TestEvent</code>는 건너뜁니다. 실제 <code>Records</code> 안에서 출처가 <code>aws:s3</code>, 이벤트가 <code>ObjectCreated:Put</code>이고 <strong>버킷 이름과 객체 키가 모두 이번 업로드와 일치할 때만</strong> 통과합니다. 아래는 원본 메시지 전체가 아니라 그 필드를 골라 출력한 결과입니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ labaws sqs receive-message --queue-url http://127.0.0.1:4566/000000000000/floci-events-034801512ba74f08 --max-number-of-messages 10 --wait-time-seconds 2 --output json
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ match_event
+</span></span><span style="display:flex;"><span>s3:TestEvent: skip
+</span></span><span style="display:flex;"><span>source=aws:s3
+</span></span><span style="display:flex;"><span>event=ObjectCreated:Put
+</span></span><span style="display:flex;"><span>bucket=floci-photo-034801512ba74f08
+</span></span><span style="display:flex;"><span>key=photos/034801512ba74f08.svg
+</span></span><span style="display:flex;"><span>PASS: bucket + key match
+</span></span></code></pre></div><p>큐가 잠시 비면 스크립트는 한 번에 2초씩 최대 5번 기다립니다. 테스트 이벤트만 받거나 끝내 일치하지 않으면 실패입니다. 이때는 큐가 비었다는 사실보다 <strong>알림을 먼저 설정했는지</strong>, 1단계의 큐 ARN이 맞는지부터 보세요. 상태 확인부터 실패하면 터미널 A와 Floci 버전(<code>UP</code>, <code>2.6.0</code>)을 먼저 확인합니다.</p>
+<h2 id="cleanup">4. 내 실습 자원만 정리하기</h2>
+<p>일치한 메시지를 처리한 뒤 <code>delete-message</code>로 지웁니다. 수신 핸들은 임시 파일로만 전달하며 출력하지 않습니다. 이어서 객체 → 빈 버킷 → 큐 순서로 지우고, 정확히 이번 이름의 버킷과 큐가 남았는지 조회합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ labaws sqs delete-message --queue-url http://127.0.0.1:4566/000000000000/floci-events-034801512ba74f08 --receipt-handle file://receipt.txt
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:28 KST]
+</span></span><span style="display:flex;"><span>$ labaws s3api delete-object --bucket floci-photo-034801512ba74f08 --key photos/034801512ba74f08.svg
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:29 KST]
+</span></span><span style="display:flex;"><span>$ labaws s3api delete-bucket --bucket floci-photo-034801512ba74f08
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:29 KST]
+</span></span><span style="display:flex;"><span>$ labaws sqs delete-queue --queue-url http://127.0.0.1:4566/000000000000/floci-events-034801512ba74f08
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:29 KST]
+</span></span><span style="display:flex;"><span>$ bucket_count
+</span></span><span style="display:flex;"><span>[2026-12-11 03:42:29 KST]
+</span></span><span style="display:flex;"><span>$ queue_count
+</span></span><span style="display:flex;"><span>remaining bucket=0 queue=0
+</span></span></code></pre></div><p>이 확인은 로컬 Floci의 <strong>저장과 알림 전달</strong>에 한정됩니다. 실제 AWS에 자원을 만들거나 큐 정책의 권한 집행을 시험하지 않았고, 썸네일 생성·실패 후 재처리는 다음 실습입니다. <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">이 버전의 S3 알림 구현</a> · <a href="/floci-cloud-lab/aws-lab-scope.html#first-lab">전체 실습 범위</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#1-큐를-먼저-만들고-알림-연결하기">1. 큐를 먼저 만들고 알림 연결하기</a></li>
+    <li><a href="#data">2. S3에 파일이 저장됐는지 확인하기</a></li>
+    <li><a href="#event">3. SQS 알림이 내 파일을 가리키는지 확인하기</a></li>
+    <li><a href="#cleanup">4. 내 실습 자원만 정리하기</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

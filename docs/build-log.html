@@ -6,11 +6,11 @@
 </head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
 <nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
-<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html" aria-current="page">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a></nav></header>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html" aria-current="page">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/lab-01-s3-sqs.html">실습 1 · S3 → SQS</a></nav></header>
 <main id="main">
-<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">구축 기록</p><h1>구축 기록과 다음 실습</h1><p class="article-description">프로젝트 개설부터 S3 업로드 알림까지, 단계별 선택과 확인 기준을 실제 결과와 구분해 기록합니다.</p></header><div class="article-content"><p><strong>Floci 설치 완료. 다음은 S3 업로드 알림을 SQS에서 받는 실습입니다.</strong> 설치 명령, 설정 파일, 그림과 확인 결과는 <a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a>에서 볼 수 있습니다.</p>
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/#categories">← 실습 문서 목록</a><header class="article-header"><p class="eyebrow">구축 기록</p><h1>구축 기록과 다음 실습</h1><p class="article-description">프로젝트 개설부터 S3 업로드 알림까지, 단계별 선택과 확인 기준을 실제 결과와 구분해 기록합니다.</p></header><div class="article-content"><p><strong><a href="/floci-cloud-lab/lab-01-s3-sqs.html">실습 1 · S3 업로드 알림을 SQS에서 받기</a>를 완료했습니다.</strong> 설치 명령, 설정 파일, 그림과 확인 결과는 <a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a>에서 볼 수 있습니다.</p>
 <p>어떤 AWS 동작부터 실습할지는 <a href="/floci-cloud-lab/aws-lab-scope.html#first-lab">AWS 실습 범위와 첫 실습의 통과 기준</a>에 정리했습니다.</p>
-<ol aria-label="구축 단계"><li><strong>프로젝트 개설</strong> <span class="state">완료</span><p>GitHub 저장소에서 개념 문서와 구축 기록을 읽을 수 있다.</p></li><li><strong>배포 전 점검</strong> <span class="state">완료</span><p>사용할 차트·이미지 버전을 고정하고, Helm이 생성할 리소스와 필요한 권한을 확인한다.</p></li><li><strong>Floci 설치</strong> <span class="state">완료</span><p>격리된 네임스페이스에 배포한 뒤 외부 공개 없이 로컬 포트 포워딩으로 실습 엔드포인트에 접속한다.</p></li><li><strong>S3 → SQS</strong> <span class="state next">다음 작업</span><p>고유한 테스트 키로 파일을 올리고 다시 읽어 내용을 비교한다. 큐에서 같은 버킷 이름과 키가 든 객체 생성 알림을 확인한다.</p></li><li><strong>Lambda와 실패 복구</strong> <span class="state">예정</span><p>함수가 실제로 썸네일을 만든다. 읽기 권한을 거부했을 때의 실패와 권한 복구 후 재처리 결과를 각각 확인한다.</p></li></ol>
+<ol aria-label="구축 단계"><li><strong>프로젝트 개설</strong> <span class="state">완료</span><p>GitHub 저장소에서 개념 문서와 구축 기록을 읽을 수 있다.</p></li><li><strong>배포 전 점검</strong> <span class="state">완료</span><p>사용할 차트·이미지 버전을 고정하고, Helm이 생성할 리소스와 필요한 권한을 확인한다.</p></li><li><strong>Floci 설치</strong> <span class="state">완료</span><p>격리된 네임스페이스에 배포한 뒤 외부 공개 없이 로컬 포트 포워딩으로 실습 엔드포인트에 접속한다.</p></li><li><strong>S3 → SQS</strong> <span class="state">완료</span><p>고유한 테스트 키로 파일을 올리고 다시 읽어 내용을 비교한다. 큐에서 같은 버킷 이름과 키가 든 객체 생성 알림을 확인한다.</p></li><li><strong>Lambda와 실패 복구</strong> <span class="state">예정</span><p>함수가 실제로 썸네일을 만든다. 읽기 권한을 거부했을 때의 실패와 권한 복구 후 재처리 결과를 각각 확인한다.</p></li></ol>
 
 
 <h2 id="기록-0--저장소와-문서-개설">기록 0 · 저장소와 문서 개설</h2>
@@ -25,7 +25,9 @@
 <h2 id="기록-2--설치와-첫-aws-api-호출">기록 2 · 설치와 첫 AWS API 호출</h2>
 <p><strong>2026-12-10</strong> — Helm 릴리스 <code>floci</code>가 <code>deployed</code>(revision <code>1</code>), Pod가 <code>1/1 Ready</code>가 됐습니다. 포트 포워딩으로 <code>/_floci/health</code>에서 HTTP <code>200</code>, <code>UP</code>, 실행 버전 <code>2.6.0</code>을 확인했습니다. AWS CLI로 S3에 올린 12바이트 파일은 다시 읽어도 원본과 같았습니다. SQS 큐 목록 조회도 성공했습니다. 검증 뒤 해당 객체와 버킷만 지우고 포트 포워딩을 닫았습니다. Floci는 유지합니다.</p>
 <p><strong>재확인 · 2026-12-11 01:32 KST</strong> — 기존 릴리스를 그대로 둔 채 상태 조회부터 샘플 파일 삭제까지 다시 실행했습니다. <a href="/floci-cloud-lab/install.html#connect">설치 절차서의 접속 기록</a>부터 각 명령 직전의 한국 시각과 실제 출력을 볼 수 있습니다. 최초 설치 당시의 Helm 출력은 같은 문서 3단계에 별도로 남겼습니다.</p>
-<p>다음에 확인할 것은 <strong>파일을 올렸을 때 큐에 같은 버킷과 키의 알림이 도착하는지</strong>입니다. 이번 설치 점검에서 그 알림을 생성하거나 소비하지는 않았습니다.</p>
+<p>설치 점검에서는 알림을 생성하거나 소비하지 않았습니다.</p>
+<h2 id="기록-3--s3-업로드-알림을-sqs에서-확인">기록 3 · S3 업로드 알림을 SQS에서 확인</h2>
+<p><strong>2026-12-11 03:42 KST</strong> — 204바이트 SVG 원본과 다운로드한 파일이 일치했습니다. 설정 확인용 <code>s3:TestEvent</code>를 제외하고 <code>ObjectCreated:Put</code> 메시지의 버킷과 키를 업로드 대상과 대조했습니다. 이번 객체·버킷·큐를 지운 뒤 남은 실습 버킷과 큐가 각각 0개임을 확인했습니다. <a href="/floci-cloud-lab/lab-01-s3-sqs.html">실제 명령·출력과 캡처</a></p>
 </div></article>
 <aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
   <ul>
@@ -34,6 +36,7 @@
     <li><a href="#문서-개편--ains-docs-형식-적용">문서 개편 · Ains Docs 형식 적용</a></li>
     <li><a href="#기록-1--설치-범위-결정">기록 1 · 설치 범위 결정</a></li>
     <li><a href="#기록-2--설치와-첫-aws-api-호출">기록 2 · 설치와 첫 AWS API 호출</a></li>
+    <li><a href="#기록-3--s3-업로드-알림을-sqs에서-확인">기록 3 · S3 업로드 알림을 SQS에서 확인</a></li>
   </ul>
 </nav></details></aside></div>
 </main>
