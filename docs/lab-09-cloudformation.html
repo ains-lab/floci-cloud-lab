@@ -20,7 +20,82 @@
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
 </span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
 </span></span><span style="display:flex;"><span>.venv/bin/python 09-cloudformation.py
-</span></span></code></pre></div><h2 id="result">실제 호출과 결과</h2>
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<p>첫 번째 파일은 직접 실행하는 코드이고, <code>floci_lab.py</code>는 옆에 두고 불러오는 공통 파일입니다. 파일명을 펼치면 전체 코드를 볼 수 있습니다.</p>
+<details class="lab-script">
+<summary><strong>09-cloudformation.py</strong> · 이번 실습의 실행·검증 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/09-cloudformation.py" download="09-cloudformation.py">09-cloudformation.py 다운로드</a></p>
+<pre tabindex="0" aria-label="09-cloudformation.py 전체 코드"><code data-script="series/09-cloudformation.py">import json
+from floci_lab import begin, call, check, client, missing
+name=begin();cf=client(&#39;cloudformation&#39;);sq=client(&#39;sqs&#39;)
+check(not call(sq.list_queues,QueueNamePrefix=name).get(&#39;QueueUrls&#39;),&#39;queue already exists&#39;)
+template={&#39;AWSTemplateFormatVersion&#39;:&#39;2010-09-09&#39;,&#39;Resources&#39;:{&#39;PhotoQueue&#39;:{&#39;Type&#39;:&#39;AWS::SQS::Queue&#39;,&#39;Properties&#39;:{&#39;QueueName&#39;:name,&#39;VisibilityTimeout&#39;:27}}}}
+stack=call(cf.create_stack,StackName=name,TemplateBody=json.dumps(template))[&#39;StackId&#39;]
+try:
+    cf.get_waiter(&#39;stack_create_complete&#39;).wait(StackName=stack,WaiterConfig={&#39;Delay&#39;:1,&#39;MaxAttempts&#39;:40})
+    st=call(cf.describe_stacks,StackName=stack)[&#39;Stacks&#39;][0][&#39;StackStatus&#39;]; check(st==&#39;CREATE_COMPLETE&#39;,&#39;create failed&#39;)
+    url=call(sq.get_queue_url,QueueName=name)[&#39;QueueUrl&#39;];v=call(sq.get_queue_attributes,QueueUrl=url,AttributeNames=[&#39;VisibilityTimeout&#39;])[&#39;Attributes&#39;][&#39;VisibilityTimeout&#39;]
+    print(&#39;observed:&#39;,st,url.rsplit(&#39;/&#39;,1)[-1],v);check(v==&#39;27&#39;,&#39;wrong queue property&#39;);print(&#39;PASS: stack-created queue exists in SQS; visibility timeout=27&#39;)
+finally:
+    call(cf.delete_stack,StackName=stack);cf.get_waiter(&#39;stack_delete_complete&#39;).wait(StackName=stack,WaiterConfig={&#39;Delay&#39;:1,&#39;MaxAttempts&#39;:40})
+missing(sq.get_queue_url,{&#39;AWS.SimpleQueueService.NonExistentQueue&#39;,&#39;QueueDoesNotExist&#39;},QueueName=name)
+check(not call(sq.list_queues,QueueNamePrefix=name).get(&#39;QueueUrls&#39;),&#39;queue survived deletion&#39;);print(&#39;CLEAN: stack deleted; SQS queue absent without DeleteQueue&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 연결과 호출 시각 기록에 쓰는 공통 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
 <p>다음은 같은 실행에서 기록한 한국 시각(KST), SDK 메서드·인자, 확인한 값입니다. 매번 새 실습 이름을 쓰므로 그대로 입력할 필요는 없습니다. <a href="labs/series/09-cloudformation.txt">전체 실행 기록</a></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 05:26:36 KST] GET /_floci/health
 </span></span><span style="display:flex;"><span>Floci 2.6.0 UP; lab = photo-0d83898bf115
@@ -44,6 +119,7 @@
   <ul>
     <li><a href="#flow">무엇을 비교하나?</a></li>
     <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
     <li><a href="#result">실제 호출과 결과</a></li>
     <li><a href="#cleanup">정리와 해석</a></li>
   </ul>

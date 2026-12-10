@@ -25,6 +25,73 @@
 <li><code>PASS: bucket + key match</code>와 <code>remaining bucket=0 queue=0</code>까지 확인하면 끝입니다. **터미널 A에서 <code>Ctrl+C</code>**를 눌러 통로만 닫으세요. Floci 배포는 그대로 둡니다.</li>
 </ol>
 <p>스크립트는 로컬 주소 <code>http://127.0.0.1:4566</code>, 리전 <code>us-east-1</code>, 실습용 가짜 키만 사용합니다. 실행할 때마다 새 이름을 만들고 그 이름의 버킷·큐가 이미 있으면 중단합니다. 아래의 이름과 시각은 복사할 입력이 아니라 <strong>이번 실행 기록</strong>입니다. <code>$</code> 앞의 시각은 명령을 시작하기 직전에 찍었습니다.</p>
+<h2 id="scripts">실습에 사용한 스크립트</h2>
+<p>파일명을 펼치면 실습에 사용한 Bash 스크립트 전체를 볼 수 있습니다.</p>
+<details class="lab-script">
+<summary><strong>01-s3-sqs.sh</strong> · 이미지 업로드, 알림 수신과 정리</summary>
+<p><a href="/floci-cloud-lab/labs/01-s3-sqs.sh" download="01-s3-sqs.sh">01-s3-sqs.sh 다운로드</a></p>
+<pre tabindex="0" aria-label="01-s3-sqs.sh 전체 코드"><code data-script="01-s3-sqs.sh">#!/usr/bin/env bash
+# 기존 Floci 2.6.0의 루프백 포트 포워딩에서만 실행합니다.
+set -euo pipefail
+umask 077
+work=$(mktemp -d); cd &#34;$work&#34;
+run() { TZ=Asia/Seoul date &#39;&#43;[%F %T %Z]&#39; &gt;&amp;2; printf &#39;$&#39; &gt;&amp;2; printf &#39; %q&#39; &#34;$@&#34; &gt;&amp;2; printf &#39;\n&#39; &gt;&amp;2; &#34;$@&#34;; }
+labaws() { env -i PATH=&#34;$PATH&#34; HOME=&#34;$work&#34; AWS_CONFIG_FILE=/dev/null AWS_SHARED_CREDENTIALS_FILE=/dev/null AWS_ACCESS_KEY_ID=test AWS_SECRET_ACCESS_KEY=test AWS_EC2_METADATA_DISABLED=true AWS_DEFAULT_REGION=us-east-1 AWS_PAGER=&#39;&#39; aws --endpoint-url http://127.0.0.1:4566 --cli-connect-timeout 5 --cli-read-timeout 15 &#34;$@&#34;; }
+# 1. 대상 확인, 매 실행마다 새 이름과 테스트 이미지 준비
+run curl --noproxy &#39;*&#39; -fsS --max-time 5 http://127.0.0.1:4566/_floci/health | jq -e &#39;{status,version} | select(.status==&#34;UP&#34; and .version==&#34;2.6.0&#34;)&#39;
+id=$(python3 -c &#39;import uuid; print(uuid.uuid4().hex[:16])&#39;); bucket=floci-photo-$id; queue=floci-events-$id; key=photos/$id.svg
+printf &#39;%s\n&#39; &#39;&lt;svg xmlns=&#34;http://www.w3.org/2000/svg&#34; viewBox=&#34;0 0 100 60&#34;&gt;&lt;rect width=&#34;100&#34; height=&#34;60&#34; fill=&#34;skyblue&#34;/&gt;&lt;circle cx=&#34;73&#34; cy=&#34;17&#34; r=&#34;10&#34; fill=&#34;gold&#34;/&gt;&lt;path d=&#34;M0 60L35 20l30 40Z&#34; fill=&#34;seagreen&#34;/&gt;&lt;/svg&gt;&#39; &gt; photo.svg
+# 충돌이면 중단. 같은 이름의 기존 버킷·큐는 재사용하지 않습니다.
+bucket_count() { labaws s3api list-buckets --query &#34;length(Buckets[?Name==&#39;$bucket&#39;])&#34; --output text; }
+queue_count() { labaws sqs list-queues --queue-name-prefix &#34;$queue&#34; --output json | jq --arg q &#34;$queue&#34; &#39;[.QueueUrls[]? | select((split(&#34;/&#34;)|last)==$q)] | length&#39;; }
+[[ $(run bucket_count) == 0 &amp;&amp; $(run queue_count) == 0 ]]
+b=0; q=0; obj=0
+cleanup() {
+  if (( obj )); then run labaws s3api delete-object --bucket &#34;$bucket&#34; --key &#34;$key&#34; || return 1; obj=0; fi
+  if (( b )); then run labaws s3api delete-bucket --bucket &#34;$bucket&#34; || return 1; b=0; fi
+  if (( q )); then run labaws sqs delete-queue --queue-url &#34;$url&#34; || return 1; q=0; fi
+}
+trap &#39;rc=$?; cleanup || rc=1; rm -f -- photo.svg copy.svg notification.json messages.json receipt.txt; cd /; rmdir -- &#34;$work&#34; || rc=1; exit &#34;$rc&#34;&#39; EXIT
+# 2. 큐를 만들고 ARN을 버킷 알림의 목적지로 지정
+run labaws s3api create-bucket --bucket &#34;$bucket&#34;; b=1
+url=$(run labaws sqs create-queue --queue-name &#34;$queue&#34; --query QueueUrl --output text); q=1
+arn=$(run labaws sqs get-queue-attributes --queue-url &#34;$url&#34; --attribute-names QueueArn --query Attributes.QueueArn --output text)
+jq -n --arg arn &#34;$arn&#34; &#39;{QueueConfigurations:[{Id:&#34;photo-put&#34;,QueueArn:$arn,Events:[&#34;s3:ObjectCreated:Put&#34;]}]}&#39; &gt; notification.json
+run labaws s3api put-bucket-notification-configuration --bucket &#34;$bucket&#34; --notification-configuration file://notification.json
+run labaws s3api get-bucket-notification-configuration --bucket &#34;$bucket&#34; | jq -e --arg arn &#34;$arn&#34; &#39;.QueueConfigurations[] | select(.QueueArn==$arn and (.Events|index(&#34;s3:ObjectCreated:Put&#34;)))&#39;
+# 3. 이미지를 업로드한 뒤 다운로드한 파일과 비교
+run labaws s3api put-object --bucket &#34;$bucket&#34; --key &#34;$key&#34; --body photo.svg --content-type image/svg&#43;xml; obj=1
+run labaws s3api get-object --bucket &#34;$bucket&#34; --key &#34;$key&#34; copy.svg --query ContentLength --output text
+run cmp photo.svg copy.svg; run sha256sum photo.svg copy.svg
+# 4. S3가 보낸 객체 생성 메시지만 통과시킵니다. 수신 핸들은 출력하지 않습니다.
+match_event() {
+  python3 - &#34;$bucket&#34; &#34;$key&#34; &lt;&lt;&#39;PY&#39;
+import json,sys
+from pathlib import Path
+from urllib.parse import unquote_plus
+bucket,key=sys.argv[1:]
+for m in json.loads(Path(&#39;messages.json&#39;).read_text()).get(&#39;Messages&#39;,[]):
+    body=json.loads(m[&#39;Body&#39;])
+    if body.get(&#39;Event&#39;)==&#39;s3:TestEvent&#39;: print(&#39;s3:TestEvent: skip&#39;); continue
+    for r in body.get(&#39;Records&#39;,[]):
+        s=r[&#39;s3&#39;]; observed=(r[&#39;eventSource&#39;],r[&#39;eventName&#39;],s[&#39;bucket&#39;][&#39;name&#39;],unquote_plus(s[&#39;object&#39;][&#39;key&#39;]))
+        if observed==(&#39;aws:s3&#39;,&#39;ObjectCreated:Put&#39;,bucket,key):
+            for label,value in zip((&#39;source&#39;,&#39;event&#39;,&#39;bucket&#39;,&#39;key&#39;),observed): print(f&#39;{label}={value}&#39;)
+            Path(&#39;receipt.txt&#39;).write_text(m[&#39;ReceiptHandle&#39;]); print(&#39;PASS: bucket &#43; key match&#39;); sys.exit(0)
+sys.exit(2)
+PY
+}
+for attempt in 1 2 3 4 5; do
+  run labaws sqs receive-message --queue-url &#34;$url&#34; --max-number-of-messages 10 --wait-time-seconds 2 --output json &gt; messages.json
+  if run match_event; then break; else rc=$?; [[ $rc == 2 ]] || exit &#34;$rc&#34;; fi
+done
+[[ -s receipt.txt ]] || { printf &#39;FAIL: matching event not received\n&#39; &gt;&amp;2; exit 1; }
+run labaws sqs delete-message --queue-url &#34;$url&#34; --receipt-handle file://receipt.txt
+# 5. 이번 실행의 자원만 삭제하고 남은 수를 각각 조회
+cleanup
+nb=$(run bucket_count); nq=$(run queue_count); printf &#39;remaining bucket=%s queue=%s\n&#39; &#34;$nb&#34; &#34;$nq&#34;; [[ $nb == 0 &amp;&amp; $nq == 0 ]]
+</code></pre>
+</details>
 <h2 id="1-큐를-먼저-만들고-알림-연결하기">1. 큐를 먼저 만들고 알림 연결하기</h2>
 <p>버킷은 파일을 담는 곳이고, 큐는 알림을 기다리는 곳입니다. 스크립트는 표준 큐를 만든 뒤 <code>get-queue-attributes</code>로 그 큐의 ARN(자원 식별자)을 구합니다. <strong>파일을 올리기 전에</strong> 이 ARN과 <code>s3:ObjectCreated:Put</code>을 버킷에 등록합니다. 순서를 바꾸면 이미 끝난 업로드는 이번 규칙의 대상이 아닙니다.</p>
 <p><strong>실제 출력:</strong> 알림 설정 명령은 출력 없이 끝났습니다. 곧이어 설정을 다시 읽어 대상 큐와 이벤트 종류를 확인했습니다. 아래 JSON은 응답에서 해당 큐 설정만 골라낸 것입니다.</p>
@@ -92,6 +159,7 @@
   <ul>
     <li><a href="#flow">S3에서 SQS까지: 파일과 알림의 경로</a></li>
     <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
     <li><a href="#1-큐를-먼저-만들고-알림-연결하기">1. 큐를 먼저 만들고 알림 연결하기</a></li>
     <li><a href="#data">2. S3에 파일이 저장됐는지 확인하기</a></li>
     <li><a href="#event">3. SQS 알림이 내 파일을 가리키는지 확인하기</a></li>

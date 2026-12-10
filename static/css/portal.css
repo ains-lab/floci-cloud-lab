@@ -3,6 +3,9 @@
 .site-header .category-nav { display:flex; flex-wrap:wrap; gap:8px 18px; width:100%; border-top:1px solid var(--line); padding-top:8px; }
 .category-nav a[aria-current="page"] { color:var(--accent); font-weight:700; text-decoration:underline; }
 .article-shell > article { min-width:0; }
+.lab-script { margin:12px 0; padding:0 16px; border:1px solid var(--line); }
+.lab-script summary { padding:10px 0; cursor:pointer; }
+.lab-script pre { max-width:100%; overflow-x:auto; white-space:pre; }
 .category-entry { grid-template-columns:100px minmax(0,1fr) 44px; }
 .lab-list { padding-inline-start:0; list-style:none; }
 .lab-list h2 { font-size:clamp(1.06rem,2vw,1.25rem); letter-spacing:-.025em; margin:0 0 8px; }

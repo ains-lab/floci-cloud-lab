@@ -1,0 +1,13 @@
+{{- $file := .Get 0 -}}
+{{- if not (findRE `^([a-zA-Z0-9_-]+/)*([a-zA-Z0-9_-]+\.(sh|py)|bootstrap)$` $file) -}}
+  {{- errorf "Invalid lab script path %q (%s)" $file .Position -}}
+{{- else -}}
+  {{- $url := printf "labs/%s" $file -}}
+  {{- $source := readFile (printf "static/%s" $url) -}}
+  {{- if not $source }}{{ errorf "Empty or missing lab script %q (%s)" $file .Position }}{{ end -}}
+<details class="lab-script">
+<summary><strong>{{ path.Base $file }}</strong> · {{ .Get 1 }}</summary>
+<p><a href="{{ $url | relURL }}" download="{{ path.Base $file }}">{{ path.Base $file }} 다운로드</a></p>
+<pre tabindex="0" aria-label="{{ path.Base $file }} 전체 코드"><code data-script="{{ $file }}">{{ $source }}</code></pre>
+</details>
+{{- end -}}

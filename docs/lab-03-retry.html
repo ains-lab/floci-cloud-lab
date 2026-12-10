@@ -20,6 +20,216 @@
 <li>함수 역할에서 거부 문장만 제거해 읽기를 복구합니다. <code>StartMessageMoveTask</code>로 알림을 원래 큐로 돌려보낸 뒤, 처음 읽은 S3 이벤트 본문과 비교합니다. 새로 부여될 수 있는 SQS 메시지 ID를 동일성 기준으로 쓰지 않습니다.</li>
 <li>같은 함수로 다시 처리해 S3에서 썸네일의 크기와 픽셀을 확인합니다. 이때만 메시지를 삭제하고 원래 큐와 실패 큐의 대기·처리 중 메시지 수를 확인합니다.</li>
 </ol>
+<h2 id="scripts">실습에 사용한 스크립트</h2>
+<p>실습 2와 같은 두 파일을 사용합니다. <code>lab.py</code>의 <code>=== LAB 3 ===</code>부터 읽으면 읽기 거부와 재처리가 어떻게 이어지는지 볼 수 있습니다.</p>
+<details class="lab-script">
+<summary><strong>lab.py</strong> · 실습 2·3을 차례로 실행하고 결과를 검증하는 코드</summary>
+<p><a href="/floci-cloud-lab/labs/photo-runtime/lab.py" download="lab.py">lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="lab.py 전체 코드"><code data-script="photo-runtime/lab.py">&#34;&#34;&#34;Run both lessons, in order, inside a disposable Floci 2.6.0 process-executor VM.&#34;&#34;&#34;
+import io
+import json
+import os
+
+import uuid
+import zipfile
+from contextlib import ExitStack
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from urllib.request import urlopen
+
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+from PIL import Image
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+
+
+def call(method, **kw):
+    # Describe binary inputs and hide opaque receipt handles, not the measured results.
+    args = &#39;, &#39;.join(f&#39;{k}={v!r}&#39; if k not in (&#39;ReceiptHandle&#39;, &#39;Body&#39;, &#39;Payload&#39;, &#39;Code&#39;)
+                     else f&#39;{k}=&lt;{k}&gt;&#39; for k, v in kw.items())
+    print(datetime.now(KST).strftime(&#39;[%F %T %Z]&#39;), f&#39;{method.__name__}({args})&#39;, flush=True)
+    return method(**kw)
+
+
+def check(condition, message):
+    if not condition:
+        raise RuntimeError(message)
+
+
+def run():
+    check(not os.getenv(&#39;PYTHONOPTIMIZE&#39;), &#39;run without optimization&#39;)
+    os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+    health = json.load(urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5))
+    check((health[&#39;status&#39;], health[&#39;version&#39;]) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong Floci endpoint&#39;)
+    session = boto3.Session(aws_access_key_id=&#39;test&#39;, aws_secret_access_key=&#39;test&#39;, region_name=&#39;us-east-1&#39;)
+    s3, sqs, iam, lam = (session.client(s, endpoint_url=ENDPOINT, config=Config(retries={&#39;max_attempts&#39;: 0}, read_timeout=90))
+                         for s in (&#39;s3&#39;, &#39;sqs&#39;, &#39;iam&#39;, &#39;lambda&#39;))
+    name = &#39;floci-photo-&#39; &#43; uuid.uuid4().hex[:12]
+    dlname = name &#43; &#39;-dlq&#39;
+    ref = &#39;arn:aws:s3:::&#39; &#43; name
+    print(&#39;LAB_ID&#39;, name, flush=True)
+    check(not any(b[&#39;Name&#39;] == name for b in s3.list_buckets()[&#39;Buckets&#39;]), &#39;bucket collision&#39;)
+    check(not sqs.list_queues(QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;queue collision&#39;)
+    original = Image.new(&#39;RGB&#39;, (128, 80))
+    original.putdata([((x * 2) % 256, (y * 3) % 256, (x &#43; y) % 256) for y in range(80) for x in range(128)])
+    png = io.BytesIO(); original.save(png, format=&#39;PNG&#39;)
+    expected = original.resize((32, 20), Image.Resampling.NEAREST)
+    with ExitStack() as clean:
+        call(s3.create_bucket, Bucket=name); clean.callback(call, s3.delete_bucket, Bucket=name)
+        def queue(qname, **attrs):
+            url = call(sqs.create_queue, QueueName=qname, Attributes=attrs)[&#39;QueueUrl&#39;]
+            clean.callback(call, sqs.delete_queue, QueueUrl=url)
+            arn = call(sqs.get_queue_attributes, QueueUrl=url, AttributeNames=[&#39;QueueArn&#39;])[&#39;Attributes&#39;][&#39;QueueArn&#39;]
+            return url, arn
+        dead, deadarn = queue(dlname)
+        src, arn = queue(name, VisibilityTimeout=&#39;2&#39;, RedrivePolicy=json.dumps({&#39;deadLetterTargetArn&#39;: deadarn, &#39;maxReceiveCount&#39;: &#39;1&#39;}))
+        call(s3.put_bucket_notification_configuration, Bucket=name, NotificationConfiguration={&#39;QueueConfigurations&#39;:[{
+            &#39;QueueArn&#39;:arn, &#39;Events&#39;:[&#39;s3:ObjectCreated:Put&#39;], &#39;Filter&#39;:{&#39;Key&#39;:{&#39;FilterRules&#39;:[{&#39;Name&#39;:&#39;prefix&#39;,&#39;Value&#39;:&#39;photos/&#39;}]}}}]})
+        trust = {&#39;Version&#39;:&#39;2012-10-17&#39;,&#39;Statement&#39;:[{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Principal&#39;:{&#39;Service&#39;:&#39;lambda.amazonaws.com&#39;},&#39;Action&#39;:&#39;sts:AssumeRole&#39;}]}
+        role = call(iam.create_role, RoleName=name, AssumeRolePolicyDocument=json.dumps(trust))[&#39;Role&#39;][&#39;Arn&#39;]
+        clean.callback(call, iam.delete_role, RoleName=name)
+        def policy(deny=False):
+            stmts = [{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Action&#39;:&#39;s3:GetObject&#39;,&#39;Resource&#39;:ref&#43;&#39;/photos/*&#39;},
+                     {&#39;Effect&#39;:&#39;Allow&#39;,&#39;Action&#39;:&#39;s3:PutObject&#39;,&#39;Resource&#39;:ref&#43;&#39;/thumbs/*&#39;}]
+            if deny:
+                stmts.append({&#39;Effect&#39;:&#39;Deny&#39;,&#39;Action&#39;:&#39;s3:GetObject&#39;,&#39;Resource&#39;:ref&#43;&#39;/photos/retry.png&#39;})
+            call(iam.put_role_policy, RoleName=name, PolicyName=&#39;photos&#39;, PolicyDocument=json.dumps({&#39;Version&#39;:&#39;2012-10-17&#39;,&#39;Statement&#39;:stmts}))
+        policy(); clean.callback(call, iam.delete_role_policy, RoleName=name, PolicyName=&#39;photos&#39;)
+        code = io.BytesIO()
+        with zipfile.ZipFile(code, &#39;w&#39;) as bundle:
+            bundle.write(Path(__file__).with_name(&#39;bootstrap&#39;), &#39;bootstrap&#39;)
+        call(lam.create_function, FunctionName=name, Runtime=&#39;provided.al2023&#39;, Role=role, Handler=&#39;bootstrap&#39;, Timeout=45, Code={&#39;ZipFile&#39;:code.getvalue()})
+        clean.callback(call, lam.delete_function, FunctionName=name)
+        lam.get_waiter(&#39;function_active_v2&#39;).wait(FunctionName=name, WaiterConfig={&#39;Delay&#39;:1,&#39;MaxAttempts&#39;:30})
+        def update(label):
+            key = &#39;photos/&#39; &#43; label &#43; &#39;.png&#39;
+            call(s3.put_object, Bucket=name, Key=key, Body=png.getvalue(), ContentType=&#39;image/png&#39;)
+            for k in [key, &#39;thumbs/&#39;&#43;label&#43;&#39;.png&#39;]:
+                clean.callback(call, s3.delete_object, Bucket=name, Key=k)
+            return key
+        def receive(url, key):
+            for _ in range(12):
+                for msg in call(sqs.receive_message, QueueUrl=url, MaxNumberOfMessages=1, WaitTimeSeconds=1, VisibilityTimeout=30).get(&#39;Messages&#39;, []):
+                    body = json.loads(msg[&#39;Body&#39;])
+                    if body.get(&#39;Event&#39;) == &#39;s3:TestEvent&#39;:
+                        call(sqs.delete_message, QueueUrl=url, ReceiptHandle=msg[&#39;ReceiptHandle&#39;]); continue
+                    rec, = body[&#39;Records&#39;]
+                    check((rec[&#39;eventName&#39;],rec[&#39;s3&#39;][&#39;bucket&#39;][&#39;name&#39;],rec[&#39;s3&#39;][&#39;object&#39;][&#39;key&#39;])==(&#39;ObjectCreated:Put&#39;, name, key),&#39;unrelated notification&#39;)
+                    print(&#39;QUEUE EVENT&#39;, key, &#39;queue=&#39;&#43;url.rsplit(&#39;/&#39;,1)[-1], flush=True)
+                    return msg, body
+            raise RuntimeError(&#39;no matching notification: &#39;&#43;key)
+        def invoke(event):
+            result = call(lam.invoke, FunctionName=name, Payload=json.dumps(event).encode())
+            body = json.load(result[&#39;Payload&#39;])
+            print(&#39;LAMBDA&#39;, result[&#39;StatusCode&#39;], result.get(&#39;FunctionError&#39;,&#39;OK&#39;), body.get(&#39;errorType&#39;) or body.get(&#39;thumbnail&#39;), flush=True)
+            return result.get(&#39;FunctionError&#39;), body
+        def verify(key):
+            path = key.replace(&#39;photos/&#39;,&#39;thumbs/&#39;,1)
+            obj = call(s3.get_object, Bucket=name, Key=path)
+            with Image.open(io.BytesIO(obj[&#39;Body&#39;].read())) as got:
+                check(got.format == &#39;PNG&#39; and got.size == expected.size and got.convert(&#39;RGB&#39;).tobytes()==expected.tobytes(), &#39;thumbnail pixels differ&#39;)
+                print(&#39;PNG&#39;, key, &#39;128x80 -&gt;&#39;, path, &#39;32x20; pixels match&#39;, flush=True)
+        print(&#39;=== LAB 2 ===&#39;, flush=True)
+        key = update(&#39;first&#39;); msg, event = receive(src, key)
+        err, body = invoke(event); check(not err and body[&#39;source&#39;]==key, &#39;function failed&#39;)
+        verify(key); call(sqs.delete_message, QueueUrl=src, ReceiptHandle=msg[&#39;ReceiptHandle&#39;])
+        print(&#39;=== LAB 3 ===&#39;, flush=True)
+        policy(deny=True); key = update(&#39;retry&#39;); msg, event = receive(src, key)
+        err, body = invoke(event)
+        check(err and body.get(&#39;errorType&#39;)==&#39;AccessDenied&#39; and &#39;GetObject&#39; in body.get(&#39;errorMessage&#39;,&#39;&#39;), &#39;expected real S3 GetObject AccessDenied&#39;)
+        original_copy = call(s3.get_object, Bucket=name, Key=key)[&#39;Body&#39;].read()
+        check(original_copy == png.getvalue(), &#39;administrator must still be able to read the same object&#39;)
+        print(&#39;SAME KEY: function denied; lab administrator read original bytes&#39;, flush=True)
+        try:
+            call(s3.head_object, Bucket=name, Key=&#39;thumbs/retry.png&#39;)
+        except ClientError as exc:
+            check(exc.response[&#39;ResponseMetadata&#39;][&#39;HTTPStatusCode&#39;]==404, &#39;expected missing thumbnail&#39;); print(&#39;OUTPUT BEFORE REDRIVE: 404&#39;, flush=True)
+        else:
+            raise RuntimeError(&#39;denied invocation produced an object&#39;)
+        call(sqs.change_message_visibility, QueueUrl=src, ReceiptHandle=msg[&#39;ReceiptHandle&#39;], VisibilityTimeout=0)
+        # Polling the source advances the redrive threshold; only SQS transfers the failed message.
+        for _ in range(8):
+            attempt = call(sqs.receive_message, QueueUrl=src, VisibilityTimeout=0, WaitTimeSeconds=1)
+            if not attempt.get(&#39;Messages&#39;): break
+        dlmsg, dlev = receive(dead, key); check(dlev == event, &#39;DLQ body changed&#39;)
+        call(sqs.change_message_visibility, QueueUrl=dead, ReceiptHandle=dlmsg[&#39;ReceiptHandle&#39;], VisibilityTimeout=0)
+        policy(); call(sqs.start_message_move_task, SourceArn=deadarn, DestinationArn=arn)
+        msg, replay = receive(src, key); check(replay==event, &#39;replayed body differs&#39;)
+        err, body = invoke(replay); check(not err and body[&#39;source&#39;]==key, &#39;retry failed&#39;)
+        verify(key); call(sqs.delete_message, QueueUrl=src, ReceiptHandle=msg[&#39;ReceiptHandle&#39;])
+        for url in (src, dead):
+            attrs=call(sqs.get_queue_attributes, QueueUrl=url, AttributeNames=[&#39;ApproximateNumberOfMessages&#39;,&#39;ApproximateNumberOfMessagesNotVisible&#39;])[&#39;Attributes&#39;]
+            check(attrs.get(&#39;ApproximateNumberOfMessages&#39;) == attrs.get(&#39;ApproximateNumberOfMessagesNotVisible&#39;) == &#39;0&#39;, &#39;queue counts missing or not zero&#39;)
+        print(&#39;REDRIVE: same S3 event; source and DLQ empty&#39;, flush=True)
+    check(not any(b[&#39;Name&#39;]==name for b in s3.list_buckets()[&#39;Buckets&#39;]) and not sqs.list_queues(QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;storage remains&#39;)
+    for fn, args, missing in [(iam.get_role, {&#39;RoleName&#39;:name}, &#39;NoSuchEntity&#39;),(lam.get_function, {&#39;FunctionName&#39;:name}, &#39;ResourceNotFoundException&#39;)]:
+        try: call(fn, **args)
+        except ClientError as exc: check(exc.response[&#39;Error&#39;][&#39;Code&#39;]==missing, &#39;unexpected cleanup error&#39;)
+        else: raise RuntimeError(&#39;resource remains: &#39;&#43;name)
+    print(&#39;CLEAN: bucket, both queues, function and role absent&#39;, flush=True)
+
+
+if __name__ == &#39;__main__&#39;:
+    run()
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>bootstrap</strong> · Lambda가 원본 사진을 읽어 썸네일을 만드는 코드</summary>
+<p><a href="/floci-cloud-lab/labs/photo-runtime/bootstrap" download="bootstrap">bootstrap 다운로드</a></p>
+<pre tabindex="0" aria-label="bootstrap 전체 코드"><code data-script="photo-runtime/bootstrap">#!/usr/bin/env python3
+&#34;&#34;&#34;Floci provided.al2023 runtime: process one S3 notification per invocation.&#34;&#34;&#34;
+import io
+import json
+import os
+from urllib.parse import unquote_plus
+from urllib.request import Request, urlopen
+
+import boto3
+from botocore.exceptions import ClientError
+from PIL import Image
+
+
+def thumbnail(event, s3):
+    record, = event[&#39;Records&#39;]
+    if (record.get(&#39;eventSource&#39;), record.get(&#39;eventName&#39;)) != (&#39;aws:s3&#39;, &#39;ObjectCreated:Put&#39;):
+        raise ValueError(&#39;expected an S3 ObjectCreated:Put notification&#39;)
+    bucket = record[&#39;s3&#39;][&#39;bucket&#39;][&#39;name&#39;]
+    key = unquote_plus(record[&#39;s3&#39;][&#39;object&#39;][&#39;key&#39;])
+    if not key.startswith(&#39;photos/&#39;) or not key.endswith(&#39;.png&#39;):
+        raise ValueError(&#39;expected a photos/*.png object&#39;)
+    output = &#39;thumbs/&#39; &#43; key.removeprefix(&#39;photos/&#39;)
+    with Image.open(io.BytesIO(s3.get_object(Bucket=bucket, Key=key)[&#39;Body&#39;].read())) as img:
+        img.thumbnail((32, 32), Image.Resampling.NEAREST)
+        buf = io.BytesIO()
+        img.save(buf, format=&#39;PNG&#39;)
+    s3.put_object(Bucket=bucket, Key=output, Body=buf.getvalue(), ContentType=&#39;image/png&#39;)
+    return {&#39;source&#39;: key, &#39;thumbnail&#39;: output}
+
+
+if __name__ == &#39;__main__&#39;:
+    # The SDK uses the credentials of the function role, never the driver&#39;s test/test pair.
+    s3 = boto3.client(&#39;s3&#39;, endpoint_url=&#39;http://127.0.0.1:4566&#39;, region_name=&#39;us-east-1&#39;)
+    address = os.environ[&#39;AWS_LAMBDA_RUNTIME_API&#39;]
+    if address.split(&#39;:&#39;)[0] != &#39;127.0.0.1&#39; or not address.split(&#39;:&#39;)[-1].isdigit():
+        raise SystemExit(&#39;loopback Floci process executor required&#39;)
+    base = &#39;http://&#39; &#43; address &#43; &#39;/2018-06-01/runtime/invocation/&#39;
+    while True:
+        with urlopen(base &#43; &#39;next&#39;) as response:
+            request_id = response.headers[&#39;Lambda-Runtime-Aws-Request-Id&#39;]
+            event = json.load(response)
+        try:
+            body, route = thumbnail(event, s3), &#39;response&#39;
+        except Exception as exc:
+            code = exc.response[&#39;Error&#39;][&#39;Code&#39;] if isinstance(exc, ClientError) else type(exc).__name__
+            body, route = {&#39;errorType&#39;: code, &#39;errorMessage&#39;: str(exc)}, &#39;error&#39;
+        with urlopen(Request(base &#43; request_id &#43; &#39;/&#39; &#43; route, data=json.dumps(body).encode(),
+                             headers={&#39;Content-Type&#39;: &#39;application/json&#39;})) as response:
+            response.read()
+</code></pre>
+</details>
 <h2 id="result">실제 실행: 같은 키, 다른 권한</h2>
 <p>실습 2에 이어 같은 VM에서 측정했습니다. 아래의 <code>200</code>은 호출 요청에 대한 응답이고, <code>Unhandled AccessDenied</code>는 함수가 S3 원본을 읽지 못했다는 뜻입니다. 곧바로 실습 관리자가 같은 키를 읽자 업로드한 바이트가 그대로 나왔습니다. <code>404</code>는 <strong>원본이 아니라 썸네일</strong>을 조회한 결과입니다.</p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>QUEUE EVENT photos/retry.png queue=floci-photo-9dad9c6c2a2b
@@ -54,6 +264,7 @@
 <aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
   <ul>
     <li><a href="#run">따라 할 순서</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
     <li><a href="#result">실제 실행: 같은 키, 다른 권한</a></li>
     <li><a href="#redrive">실패 큐에서 되돌리고 재처리하기</a></li>
     <li><a href="#정리와-한계">정리와 한계</a></li>

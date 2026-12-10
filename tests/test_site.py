@@ -14,10 +14,15 @@ class Page(HTMLParser):
         self.links, self.ids, self.text = [], set(), []
         self.images, self.category_links = [], []
         self.in_categories = False
+        self.scripts = {}
+        self.current_script = None
         self.feed(path.read_text())
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
+        if tag == 'code' and 'data-script' in attrs:
+            self.current_script = attrs['data-script']
+            self.scripts[self.current_script] = ''
         if 'id' in attrs:
             self.ids.add(attrs['id'])
         if tag == 'nav':
@@ -31,13 +36,37 @@ class Page(HTMLParser):
 
     def handle_data(self, data):
         self.text.append(data)
+        if self.current_script is not None:
+            self.scripts[self.current_script] += data
 
     def handle_endtag(self, tag):
+        if tag == 'code':
+            self.current_script = None
         if tag == 'nav':
             self.in_categories = False
 
 
 class PublishedSite(unittest.TestCase):
+    def test_lab_scripts_inline_match_downloads(self):
+        for path in sorted(ROOT.glob('lab-*.html')):
+            with self.subTest(page=path.name):
+                number = int(path.stem.split('-')[1])
+                if number == 1:
+                    files = ['01-s3-sqs.sh']
+                elif number in (2, 3):
+                    files = ['photo-runtime/lab.py', 'photo-runtime/bootstrap']
+                else:
+                    files = ['series/' + path.stem.removeprefix('lab-') + '.py', 'series/floci_lab.py']
+                page = Page(path)
+                self.assertIn('scripts', page.ids)
+                self.assertIn('#scripts', page.links)
+                self.assertEqual(set(page.scripts), set(files))
+                for name in files:
+                    source = (ROOT.parent / 'static/labs' / name).read_bytes()
+                    self.assertEqual(page.scripts[name].encode(), source)
+                    self.assertEqual((ROOT / 'labs' / name).read_bytes(), source)
+                    self.assertIn(BASE + 'labs/' + name, {urljoin(BASE + path.name, u) for u in page.links})
+
     def test_overview_and_bookmarks(self):
         for name in ('index.html', 'cloud-map.html', 'build-log.html'):
             self.assertTrue((ROOT / name).is_file(), f'missing published page: {name}')

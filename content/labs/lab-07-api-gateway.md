@@ -24,6 +24,14 @@ python3 -m venv .venv
 .venv/bin/python 07-api-gateway.py
 ```
 
+## 실습에 사용한 스크립트 {#scripts}
+
+첫 번째 파일은 직접 실행하는 코드이고, `floci_lab.py`는 옆에 두고 불러오는 공통 파일입니다. 파일명을 펼치면 전체 코드를 볼 수 있습니다.
+
+{{< lab-script "series/07-api-gateway.py" "이번 실습의 실행·검증 코드" >}}
+
+{{< lab-script "series/floci_lab.py" "Floci 연결과 호출 시각 기록에 쓰는 공통 코드" >}}
+
 ## 실제 호출과 결과 {#result}
 
 다음은 같은 실행에서 기록한 한국 시각(KST), SDK 메서드·인자, 확인한 값입니다. 매번 새 실습 이름을 쓰므로 그대로 입력할 필요는 없습니다. [전체 실행 기록](labs/series/07-api-gateway.txt)

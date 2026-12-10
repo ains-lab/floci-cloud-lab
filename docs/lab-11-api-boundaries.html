@@ -20,7 +20,79 @@
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
 </span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
 </span></span><span style="display:flex;"><span>.venv/bin/python 11-api-boundaries.py
-</span></span></code></pre></div><h2 id="result">실제 호출과 결과</h2>
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<p>첫 번째 파일은 직접 실행하는 코드이고, <code>floci_lab.py</code>는 옆에 두고 불러오는 공통 파일입니다. 파일명을 펼치면 전체 코드를 볼 수 있습니다.</p>
+<details class="lab-script">
+<summary><strong>11-api-boundaries.py</strong> · 이번 실습의 실행·검증 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/11-api-boundaries.py" download="11-api-boundaries.py">11-api-boundaries.py 다운로드</a></p>
+<pre tabindex="0" aria-label="11-api-boundaries.py 전체 코드"><code data-script="series/11-api-boundaries.py">import json
+from floci_lab import begin, call, check, client
+name=begin();ec=client(&#39;ec2&#39;);rds=client(&#39;rds&#39;);br=client(&#39;bedrock-runtime&#39;)
+r=call(ec.describe_instances,Filters=[{&#39;Name&#39;:&#39;tag:Name&#39;,&#39;Values&#39;:[name]}]);check(not r[&#39;Reservations&#39;],&#39;unexpected reservation&#39;);print(&#39;EC2 matching reservations:&#39;,len(r[&#39;Reservations&#39;]))
+r=call(rds.describe_db_instances,Filters=[{&#39;Name&#39;:&#39;db-instance-id&#39;,&#39;Values&#39;:[name]}]);check(not r[&#39;DBInstances&#39;],&#39;unexpected database&#39;);print(&#39;RDS matching instances:&#39;,len(r[&#39;DBInstances&#39;]))
+def reply(prompt):
+    body=json.dumps({&#39;anthropic_version&#39;:&#39;bedrock-2023-05-31&#39;,&#39;max_tokens&#39;:32,&#39;messages&#39;:[{&#39;role&#39;:&#39;user&#39;,&#39;content&#39;:prompt}]})
+    r=call(br.invoke_model,modelId=&#39;anthropic.claude-3-haiku-20240307-v1:0&#39;,contentType=&#39;application/json&#39;,accept=&#39;application/json&#39;,body=body)
+    check(r[&#39;ResponseMetadata&#39;][&#39;HTTPStatusCode&#39;]==200,&#39;invoke failed&#39;);msg=json.load(r[&#39;body&#39;]);return msg[&#39;content&#39;][0][&#39;text&#39;]
+a=reply(&#39;Name one color.&#39;);b=reply(&#39;Name one animal.&#39;);print(&#39;reply A:&#39;,a);print(&#39;reply B:&#39;,b);check(bool(a) and a==b,&#39;not the fixed-response path&#39;)
+print(&#39;PASS: EC2/RDS queries returned empty; two distinct inputs returned the same text&#39;)
+print(&#39;CLEAN: read-only calls; no instance, database or model deployed&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 연결과 호출 시각 기록에 쓰는 공통 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
 <p>다음은 같은 실행에서 기록한 한국 시각(KST), SDK 메서드·인자, 확인한 값입니다. 매번 새 실습 이름을 쓰므로 그대로 입력할 필요는 없습니다. <a href="labs/series/11-api-boundaries.txt">전체 실행 기록</a></p>
 <div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 05:28:58 KST] GET /_floci/health
 </span></span><span style="display:flex;"><span>Floci 2.6.0 UP; lab = photo-78fff73be43c
@@ -42,6 +114,7 @@
   <ul>
     <li><a href="#flow">무엇을 비교하나?</a></li>
     <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
     <li><a href="#result">실제 호출과 결과</a></li>
     <li><a href="#cleanup">정리와 해석</a></li>
   </ul>

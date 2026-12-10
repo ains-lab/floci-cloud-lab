@@ -47,6 +47,14 @@ chmod +x bootstrap
 python3 lab.py
 ```
 
+## 실습에 사용한 스크립트 {#scripts}
+
+`lab.py`는 실습 2와 3을 함께 실행합니다. `=== LAB 2 ===`부터 읽으면 알림을 받은 뒤 함수를 호출하는 순서를 볼 수 있습니다.
+
+{{< lab-script "photo-runtime/lab.py" "실습 2·3을 차례로 실행하고 결과를 검증하는 코드" >}}
+
+{{< lab-script "photo-runtime/bootstrap" "Lambda가 원본 사진을 읽어 썸네일을 만드는 코드" >}}
+
 ## 무엇을 확인하나? {#verify}
 
 - 원본은 `photos/first.png`입니다. S3 알림 규칙은 `photos/`만 보므로 `thumbs/`에 결과를 쓸 때 다시 함수를 부르지 않습니다.
