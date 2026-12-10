@@ -67,6 +67,9 @@ class PublishedSite(unittest.TestCase):
             nav = [(urljoin(BASE + path, url), state) for url, state in page.category_links]
             self.assertEqual([s for u, s in nav if u == BASE + 'labs/'], [current])
             self.assertNotIn(BASE + lesson, [u for u, _ in nav])
+        # The reference grid needs three cells: number, document, open link. A lone
+        # entry-body lands in the narrow number column instead of the text column.
+        self.assertRegex(group.read_text(), r'(?s)<li class="entry">\s*<div class="entry-meta"[^>]*>.*?</div>\s*<div class="entry-body">.*?</div>\s*<a class="entry-arrow"')
         self.assertIn(BASE + lesson, {urljoin(BASE + 'labs/', u) for u in Page(group).links})
         lesson_page = Page(ROOT / lesson)
         self.assertIn('event', lesson_page.ids)
