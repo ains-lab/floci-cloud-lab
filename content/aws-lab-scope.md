@@ -37,8 +37,8 @@ weight: 4
 | [Amazon SNS](https://aws.amazon.com/ko/sns/) · 여러 구독자에게 알림 | 토픽 하나와 SQS 큐 구독 두 개 | **확인됨:** 한 번 발행한 사진 ID와 SNS 메시지 ID가 두 큐 각각에 도착했습니다([실습 5]({{< relref "lab-05-sns-sqs.md#result" >}})). 한 큐의 작업을 나눠 처리하는 SQS와 비교할 수 있습니다.[^14] |
 | [Amazon EventBridge](https://aws.amazon.com/ko/eventbridge/) · 조건에 따라 이벤트 전달 | 이벤트 버스, 규칙, 대상 SQS 큐 | **확인됨:** 두 이벤트가 접수됐고 대상 큐에서는 사진 이벤트만 관찰했습니다([실습 6]({{< relref "lab-06-eventbridge.md#result" >}})).[^15] |
 | [Amazon API Gateway](https://aws.amazon.com/ko/api-gateway/) · HTTP 진입점 | REST API 경로 `GET /photos`, 모의 응답(`MOCK`) | **확인됨:** `GET /photos`를 배포한 뒤 HTTP 200과 설정한 JSON을 받았습니다([실습 7]({{< relref "lab-07-api-gateway.md#result" >}})).[^12] |
-| [AWS Systems Manager](https://aws.amazon.com/ko/systems-manager/) · 설정 보관 | Parameter Store의 문자열 `/lab/photos/max-width` | **실습 후보.** `PutParameter`로 테스트 값 `320`을 저장하고 `GetParameter`로 `320`을 읽습니다. 실제 비밀 값은 쓰지 않습니다.[^16] |
-| [Amazon CloudWatch](https://aws.amazon.com/ko/cloudwatch/) · 로그 조회 | 로그 그룹, 로그 스트림, 로그 이벤트 | **실습 후보.** `PutLogEvents`로 요청 ID가 든 로그를 직접 남기고 `FilterLogEvents`로 그 ID를 찾습니다. 앱 로그가 자동 수집됐다는 뜻은 아닙니다.[^9] |
+| [AWS Systems Manager](https://aws.amazon.com/ko/systems-manager/) · 설정 보관 | Parameter Store의 문자열 `/lab/photos/max-width` | **확인됨:** 임시 경로에 너비 `320`을 저장하고 같은 값을 다시 읽었습니다([실습 8]({{< relref "lab-08-settings-logs.md#result" >}})). 실제 비밀 값은 쓰지 않습니다.[^16] |
+| [Amazon CloudWatch](https://aws.amazon.com/ko/cloudwatch/) · 로그 조회 | 로그 그룹, 로그 스트림, 로그 이벤트 | **확인됨:** 직접 남긴 두 로그 중 요청 ID가 맞는 한 건을 찾았습니다([실습 8]({{< relref "lab-08-settings-logs.md#result" >}})). 앱 로그가 자동 수집됐다는 뜻은 아닙니다.[^9] |
 | [AWS CloudFormation](https://aws.amazon.com/ko/cloudformation/) · 자원 구성 자동화 | `AWS::SQS::Queue` 하나를 선언한 스택 | **실습 후보.** 스택을 만든 뒤 **SQS에서도** 큐가 조회되는지 확인합니다. 스택을 지운 뒤 같은 큐가 사라지는 것까지 봅니다.[^5] |
 
 ### 추가 조건이 있는 대상
@@ -65,7 +65,7 @@ weight: 4
 |---|---|---|
 | **구성·변경** · 같은 구성을 다시 만들 수 있나? | **실습 후보:** CloudFormation 템플릿으로 SQS 큐 하나를 만들고 스택과 함께 삭제하기.[^5] | `CREATE_COMPLETE`만 보지 않습니다. SQS에서 해당 큐를 조회하고, 스택 삭제 뒤에는 같은 큐가 없어야 합니다. 지원하지 않는 자원도 가짜 ID를 받고 스택이 성공할 수 있습니다.[^5] |
 | **신원·권한** · 같은 요청도 호출자에 따라 거부되나? | **별도 VM에서 확인됨:** [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 관리자는 원본을 읽고 함수는 거부됐습니다. IAM 정책 집행은 기본 꺼짐이고 [설치 설정](install/values.yaml)에서도 켜지 않았습니다.[^4] | 정책을 저장한 것만으로는 부족합니다. 집행을 켠 별도 실습 구성에서 같은 객체를 읽었을 때 한쪽은 본문을, 다른 쪽은 `AccessDenied`를 받아야 합니다. |
-| **관측·복구** · 어디서 멈췄고 되살릴 수 있나? | **실습 후보:** CloudWatch Logs에서 요청 ID로 실패 로그 찾기. **별도 VM에서 확인됨:** [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 실패 큐(DLQ)의 알림을 되돌려 다시 처리했습니다.[^9][^10] | 로그를 직접 기록한 뒤 같은 ID로 검색합니다. 복구 실습은 같은 S3 이벤트 본문이 실패 큐에 들어갔다가 원래 큐에서 다시 처리돼야 끝납니다. |
+| **관측·복구** · 어디서 멈췄고 되살릴 수 있나? | **확인됨:** 직접 남긴 두 로그를 요청 ID로 구분했습니다([실습 8]({{< relref "lab-08-settings-logs.md#result" >}})). 자동 오류 로그 수집은 별도 대상입니다. **별도 VM에서 확인됨:** [실습 3 · 권한 거부와 재처리]({{< relref "lab-03-retry.md#result" >}})에서 실패 큐(DLQ)의 알림을 되돌려 다시 처리했습니다.[^9][^10] | 로그를 직접 기록한 뒤 같은 ID로 검색합니다. 복구 실습은 같은 S3 이벤트 본문이 실패 큐에 들어갔다가 원래 큐에서 다시 처리돼야 끝납니다. |
 | **비용·거버넌스** · 누구의 자원이고 무엇을 비용으로 보나? | **실습 후보:** 실습 버킷에 소유자 태그를 붙여 다시 조회하고, Cost Explorer에서 서비스별 모의 비용 읽기. **범위 밖:** 그 숫자로 실제 AWS 청구액 예측하기.[^2][^6] | 태그에는 지정한 소유자가 나와야 합니다. 비용 응답은 Floci의 자원 상태와 내장 가격표로 만든 값임을 구별해 읽습니다.[^6] |
 
 ## 이름은 같아도 검증 대상이 다른 경우

@@ -1,0 +1,18 @@
+[2026-12-11 05:25:32 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-7e2626a19180
+[2026-12-11 05:25:33 KST] put_parameter {"Name": "/lab/photos/photo-7e2626a19180/max-width", "Type": "String", "Value": "320", "Overwrite": false}
+[2026-12-11 05:25:33 KST] get_parameter {"Name": "/lab/photos/photo-7e2626a19180/max-width"}
+parameter width: 320
+[2026-12-11 05:25:33 KST] create_log_group {"logGroupName": "/lab/photos/photo-7e2626a19180"}
+[2026-12-11 05:25:33 KST] create_log_stream {"logGroupName": "/lab/photos/photo-7e2626a19180", "logStreamName": "worker"}
+[2026-12-11 05:25:33 KST] put_log_events {"logGroupName": "/lab/photos/photo-7e2626a19180", "logStreamName": "worker", "logEvents": [{"timestamp": 1796934333122, "message": "{\"requestId\": \"other\", \"width\": 64}"}, {"timestamp": 1796934333123, "message": "{\"requestId\": \"photo-7e2626a19180\", \"width\": 320}"}]}
+[2026-12-11 05:25:33 KST] filter_log_events {"logGroupName": "/lab/photos/photo-7e2626a19180"}
+[2026-12-11 05:25:33 KST] filter_log_events {"logGroupName": "/lab/photos/photo-7e2626a19180", "filterPattern": "\"photo-7e2626a19180\""}
+filtered: [{'requestId': 'photo-7e2626a19180', 'width': 320}]
+PASS: two events stored; one matching request with width 320
+[2026-12-11 05:25:33 KST] delete_log_group {"logGroupName": "/lab/photos/photo-7e2626a19180"}
+[2026-12-11 05:25:33 KST] delete_parameter {"Name": "/lab/photos/photo-7e2626a19180/max-width"}
+[2026-12-11 05:25:33 KST] get_parameter {"Name": "/lab/photos/photo-7e2626a19180/max-width"}
+observed: ParameterNotFound
+[2026-12-11 05:25:33 KST] describe_log_groups {"logGroupNamePrefix": "/lab/photos/photo-7e2626a19180"}
+CLEAN: parameter and log group absent

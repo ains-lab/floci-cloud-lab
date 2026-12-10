@@ -87,12 +87,12 @@
       <tr>
           <td><a href="https://aws.amazon.com/ko/systems-manager/">AWS Systems Manager</a> · 설정 보관</td>
           <td>Parameter Store의 문자열 <code>/lab/photos/max-width</code></td>
-          <td><strong>실습 후보.</strong> <code>PutParameter</code>로 테스트 값 <code>320</code>을 저장하고 <code>GetParameter</code>로 <code>320</code>을 읽습니다. 실제 비밀 값은 쓰지 않습니다.<sup id="fnref:8"><a href="#fn:8" class="footnote-ref" role="doc-noteref">8</a></sup></td>
+          <td><strong>확인됨:</strong> 임시 경로에 너비 <code>320</code>을 저장하고 같은 값을 다시 읽었습니다(<a href="/floci-cloud-lab/lab-08-settings-logs.html#result">실습 8</a>). 실제 비밀 값은 쓰지 않습니다.<sup id="fnref:8"><a href="#fn:8" class="footnote-ref" role="doc-noteref">8</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/cloudwatch/">Amazon CloudWatch</a> · 로그 조회</td>
           <td>로그 그룹, 로그 스트림, 로그 이벤트</td>
-          <td><strong>실습 후보.</strong> <code>PutLogEvents</code>로 요청 ID가 든 로그를 직접 남기고 <code>FilterLogEvents</code>로 그 ID를 찾습니다. 앱 로그가 자동 수집됐다는 뜻은 아닙니다.<sup id="fnref:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup></td>
+          <td><strong>확인됨:</strong> 직접 남긴 두 로그 중 요청 ID가 맞는 한 건을 찾았습니다(<a href="/floci-cloud-lab/lab-08-settings-logs.html#result">실습 8</a>). 앱 로그가 자동 수집됐다는 뜻은 아닙니다.<sup id="fnref:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup></td>
       </tr>
       <tr>
           <td><a href="https://aws.amazon.com/ko/cloudformation/">AWS CloudFormation</a> · 자원 구성 자동화</td>
@@ -187,7 +187,7 @@
       </tr>
       <tr>
           <td><strong>관측·복구</strong> · 어디서 멈췄고 되살릴 수 있나?</td>
-          <td><strong>실습 후보:</strong> CloudWatch Logs에서 요청 ID로 실패 로그 찾기. <strong>별도 VM에서 확인됨:</strong> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 실패 큐(DLQ)의 알림을 되돌려 다시 처리했습니다.<sup id="fnref1:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup><sup id="fnref3:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
+          <td><strong>확인됨:</strong> 직접 남긴 두 로그를 요청 ID로 구분했습니다(<a href="/floci-cloud-lab/lab-08-settings-logs.html#result">실습 8</a>). 자동 오류 로그 수집은 별도 대상입니다. <strong>별도 VM에서 확인됨:</strong> <a href="/floci-cloud-lab/lab-03-retry.html#result">실습 3 · 권한 거부와 재처리</a>에서 실패 큐(DLQ)의 알림을 되돌려 다시 처리했습니다.<sup id="fnref1:9"><a href="#fn:9" class="footnote-ref" role="doc-noteref">9</a></sup><sup id="fnref3:2"><a href="#fn:2" class="footnote-ref" role="doc-noteref">2</a></sup></td>
           <td>로그를 직접 기록한 뒤 같은 ID로 검색합니다. 복구 실습은 같은 S3 이벤트 본문이 실패 큐에 들어갔다가 원래 큐에서 다시 처리돼야 끝납니다.</td>
       </tr>
       <tr>
