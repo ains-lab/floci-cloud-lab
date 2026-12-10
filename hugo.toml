@@ -1,0 +1,6 @@
+baseURL = 'https://ains-lab.github.io/floci-cloud-lab/'
+title = 'Floci 클라우드 실습 노트'
+defaultContentLanguage = 'ko'
+publishDir = 'docs'
+uglyURLs = true
+disableKinds = ['taxonomy', 'term', 'RSS', 'sitemap', '404']

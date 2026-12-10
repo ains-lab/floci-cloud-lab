@@ -1,12 +1,20 @@
 # Floci 클라우드 실습 노트
 
-**[실습 노트 열기 →](https://ains-lab.github.io/floci-cloud-lab/)**
+[전체 조망](https://ains-lab.github.io/floci-cloud-lab/) · [클라우드 역할](https://ains-lab.github.io/floci-cloud-lab/cloud-map.html) · [구축 기록](https://ains-lab.github.io/floci-cloud-lab/build-log.html)
 
-AWS 서비스를 외우는 대신 사진 한 장을 올리고 처리하는 과정을 따라가며 클라우드의 역할을 배웁니다. 실습 대상은 실제 AWS 계정이 아니라 Kubernetes 위의 [Floci](https://github.com/floci-io/floci)입니다.
+Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라우드의 여덟 가지 역할을 배우는 프로젝트입니다. 완료·다음 작업·예정은 구분해 기록합니다.
 
-- [클라우드를 보는 여덟 가지 질문](docs/cloud-map.md) — 애플리케이션의 일과 운영자의 일을 구분합니다.
-- [구축 기록](docs/build-log.md) — 단계별 선택, 실행한 작업, 결과, 다음 확인 기준을 기록합니다. 설치 계획과 실제 관찰 결과는 구분합니다.
+## 문서 갱신과 게시
 
-## 문서 갱신
+1. `content/`의 Markdown을 수정합니다. 새 문서에 `title`, `linkTitle`, `weight`를 지정하면 상단 탐색에 반영됩니다. 구축 단계·상태·검증 기준은 `data/stages.json`에서 한 번만 수정합니다.
+2. [Hugo 0.152.2](https://github.com/gohugoio/hugo/releases/tag/v0.152.2) 일반판으로 `hugo server`를 실행해 표시된 로컬 URL에서 미리 봅니다.
+3. 저장소 루트에서 다음 명령을 실행합니다. `docs/`는 생성물 전용입니다.
 
-`docs/`의 Markdown을 수정해 `main`에 반영하면 GitHub Pages가 게시합니다. 구축 기록에는 실습 데이터와 재현에 필요한 정보만 남깁니다. 실제 AWS 키, kubeconfig, 운영 데이터, 내부 주소는 올리지 않습니다.
+   ```sh
+   hugo --cleanDestinationDir
+   python3 -m unittest discover -s tests -v
+   ```
+
+4. 소스와 갱신된 `docs/`를 같은 커밋으로 `main`에 반영합니다. GitHub Pages가 `main:/docs`를 게시합니다. 생성된 HTML은 직접 편집하지 않습니다.
+
+공개 기록에는 실습 데이터만 사용합니다. 실제 AWS 키, kubeconfig, 내부 주소, 운영 데이터는 올리지 않습니다.

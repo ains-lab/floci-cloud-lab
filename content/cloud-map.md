@@ -1,10 +1,8 @@
 ---
 title: 클라우드를 보는 여덟 가지 질문
+linkTitle: 클라우드 역할
+weight: 1
 ---
-[실습 노트 처음으로](./)
-
-# 클라우드를 보는 여덟 가지 질문
-
 분류하는 대상은 **서비스가 아니라 행위**입니다. 사진을 S3에 저장하는 일과, 특정 역할에 그 사진을 읽도록 허용하는 일은 둘 다 S3와 관련 있지만 답하려는 질문이 다릅니다. 여기서는 클라우드를 사용하는 팀의 일을 두 가지로 나눕니다.
 
 ## 1. 애플리케이션이 사용자 요청을 처리하는 일
@@ -35,4 +33,4 @@ title: 클라우드를 보는 여덟 가지 질문
 
 공식 자료: [Floci 서비스별 API](https://floci.io/floci/services/) · [Kubernetes 실행 조건](https://floci.io/floci/getting-started/kubernetes/) · [IAM 정책 집행](https://floci.io/floci/services/iam/) · [비용 모형의 범위](https://floci.io/floci/services/ce/)
 
-다음: [구축 기록 보기](build-log.md)
+다음: [구축 기록 보기]({{< relref "build-log.md" >}})
