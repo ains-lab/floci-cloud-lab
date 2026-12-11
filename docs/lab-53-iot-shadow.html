@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="센서가 마지막으로 보고한 주기는 60초입니다. 운영자가 15초로 바꾼 직후와 장치가 다시 보고한 뒤의 섀도 문서를 나란히 읽습니다."><title>실습 53 · IoT 섀도: 서버에서 바꾼 수집 주기를 장치도 적용했을까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 53 · IoT 섀도: 서버에서 바꾼 수집 주기를 장치도 적용했을까?</p><h1>실습 53 · IoT 섀도: 서버에서 바꾼 수집 주기를 장치도 적용했을까?</h1><p class="article-description">센서가 마지막으로 보고한 주기는 60초입니다. 운영자가 15초로 바꾼 직후와 장치가 다시 보고한 뒤의 섀도 문서를 나란히 읽습니다.</p></header><div class="article-content"><p>센서가 마지막으로 보고한 주기는 60초입니다. 운영자가 15초로 바꾼 직후와 장치가 다시 보고한 뒤의 섀도 문서를 나란히 읽습니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>선택 기준:</strong> 장치가 늘 연결되어 있지 않고 최신 설정 하나가 중요하면, 연결 중에만 받을 수 있는 명령 대신 장치 섀도에 목표를 남깁니다. 반대로 버튼을 누른 횟수처럼 모든 사건이 중요하다면 최신 상태 하나로 이력을 대신할 수 없습니다.</p>
+<ol>
+<li>모의 센서가 <code>reported.sampleSeconds=60</code>을 기록합니다. 운영자는 <code>desired.sampleSeconds=15</code>만 씁니다.</li>
+<li>장치가 응답하기 전에 <code>GetThingShadow</code>로 다시 읽습니다. 목표는 15, 보고값은 60이고 <code>delta</code>에는 15가 있어야 합니다.</li>
+<li>모의 센서가 조회한 차이를 읽어 15를 보고합니다. 두 번째 조회에서 목표와 보고값이 같고 <code>delta</code>가 없거나 비었는지 확인합니다.</li>
+</ol>
+<p><strong>질문의 출처:</strong> <a href="https://www.linkedin.com/posts/chrisadamson_getting-started-with-aws-iot-core-for-smart-activity-7373330878862782464-aQ12">Chris Adamson이 LinkedIn에 소개한 IoT Core 구성</a>은 장치 상태 동기화에 섀도를 씁니다. 아래 AWS 문서에서 <code>desired</code>, <code>reported</code>, <code>delta</code>의 의미를 대조했습니다.</p>
+<p><a href="https://docs.aws.amazon.com/iot/latest/developerguide/device-shadow-document.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/53-iot-shadow.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 53-iot-shadow.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>53-iot-shadow.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/53-iot-shadow.py" download="53-iot-shadow.py">53-iot-shadow.py 다운로드</a></p>
+<pre tabindex="0" aria-label="53-iot-shadow.py 전체 코드"><code data-script="series/53-iot-shadow.py">&#34;&#34;&#34;Compare desired state with the device&#39;s reported sampling interval.&#34;&#34;&#34;
+import json
+from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing
+
+
+def main():
+    thing = begin()
+    registry, data = client(&#39;iot&#39;), client(&#39;iot-data&#39;)
+    key = {&#39;thingName&#39;: thing}
+
+    def update(side, seconds):
+        patch = {&#39;state&#39;: {side: {&#39;sampleSeconds&#39;: seconds}}}
+        with call(data.update_thing_shadow, **key, payload=json.dumps(patch).encode())[&#39;payload&#39;] as body:
+            return json.load(body)[&#39;version&#39;]
+
+    def read():
+        with call(data.get_thing_shadow, **key)[&#39;payload&#39;] as body:
+            doc = json.load(body)
+        print(&#39;observed: version&#39;, doc[&#39;version&#39;], &#39;state&#39;, json.dumps(doc[&#39;state&#39;], sort_keys=True))
+        return doc[&#39;version&#39;], doc[&#39;state&#39;]
+
+    with ExitStack() as cleanup:
+        call(registry.create_thing, **key)
+        cleanup.callback(call, registry.delete_thing, **key)
+        initial = update(&#39;reported&#39;, 60)
+        cleanup.callback(call, data.delete_thing_shadow, **key)
+        target = update(&#39;desired&#39;, 15)
+        v, pending = read()
+        check(v == target and initial &lt; v and pending[&#39;reported&#39;] == {&#39;sampleSeconds&#39;: 60}
+              and pending[&#39;desired&#39;] == pending[&#39;delta&#39;] == {&#39;sampleSeconds&#39;: 15}, &#39;unexpected pending state&#39;)
+        # No device call occurred between the cloud request and the read above.
+        acknowledged = update(&#39;reported&#39;, pending[&#39;delta&#39;][&#39;sampleSeconds&#39;])
+        v, settled = read()
+        check(v == acknowledged and target &lt; v and settled[&#39;desired&#39;] == settled[&#39;reported&#39;] == {&#39;sampleSeconds&#39;: 15}
+              and not settled.get(&#39;delta&#39;), &#39;shadow has not converged&#39;)
+        print(&#39;RESULT: cloud requested 15 s while device still reported 60 s; after report both are 15 s&#39;)
+        print(&#39;PASS: delta present before the simulated device report and absent or empty after it&#39;)
+    missing(data.get_thing_shadow, {&#39;ResourceNotFoundException&#39;}, **key)
+    missing(registry.describe_thing, {&#39;ResourceNotFoundException&#39;}, **key)
+    print(&#39;CLEAN: shadow and thing absent&#39;)
+
+
+if __name__ == &#39;__main__&#39;:
+    main()
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/53-iot-shadow.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 13:20:15 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: version 2 state {&#34;delta&#34;: {&#34;sampleSeconds&#34;: 15}, &#34;desired&#34;: {&#34;sampleSeconds&#34;: 15}, &#34;reported&#34;: {&#34;sampleSeconds&#34;: 60}}
+</span></span><span style="display:flex;"><span>observed: version 3 state {&#34;desired&#34;: {&#34;sampleSeconds&#34;: 15}, &#34;reported&#34;: {&#34;sampleSeconds&#34;: 15}}
+</span></span><span style="display:flex;"><span>RESULT: cloud requested 15 s while device still reported 60 s; after report both are 15 s
+</span></span><span style="display:flex;"><span>PASS: delta present before the simulated device report and absent or empty after it
+</span></span><span style="display:flex;"><span>observed: ResourceNotFoundException
+</span></span><span style="display:flex;"><span>observed: ResourceNotFoundException
+</span></span><span style="display:flex;"><span>CLEAN: shadow and thing absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>확인한 것은 Floci 섀도에 기록된 값입니다. 두 역할은 같은 스크립트에서 순서대로 호출했습니다. 실제 센서를 분리했다가 재연결하거나 MQTT·인증서·펌웨어·물리 장치의 수집 주기를 시험한 것은 아닙니다.</p>
+<p><strong>이해 확인:</strong> 첫 번째 조회에서 대시보드에 ‘15초 적용 완료’라고 표시해도 될까요? 아니요. 15초는 목표이고, 장치의 마지막 보고는 아직 60초입니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/iot.md">iot</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

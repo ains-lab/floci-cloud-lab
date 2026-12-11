@@ -1,0 +1,19 @@
+[2026-12-11 13:20:15 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-f0f5b636bcef
+[2026-12-11 13:20:15 KST] create_thing {"thingName": "photo-f0f5b636bcef"}
+[2026-12-11 13:20:15 KST] update_thing_shadow {"thingName": "photo-f0f5b636bcef", "payload": "b'{\"state\": {\"reported\": {\"sampleSeconds\": 60}}}'"}
+[2026-12-11 13:20:15 KST] update_thing_shadow {"thingName": "photo-f0f5b636bcef", "payload": "b'{\"state\": {\"desired\": {\"sampleSeconds\": 15}}}'"}
+[2026-12-11 13:20:15 KST] get_thing_shadow {"thingName": "photo-f0f5b636bcef"}
+observed: version 2 state {"delta": {"sampleSeconds": 15}, "desired": {"sampleSeconds": 15}, "reported": {"sampleSeconds": 60}}
+[2026-12-11 13:20:15 KST] update_thing_shadow {"thingName": "photo-f0f5b636bcef", "payload": "b'{\"state\": {\"reported\": {\"sampleSeconds\": 15}}}'"}
+[2026-12-11 13:20:15 KST] get_thing_shadow {"thingName": "photo-f0f5b636bcef"}
+observed: version 3 state {"desired": {"sampleSeconds": 15}, "reported": {"sampleSeconds": 15}}
+RESULT: cloud requested 15 s while device still reported 60 s; after report both are 15 s
+PASS: delta present before the simulated device report and absent or empty after it
+[2026-12-11 13:20:15 KST] delete_thing_shadow {"thingName": "photo-f0f5b636bcef"}
+[2026-12-11 13:20:15 KST] delete_thing {"thingName": "photo-f0f5b636bcef"}
+[2026-12-11 13:20:15 KST] get_thing_shadow {"thingName": "photo-f0f5b636bcef"}
+observed: ResourceNotFoundException
+[2026-12-11 13:20:15 KST] describe_thing {"thingName": "photo-f0f5b636bcef"}
+observed: ResourceNotFoundException
+CLEAN: shadow and thing absent
