@@ -1,0 +1,17 @@
+[2026-12-11 11:35:19 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-8c61c1583bac
+[2026-12-11 11:35:19 KST] create_bucket {"Bucket": "photo-8c61c1583bac"}
+[2026-12-11 11:35:19 KST] put_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/f5b3ba83db432e3605e941c0587b0b1c12ce90c5392567e6eccdd4a558181931", "Body": "b'photo-a'", "IfNoneMatch": "*"}
+[2026-12-11 11:35:19 KST] put_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/f5b3ba83db432e3605e941c0587b0b1c12ce90c5392567e6eccdd4a558181931", "Body": "b'photo-a'", "IfNoneMatch": "*"}
+[2026-12-11 11:35:19 KST] put_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/0e91f050fec39c6abc0e4e18fe01dc1c6f42ebae81e2b2b551d61371fad2ee1c", "Body": "b'photo-b'", "IfNoneMatch": "*"}
+[2026-12-11 11:35:19 KST] list_objects_v2 {"Bucket": "photo-8c61c1583bac"}
+[2026-12-11 11:35:19 KST] get_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/f5b3ba83db432e3605e941c0587b0b1c12ce90c5392567e6eccdd4a558181931"}
+[2026-12-11 11:35:19 KST] get_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/0e91f050fec39c6abc0e4e18fe01dc1c6f42ebae81e2b2b551d61371fad2ee1c"}
+RESULT: original=created, copy=exists, changed=created; 2 keys for 3 inputs
+PASS: both stored byte sequences match their content-addressed keys
+[2026-12-11 11:35:19 KST] delete_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/0e91f050fec39c6abc0e4e18fe01dc1c6f42ebae81e2b2b551d61371fad2ee1c"}
+[2026-12-11 11:35:19 KST] delete_object {"Bucket": "photo-8c61c1583bac", "Key": "sha256/f5b3ba83db432e3605e941c0587b0b1c12ce90c5392567e6eccdd4a558181931"}
+[2026-12-11 11:35:19 KST] delete_bucket {"Bucket": "photo-8c61c1583bac"}
+[2026-12-11 11:35:19 KST] head_bucket {"Bucket": "photo-8c61c1583bac"}
+observed: 404
+CLEAN: bucket and both objects absent
