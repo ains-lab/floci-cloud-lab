@@ -1,0 +1,18 @@
+[2026-12-11 11:33:40 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-9638c36e7a0f
+[2026-12-11 11:33:40 KST] create_table {"TableName": "photo-9638c36e7a0f", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 11:33:40 KST] put_item {"TableName": "photo-9638c36e7a0f", "Item": {"pk": {"S": "cover"}, "rev": {"N": "1"}, "title": {"S": "draft"}, "color": {"S": "gray"}}}
+[2026-12-11 11:33:40 KST] get_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+[2026-12-11 11:33:40 KST] get_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+[2026-12-11 11:33:40 KST] update_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "UpdateExpression": "SET #field=:v, rev=:next", "ConditionExpression": "rev=:old", "ExpressionAttributeNames": {"#field": "title"}, "ExpressionAttributeValues": {":v": {"S": "sunrise"}, ":old": {"N": "1"}, ":next": {"N": "2"}}}
+[2026-12-11 11:33:40 KST] update_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "UpdateExpression": "SET #field=:v, rev=:next", "ConditionExpression": "rev=:old", "ExpressionAttributeNames": {"#field": "color"}, "ExpressionAttributeValues": {":v": {"S": "gold"}, ":old": {"N": "1"}, ":next": {"N": "2"}}}
+observed: ConditionalCheckFailedException
+[2026-12-11 11:33:40 KST] get_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+RESULT: stale edit rejected; revision 2 still has sunrise and gray
+[2026-12-11 11:33:40 KST] update_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "UpdateExpression": "SET #field=:v, rev=:next", "ConditionExpression": "rev=:old", "ExpressionAttributeNames": {"#field": "color"}, "ExpressionAttributeValues": {":v": {"S": "gold"}, ":old": {"N": "2"}, ":next": {"N": "3"}}}
+[2026-12-11 11:33:40 KST] get_item {"TableName": "photo-9638c36e7a0f", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+PASS: re-read and merge preserved both independent edits at revision 3
+[2026-12-11 11:33:40 KST] delete_table {"TableName": "photo-9638c36e7a0f"}
+[2026-12-11 11:33:40 KST] describe_table {"TableName": "photo-9638c36e7a0f"}
+observed: ResourceNotFoundException
+CLEAN: table absent
