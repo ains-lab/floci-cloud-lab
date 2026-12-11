@@ -1,0 +1,11 @@
+[2026-12-11 22:10:13 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-113cd18e0fc3
+[2026-12-11 22:10:13 KST] create_launch_template {"LaunchTemplateName": "photo-113cd18e0fc3", "LaunchTemplateData": {"InstanceType": "m5.large"}}
+[2026-12-11 22:10:13 KST] create_launch_template_version {"LaunchTemplateId": "lt-5034aa636a650aa16", "SourceVersion": "1", "LaunchTemplateData": {"InstanceMarketOptions": {"MarketType": "spot"}}}
+[2026-12-11 22:10:13 KST] describe_launch_template_versions {"LaunchTemplateId": "lt-5034aa636a650aa16", "Versions": ["1", "2"]}
+[2026-12-11 22:10:13 KST] describe_launch_templates {"LaunchTemplateIds": ["lt-5034aa636a650aa16"]}
+RESULT: same instance type; v1 default market, v2 Spot; default version remains 1
+PASS: batch may explicitly choose Spot v2 without modifying the original template version
+[2026-12-11 22:10:13 KST] delete_launch_template {"LaunchTemplateId": "lt-5034aa636a650aa16"}
+[2026-12-11 22:10:13 KST] describe_launch_templates {"Filters": [{"Name": "launch-template-name", "Values": ["photo-113cd18e0fc3"]}]}
+CLEAN: launch template absent; no instances were requested

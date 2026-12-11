@@ -133,3 +133,4 @@ url: /labs/
 | 4.1 · 객체 목록에 보이지 않는 미완료 업로드 정리 | [69 · 객체 목록에 보이지 않는 미완료 업로드 정리]({{< relref "lab-69-unfinished-parts.md" >}}) |
 | 3.1 · 용량을 늘리지 않고 EBS gp3의 성능 설정 바꾸기 | [70 · 용량을 늘리지 않고 EBS gp3의 성능 설정 바꾸기]({{< relref "lab-70-gp3-performance.md" >}}) |
 | 3.4 · CloudFront 캐시 키에서 추적값만 제외하기 | [71 · CloudFront 캐시 키에서 추적값만 제외하기]({{< relref "lab-71-cdn-cache-key.md" >}}) |
+| 4.2 · 중단 가능한 배치만 EC2 Spot으로 분리하기 | [72 · 중단 가능한 배치만 EC2 Spot으로 분리하기]({{< relref "lab-72-spot-launch-template.md" >}}) |
