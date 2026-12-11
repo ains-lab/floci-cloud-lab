@@ -11,7 +11,7 @@
 <section class="list-page wrap">
   <a class="back-link" href="/floci-cloud-lab/#categories">← 전체 문서 목록</a>
   <h1>실습</h1>
-  <p>Floci에서 직접 실행한 실습을 순서대로 모았습니다. 각 문서에서 따라 할 절차와 실제 실행 결과를 확인하세요.</p><p><a href="#pattern-directory">업무별 아키텍처 패턴 찾기 ↓</a></p>
+  <p>Floci에서 직접 실행한 실습을 순서대로 모았습니다. 각 문서에서 따라 할 절차와 실제 실행 결과를 확인하세요.</p><p><a href="#capstones">대표 실무 아키텍처 통합 실습 ↓</a> · <a href="#pattern-directory">업무별 아키텍처 패턴 찾기 ↓</a></p>
   <ol class="entry-list lab-list" aria-label="실습 목록">
     <li class="entry">
       <div class="entry-meta" aria-hidden="true"><span class="mono">01</span></div>
@@ -378,7 +378,28 @@
       <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-73-s3-replication-scope.html">실습 73 · 보고서 접두사에만 같은 리전 S3 복제 설정하기</a></h2><p>두 버킷의 버전 관리, S3가 사용할 역할, 보고서를 선별할 규칙을 따로 확인합니다.</p></div>
       <a class="entry-arrow" href="/floci-cloud-lab/lab-73-s3-replication-scope.html" aria-label="실습 73 · 보고서 접두사에만 같은 리전 S3 복제 설정하기 열기">↗</a>
     </li>
-  </ol><section id="pattern-directory" class="prose"><h2 id="architecture-patterns">아키텍처 패턴 바로가기</h2>
+    <li class="entry">
+      <div class="entry-meta" aria-hidden="true"><span class="mono">74</span></div>
+      <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-74-ha-checkout.html">실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까?</a></h2><p>같은 상점 주소로 정적 파일과 주문을 요청합니다. 작업자가 늘어날 때, 주 DB가 멈출 때, 세션과 주문 행이 어디에 남는지 확인합니다.</p></div>
+      <a class="entry-arrow" href="/floci-cloud-lab/lab-74-ha-checkout.html" aria-label="실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까? 열기">↗</a>
+    </li>
+  </ol><section id="pattern-directory" class="prose"><h2 id="capstones">대표 실무 아키텍처 통합 실습</h2>
+<p>하나의 주문이나 데이터 배치를 처음부터 끝까지 따라갑니다. 각 편에서 AWS 구성도와 실제로 실행한 로컬 경로, 성공·실패 판정, 원본 로그를 함께 보세요.</p>
+<table>
+  <thead>
+      <tr>
+          <th>사례</th>
+          <th>따라갈 흐름</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>고가용성 웹·커머스</td>
+          <td><a href="/floci-cloud-lab/lab-74-ha-checkout.html">74 · 캐시를 거친 주문과 DB 장애 중 재시도</a></td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="architecture-patterns">아키텍처 패턴 바로가기</h2>
 <p>운영 문제에 맞는 과정을 고르세요. 이 페이지의 번호순 목록에는 각 실습의 요약과 실행 기록이 있습니다.</p>
 <ul>
 <li>

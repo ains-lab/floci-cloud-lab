@@ -1,0 +1,18 @@
+[2026-12-12 03:49:44 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-ab132a12b650
+[2026-12-12 03:49:44 KST] Create isolated PG primary + physical standby, Redis; wait for streaming
+[2026-12-12 03:49:47 KST] create_hosted_zone {"Name": "photo-ab132a12b650.example.", "CallerReference": "photo-ab132a12b650"}
+[2026-12-12 03:49:47 KST] change_resource_record_sets {"HostedZoneId": "/hostedzone/ZXBYG54JJJ8ZDFM", "ChangeBatch": {"Changes": [{"Action": "CREATE", "ResourceRecordSet": {"Name": "shop.photo-ab132a12b650.example.", "Type": "A", "TTL": 30, "ResourceRecords": [{"Value": "127.0.0.1"}]}}]}}
+[2026-12-12 03:49:47 KST] list_resource_record_sets {"HostedZoneId": "/hostedzone/ZXBYG54JJJ8ZDFM"}
+[2026-12-12 03:49:47 KST] GET /assets/shop twice; deny a marked order; then write and read order 101
+RESULT: static MISS/HIT, origin_reads=1; blocked 403, rows=0; order 101 qty=2 from db then redis
+[2026-12-12 03:49:48 KST] Submit six distinct orders concurrently; scale at 3 in-flight requests
+RESULT: workers 2 -> 3; burst HTTP 201 = 6/6; peak in-flight = 6 ; standby rows before cut = 7
+[2026-12-12 03:49:48 KST] Fence A1 and primary; send order 301 repeatedly until first success on promoted standby
+RESULT: post-fence order 301 attempts=[503, 503, 201]; first HTTP 201 after 0.436s; redis session on B2; writer rows=8
+PASS: acknowledged orders present on promoted PostgreSQL; retried order appears once; same basket from surviving worker
+[2026-12-12 03:49:49 KST] change_resource_record_sets {"HostedZoneId": "/hostedzone/ZXBYG54JJJ8ZDFM", "ChangeBatch": {"Changes": [{"Action": "DELETE", "ResourceRecordSet": {"Name": "shop.photo-ab132a12b650.example.", "Type": "A", "TTL": 30, "ResourceRecords": [{"Value": "127.0.0.1"}]}}]}}
+[2026-12-12 03:49:49 KST] delete_hosted_zone {"Id": "/hostedzone/ZXBYG54JJJ8ZDFM"}
+[2026-12-12 03:49:50 KST] get_hosted_zone {"Id": "/hostedzone/ZXBYG54JJJ8ZDFM"}
+observed: NoSuchHostedZone
+CLEAN: zone, private network and three labeled containers absent; loopback HTTP listeners closed

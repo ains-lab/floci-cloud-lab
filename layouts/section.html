@@ -3,7 +3,7 @@
   <a class="back-link" href="{{ "" | relURL }}#categories">← 전체 문서 목록</a>
   <h1>{{ .Title }}</h1>
   <p>{{ .Description }}</p>
-  {{- if .Content }}<p><a href="#pattern-directory">업무별 아키텍처 패턴 찾기 ↓</a></p>{{ end }}
+  {{- if .Content }}<p><a href="#capstones">대표 실무 아키텍처 통합 실습 ↓</a> · <a href="#pattern-directory">업무별 아키텍처 패턴 찾기 ↓</a></p>{{ end }}
   <ol class="entry-list lab-list" aria-label="실습 목록">
     {{- range $i, $page := .RegularPages.ByWeight }}
     <li class="entry">

@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="같은 상점 주소로 정적 파일과 주문을 요청합니다. 작업자가 늘어날 때, 주 DB가 멈출 때, 세션과 주문 행이 어디에 남는지 확인합니다."><title>실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a><a href="/floci-cloud-lab/resources/">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까?</p><h1>실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까?</h1><p class="article-description">같은 상점 주소로 정적 파일과 주문을 요청합니다. 작업자가 늘어날 때, 주 DB가 멈출 때, 세션과 주문 행이 어디에 남는지 확인합니다.</p></header><div class="article-content"><p>같은 상점 주소로 정적 파일과 주문을 요청합니다. 작업자가 늘어날 때, 주 DB가 멈출 때, 세션과 주문 행이 어디에 남는지 확인합니다.</p>
+<p><img src="labs/series/74-ha-checkout.svg" alt="로컬 상점 실행 경로: Floci 주소 조회, 엣지 캐시·차단, HTTP 분산, 앱 확장, Redis와 복제 PostgreSQL"></p>
+<h2 id="flow">한 장으로 보는 주문 경로</h2>
+<p>쇼핑몰 첫 화면과 주문 API는 같은 도메인을 쓰지만 캐시 규칙은 달라야 합니다. 같은 이미지는 엣지에서 돌려줘도 됩니다. 반면 <code>POST /orders/101</code>은 DB가 쓰기를 받아들인 다음에만 성공으로 응답해야 합니다. 이번 실습은 정상 주문, 여섯 건의 동시 주문, DB가 교체되는 동안의 주문을 차례로 보냅니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>구간</th>
+          <th>AWS에서의 구성</th>
+          <th>이번에 실제로 통과하는 경로</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>주소·입구</td>
+          <td>Route 53 별칭 → CloudFront. AWS WAF 웹 ACL을 배포에 연결</td>
+          <td>Floci Route 53에 A 레코드를 만들고 <strong>API에서 읽은 주소</strong>로 HTTP 요청. 로컬 엣지가 호스트와 차단 표시를 검사합니다. 공용 DNS 질의나 AWS WAF 호출은 아닙니다.</td>
+      </tr>
+      <tr>
+          <td>정적·동적 분기</td>
+          <td><code>/assets/*</code>는 CDN 캐시, <code>/orders/*</code>는 캐시 없이 ALB로 전달</td>
+          <td>정적 파일의 첫 요청만 원본에 갑니다. 주문은 매번 별도 HTTP 분산기로 보냅니다. 차단 대조군은 주문 행이 생기지 않아야 합니다.</td>
+      </tr>
+      <tr>
+          <td>앱·확장</td>
+          <td>서로 다른 AZ의 EC2 Auto Scaling 그룹과 ALB 대상 그룹</td>
+          <td>루프백 HTTP 작업자 A1·B1이 주문을 나눠 받습니다. 처리 중 요청이 3개 이상이면 B2 리스너를 한 개 더 띄워 실제 요청을 분배합니다.</td>
+      </tr>
+      <tr>
+          <td>주문·세션</td>
+          <td>RDS PostgreSQL Multi-AZ + ElastiCache for Redis OSS 또는 Valkey</td>
+          <td>PostgreSQL 주 서버와 물리 복제 대기 서버는 <strong>서로 다른 컨테이너</strong>입니다. 공유 Redis에서 장바구니 세션을 확인하고, 첫 주문 조회만 DB에서 읽어 60초 캐시에 넣습니다.</td>
+      </tr>
+  </tbody>
+</table>
+<h3 id="무엇을-대조할까">무엇을 대조할까?</h3>
+<ol>
+<li><strong>입구에서 멈춘 주문:</strong> <code>X-Lab-Block: yes</code>를 붙인 합성 주문은 <code>403</code>이고 주문 테이블은 비어 있어야 합니다. <code>/assets/shop</code> 두 번의 응답은 <code>MISS → HIT</code>, 원본 호출은 한 번입니다. 차단 표시는 수업용 규칙이지 운영 인증 수단이 아닙니다.</li>
+<li><strong>읽기와 쓰기:</strong> 주문 <code>101</code>의 수량 <code>2</code>를 저장한 뒤 같은 ID를 두 번 읽습니다. 첫 응답의 출처는 <code>db</code>, 두 번째는 <code>redis</code>여야 합니다. 주문 쓰기는 엣지 캐시로 보내지 않습니다.</li>
+<li><strong>동시 주문:</strong> <code>201</code>~<code>206</code> 여섯 ID를 동시에 제출합니다. 한도가 올라간 설정만 읽지 않고 실제 작업자 수, HTTP <code>201</code> 수, 대기 DB의 복제 행 수를 확인합니다.</li>
+<li><strong>장애 중 주문:</strong> A1을 분산기에서 제외하고 기존 주 DB 컨테이너를 멈춥니다. <code>301</code> 쓰기의 첫 <code>503</code>을 확인한 뒤 <strong>기존 주 DB가 정지했을 때만</strong> 로컬 복구 코드가 <code>pg_promote()</code>를 호출합니다. 같은 ID로 재시도해 최초 <code>201</code>까지 걸린 시간과 최종 행을 비교합니다. 마지막에는 살아남은 B 작업자로 <code>101</code>을 다시 읽어 동일한 장바구니가 있는지 확인합니다.</li>
+</ol>
+<h2 id="aws">AWS에서 같은 판정을 하려면</h2>
+<ul>
+<li>Route 53에서 상점 도메인을 CloudFront로 연결하고 인증서를 지정합니다. CloudFront에 웹 ACL을 연결한 뒤 정적 경로와 주문 경로의 캐시 정책을 분리합니다. 주문에 필요한 인증 정보는 원본에 전달하되 사용자별 응답을 공유 캐시에 넣지 않습니다. 원본 ALB로 직접 우회하지 못하도록 접근을 제한합니다. <a href="https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-web-awswaf.html">CloudFront와 WAF 연결</a></li>
+<li>ALB 대상 그룹의 상태 검사 경로를 정하고 두 AZ의 앱 서브넷을 Auto Scaling 그룹에 넣습니다. 앱 → DB·캐시 연결만 허용합니다. <code>ALBRequestCountPerTarget</code> 등에 대한 목표 추적 정책을 적용한 뒤 <strong>새 인스턴스가 Healthy가 된 시점</strong>과 주문 응답을 함께 봅니다. <a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/as-scaling-target-tracking.html">목표 추적 조정</a></li>
+<li>RDS Multi-AZ DB 인스턴스의 쓰기 엔드포인트를 사용하고 재연결·재시도에 상한을 둡니다. 비운영 환경에서 장애 조치를 수행하고 첫 실패와 첫 성공뿐 아니라 장애 전에 성공으로 응답한 주문 ID 전부가 남았는지 비교합니다. 캐시와 세션의 가용성은 DB와 별도입니다. 운영 캐시도 Multi-AZ·자동 장애 조치와 세션 만료 정책을 따로 설계합니다. <a href="https://docs.aws.amazon.com/AmazonRDS/latest/UserGuide/Concepts.MultiAZ.Failover.html">RDS 장애 조치 시 앱 동작</a></li>
+</ul>
+<p><strong>측정의 경계:</strong> 이 실행은 한 호스트에서 A1과 주 DB를 내립니다. 두 실제 AZ의 동시 장애, CloudFront 엣지 전파, AWS 상태 검사·확장 지연, Redis 자체 장애는 시험하지 않습니다. PostgreSQL은 비동기 물리 복제이며 이번에는 장애 전 7행의 복제를 기다렸습니다. RDS Multi-AZ의 동기 복제 보장과 같지 않습니다. 복구 시간은 <code>docker stop</code>이 끝난 직후부터 <strong>같은 주문의 첫 성공 응답</strong>까지의 로컬 표본입니다. 아래 <code>503</code>은 고가용성 구성에서도 재시도가 필요한 이유입니다.</p>
+<h2 id="cleanup">준비물과 정리</h2>
+<p>Floci 외에 로컬 Linux Docker 엔진(검증 환경 <code>linux/amd64</code>)과 컨테이너 실행 권한이 필요합니다. 최초 실행 때 digest로 고정한 PostgreSQL 17과 Redis 8 이미지를 가져올 수 있습니다. Docker에 호스트 디렉터리나 소켓을 마운트하지 않고 포트도 공개하지 않습니다. 세 컨테이너와 내부 네트워크, Floci DNS 레코드·영역은 실행마다 새 이름을 사용하고 종료 시 삭제합니다. 다운로드한 이미지는 재실행을 위해 남습니다. 프로세스를 강제 종료했다면 로그의 <code>lab =</code> 이름과 일치하는 자원만 확인하세요.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 <code>127.0.0.1:4566</code> 포트 포워딩을 열어 두세요. 아래 <a href="labs/series/74-ha-checkout.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장합니다. 실제 AWS 계정이나 키는 쓰지 않습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 74-ha-checkout.py
+</span></span></code></pre></div><h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/74-ha-checkout.txt">호출 전 한국 시각을 포함한 전체 실행 기록</a>입니다. 아래는 같은 실행의 판정 줄입니다. 실행별 이름과 시간은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-12 03:49:44 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: static MISS/HIT, origin_reads=1; blocked 403, rows=0; order 101 qty=2 from db then redis
+</span></span><span style="display:flex;"><span>RESULT: workers 2 -&gt; 3; burst HTTP 201 = 6/6; peak in-flight = 6 ; standby rows before cut = 7
+</span></span><span style="display:flex;"><span>RESULT: post-fence order 301 attempts=[503, 503, 201]; first HTTP 201 after 0.436s; redis session on B2; writer rows=8
+</span></span><span style="display:flex;"><span>PASS: acknowledged orders present on promoted PostgreSQL; retried order appears once; same basket from surviving worker
+</span></span><span style="display:flex;"><span>CLEAN: zone, private network and three labeled containers absent; loopback HTTP listeners closed
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>74-ha-checkout.py</strong> · 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/74-ha-checkout.py" download="74-ha-checkout.py">74-ha-checkout.py 다운로드</a></p>
+<pre tabindex="0" aria-label="74-ha-checkout.py 전체 코드"><code data-script="series/74-ha-checkout.py">&#34;&#34;&#34;One synthetic shop. Floci Route 53 &#43; loopback HTTP tiers &#43; real Redis and PostgreSQL streaming replication.
+Requires a local Linux Docker engine. No published container ports, real AWS credentials or shared volumes.
+&#34;&#34;&#34;
+import http.client
+import itertools
+import json
+import re
+import secrets
+import subprocess
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from floci_lab import begin, call, check, client, clock, missing
+
+PG = &#39;pgvector/pgvector@sha256:0a547a6067fdea4eec4cfb0887c4ddae2e91b1932cecc071541c14ee318312ce&#39;
+REDIS = &#39;redis@sha256:bf33e63600ae8240c9f8b553c8fae427550dae17042bc24b06bbe06d3057c9bc&#39;
+
+def step(msg):
+    print(clock(), msg, flush=True)
+
+def docker(*args):
+    p = subprocess.run([&#39;docker&#39;, *args], text=True, capture_output=True, timeout=90)
+    if p.returncode:
+        raise RuntimeError(&#39;docker &#39; &#43; args[0] &#43; &#39;: &#39; &#43; p.stderr.strip()[:300])
+    return p.stdout.strip()
+
+def until(fn, seconds=35):
+    end = time.monotonic() &#43; seconds
+    while time.monotonic() &lt; end:
+        try:
+            if fn(): return
+        except RuntimeError: pass  # PostgreSQL is starting or replaying WAL.
+        time.sleep(.15)
+    raise TimeoutError(&#39;readiness deadline&#39;)
+
+def sql(node, statement):
+    return docker(&#39;exec&#39;, &#39;-u&#39;, &#39;postgres&#39;, node, &#39;psql&#39;, &#39;-XqAt&#39;, &#39;-v&#39;, &#39;ON_ERROR_STOP=1&#39;, &#39;-d&#39;, &#39;postgres&#39;, &#39;-c&#39;, statement)
+
+def serve(stack, handler):
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, *args): pass
+        def dispatch(self):
+            size = int(self.headers.get(&#39;Content-Length&#39;, 0)); body = self.rfile.read(size) if 0 &lt;= size &lt;= 1024 else b&#39;&#39;
+            try: code, data = handler(self.command, self.path, body, self.headers)
+            except RuntimeError: code, data = 503, {&#39;error&#39;:&#39;dependency unavailable&#39;}
+            raw = json.dumps(data).encode(); self.send_response(code); self.send_header(&#39;Content-Length&#39;, str(len(raw))); self.end_headers(); self.wfile.write(raw)
+        do_GET = do_POST = dispatch
+    srv = ThreadingHTTPServer((&#39;127.0.0.1&#39;, 0), Handler)
+    thread = threading.Thread(target=srv.serve_forever, kwargs={&#39;poll_interval&#39;:.05}, daemon=True); thread.start()
+    stack.callback(srv.server_close); stack.callback(srv.shutdown)
+    return srv
+
+def request(addr, verb, path, body=b&#39;&#39;, headers=None):
+    conn = http.client.HTTPConnection(*addr, timeout=10)
+    try:
+        conn.request(verb, path, body, dict(headers or {})); r = conn.getresponse(); return r.status, json.loads(r.read())
+    finally: conn.close()
+
+def run():
+    name = begin(); dns = client(&#39;route53&#39;); host = &#39;shop.&#39; &#43; name &#43; &#39;.example.&#39;
+    net, primary, standby, cache = [name &#43; &#39;-&#39; &#43; s for s in (&#39;net&#39;,&#39;pg-a&#39;,&#39;pg-b&#39;,&#39;redis&#39;)]
+    passwd = secrets.token_hex(24); session = secrets.token_hex(12)
+    state = {&#39;writer&#39;:primary, &#39;static&#39;:None, &#39;origin_reads&#39;:0, &#39;busy&#39;:0, &#39;peak&#39;:0}
+    workers = {}; alive = {}; seq = itertools.count(); lock = threading.Lock(); session_key = &#39;session:&#39; &#43; session
+    def rcli(*args): return docker(&#39;exec&#39;,cache,&#39;redis-cli&#39;,&#39;--raw&#39;,*args)
+    def app(node):
+        def handle(method, path, body, headers):
+            if path == &#39;/assets/shop&#39;:
+                with lock: state[&#39;origin_reads&#39;] &#43;= 1
+                return 200, {&#39;asset&#39;:&#39;shop-v1&#39;}
+            if headers.get(&#39;X-Session&#39;) != session or rcli(&#39;GET&#39;,session_key) != &#39;basket-17&#39;: return 401, {}
+            if not re.fullmatch(r&#39;/orders/[0-9]{1,4}&#39;,path): return 404, {}
+            order = int(path.rsplit(&#39;/&#39;,1)[1]); key = &#39;qty:&#39; &#43; str(order)
+            if method == &#39;POST&#39;:
+                if body != b&#39;{&#34;qty&#34;:2}&#39;: return 422, {}
+                sql(state[&#39;writer&#39;], f&#39;INSERT INTO orders VALUES ({order},2) ON CONFLICT (id) DO NOTHING&#39;); return 201, {&#39;id&#39;:order,&#39;node&#39;:node}
+            hit = rcli(&#39;GET&#39;,key)
+            if not hit:
+                hit = sql(state[&#39;writer&#39;],f&#39;SELECT qty FROM orders WHERE id={order}&#39;)
+                if not hit: return 404, {}
+                rcli(&#39;SET&#39;,key,hit,&#39;EX&#39;,&#39;60&#39;); source = &#39;db&#39;
+            else: source = &#39;redis&#39;
+            return 200, {&#39;id&#39;:order,&#39;qty&#39;:int(hit),&#39;source&#39;:source,&#39;node&#39;:node,&#39;basket&#39;:&#39;basket-17&#39;}
+        return handle
+    with ExitStack() as done:
+        step(&#39;Create isolated PG primary &#43; physical standby, Redis; wait for streaming&#39;)
+        docker(&#39;network&#39;,&#39;create&#39;,&#39;--internal&#39;,net); done.callback(docker,&#39;network&#39;,&#39;rm&#39;,net)
+        def container(label,image,options,*cmd):
+            docker(&#39;run&#39;,&#39;-d&#39;,&#39;--name&#39;,label,&#39;--label&#39;,&#39;floci-capstone=&#39;&#43;name,&#39;--network&#39;,net,*options,image,*cmd)
+            done.callback(docker,&#39;rm&#39;,&#39;-fv&#39;,label)
+        pgdata = &#39;/var/lib/postgresql/data&#39;
+        ram = [&#39;--tmpfs&#39;,pgdata&#43;&#39;:rw,uid=999,gid=999,mode=0700,size=256m&#39;]
+        container(primary,PG,ram&#43;[&#39;-e&#39;,&#39;POSTGRES_PASSWORD=&#39;&#43;passwd]); until(lambda:sql(primary,&#39;SELECT 1&#39;)==&#39;1&#39; and docker(&#39;exec&#39;,primary,&#39;pg_isready&#39;,&#39;-h&#39;,&#39;127.0.0.1&#39;))
+        sql(primary,&#39;CREATE TABLE orders(id integer PRIMARY KEY, qty integer NOT NULL)&#39;)
+        # Only this run&#39;s internal Docker network can reach these databases.
+        docker(&#39;exec&#39;,&#39;-u&#39;,&#39;postgres&#39;,primary,&#39;sh&#39;,&#39;-ec&#39;,&#34;printf &#39;\nhost replication postgres samenet scram-sha-256\n&#39; &gt;&gt; \&#34;$PGDATA/pg_hba.conf\&#34;&#34;)
+        sql(primary,&#39;SELECT pg_reload_conf()&#39;)
+        container(standby,PG,ram&#43;[&#39;--user&#39;,&#39;999:999&#39;,&#39;-e&#39;,&#39;PGPASSWORD=&#39;&#43;passwd,&#39;-e&#39;,&#39;PRIMARY=&#39;&#43;primary,&#39;--entrypoint&#39;,&#39;sh&#39;], &#39;-ec&#39;, &#39;pg_basebackup -h &#34;$PRIMARY&#34; -U postgres -D &#34;$PGDATA&#34; -R -X stream --checkpoint=fast &amp;&amp; exec postgres -D &#34;$PGDATA&#34;&#39;)
+        until(lambda:sql(standby,&#39;SELECT pg_is_in_recovery()&#39;)==&#39;t&#39; and sql(primary,&#34;SELECT state FROM pg_stat_replication&#34;)== &#39;streaming&#39;)
+        container(cache,REDIS,[],&#39;redis-server&#39;,&#39;--save&#39;,&#39;&#39;,&#39;--appendonly&#39;,&#39;no&#39;); until(lambda:rcli(&#39;PING&#39;)==&#39;PONG&#39;); rcli(&#39;SET&#39;,session_key,&#39;basket-17&#39;,&#39;EX&#39;,&#39;300&#39;)
+        def add(node):
+            workers[node] = serve(done,app(node)); alive[node] = True
+        add(&#39;A1&#39;); add(&#39;B1&#39;)
+        def balance(method,path,body,headers):
+            with lock:
+                state[&#39;busy&#39;] &#43;= 1; state[&#39;peak&#39;] = max(state[&#39;peak&#39;],state[&#39;busy&#39;])
+                if state[&#39;busy&#39;] &gt;= 3 and &#39;B2&#39; not in workers: add(&#39;B2&#39;)
+                candidates = [n for n in workers if alive[n]]; node = candidates[next(seq)%len(candidates)]
+            try: return request(workers[node].server_address,method,path,body,{&#39;X-Session&#39;:headers.get(&#39;X-Session&#39;,&#39;&#39;)})
+            finally:
+                with lock: state[&#39;busy&#39;] -= 1
+        bal = serve(done,balance)
+        def edge(method,path,body,headers):
+            if headers.get(&#39;Host&#39;) != host.rstrip(&#39;.&#39;) or headers.get(&#39;X-Lab-Block&#39;) == &#39;yes&#39;: return 403, {&#39;rule&#39;:&#39;edge-deny&#39;}
+            static = method==&#39;GET&#39; and path==&#39;/assets/shop&#39;
+            if static and state[&#39;static&#39;]: return 200, {&#39;cache&#39;:&#39;HIT&#39;,**state[&#39;static&#39;]}
+            code,data = request(bal.server_address,method,path,body,{&#39;X-Session&#39;:headers.get(&#39;X-Session&#39;,&#39;&#39;)})
+            if static and code==200: state[&#39;static&#39;]=data; data={&#39;cache&#39;:&#39;MISS&#39;,**data}
+            return code,data
+        front = serve(done,edge); zone = call(dns.create_hosted_zone,Name=name&#43;&#39;.example.&#39;,CallerReference=name)[&#39;HostedZone&#39;][&#39;Id&#39;]; done.callback(call,dns.delete_hosted_zone,Id=zone)
+        record = {&#39;Name&#39;:host,&#39;Type&#39;:&#39;A&#39;,&#39;TTL&#39;:30,&#39;ResourceRecords&#39;:[{&#39;Value&#39;:&#39;127.0.0.1&#39;}]}
+        def change(action): call(dns.change_resource_record_sets,HostedZoneId=zone,ChangeBatch={&#39;Changes&#39;:[{&#39;Action&#39;:action,&#39;ResourceRecordSet&#39;:record}]})
+        change(&#39;CREATE&#39;); done.callback(change,&#39;DELETE&#39;); records = call(dns.list_resource_record_sets,HostedZoneId=zone)[&#39;ResourceRecordSets&#39;]
+        ip, = [r[&#39;ResourceRecords&#39;][0][&#39;Value&#39;] for r in records if r==record]; check(ip==&#39;127.0.0.1&#39;,&#39;not loopback&#39;); addr=(ip,front.server_port)
+        def shop(verb,path,body=b&#39;&#39;,**headers): return request(addr,verb,path,body,{&#39;Host&#39;:host.rstrip(&#39;.&#39;),&#39;X-Session&#39;:session,**headers})
+        step(&#39;GET /assets/shop twice; deny a marked order; then write and read order 101&#39;)
+        a,b = [shop(&#39;GET&#39;,&#39;/assets/shop&#39;)[1][&#39;cache&#39;] for _ in range(2)]; blocked = shop(&#39;POST&#39;,&#39;/orders/999&#39;,b&#39;{&#34;qty&#34;:2}&#39;,**{&#39;X-Lab-Block&#39;:&#39;yes&#39;})[0]
+        check((a,b,state[&#39;origin_reads&#39;],blocked,sql(primary,&#39;SELECT count(*) FROM orders&#39;))==(&#39;MISS&#39;,&#39;HIT&#39;,1,403,&#39;0&#39;),&#39;edge or deny mismatch&#39;)
+        check(shop(&#39;POST&#39;,&#39;/orders/101&#39;,b&#39;{&#34;qty&#34;:2}&#39;)[0]==201,&#39;write&#39;); reads=[shop(&#39;GET&#39;,&#39;/orders/101&#39;)[1] for _ in range(2)]
+        check([r[&#39;source&#39;] for r in reads]==[&#39;db&#39;,&#39;redis&#39;] and all(r[&#39;qty&#39;]==2 for r in reads),&#39;cache mismatch&#39;); print(&#39;RESULT: static MISS/HIT, origin_reads=1; blocked 403, rows=0; order 101 qty=2 from db then redis&#39;)
+        step(&#39;Submit six distinct orders concurrently; scale at 3 in-flight requests&#39;)
+        with ThreadPoolExecutor(max_workers=6) as pool: burst=list(pool.map(lambda i:shop(&#39;POST&#39;,f&#39;/orders/{i}&#39;,b&#39;{&#34;qty&#34;:2}&#39;),range(201,207)))
+        nodes={r[1][&#39;node&#39;] for r in burst if r[0]==201}; check(len(nodes)&gt;=2 and len(workers)==3 and all(r[0]==201 for r in burst),&#39;scale-out&#39;)
+        until(lambda:sql(standby,&#39;SELECT count(*) FROM orders&#39;)==&#39;7&#39;); print(&#39;RESULT: workers 2 -&gt; 3; burst HTTP 201 = 6/6; peak in-flight =&#39;,state[&#39;peak&#39;],&#39;; standby rows before cut = 7&#39;)
+        step(&#39;Fence A1 and primary; send order 301 repeatedly until first success on promoted standby&#39;)
+        with lock: alive[&#39;A1&#39;]=False
+        workers[&#39;A1&#39;].shutdown(); docker(&#39;stop&#39;,&#39;-t&#39;,&#39;2&#39;,primary); t0=time.monotonic(); attempts=[]
+        def submit():
+            code,data=shop(&#39;POST&#39;,&#39;/orders/301&#39;,b&#39;{&#34;qty&#34;:2}&#39;); attempts.append(code); return code==201
+        check(not submit() and attempts==[503],&#39;expected failed order while writer down&#39;)
+        def recover():
+            # The local recovery controller refuses to promote an unfenced primary.
+            check(docker(&#39;inspect&#39;,&#39;-f&#39;,&#39;{{.State.Running}}&#39;,primary)==&#39;false&#39;,&#39;old primary not fenced&#39;)
+            check(sql(standby,&#39;SELECT pg_promote(true, 10)&#39;)==&#39;t&#39;,&#39;promotion&#39;); state[&#39;writer&#39;]=standby
+        with ThreadPoolExecutor(max_workers=1) as pool:
+            recovery=pool.submit(recover); until(submit,20); recovery.result()
+        elapsed=time.monotonic()-t0; code,again=shop(&#39;GET&#39;,&#39;/orders/101&#39;); db_rows=sql(standby,&#39;SELECT id FROM orders ORDER BY id&#39;).splitlines()
+        check(code==200 and again[&#39;basket&#39;]==&#39;basket-17&#39; and again[&#39;source&#39;]==&#39;redis&#39; and again[&#39;node&#39;].startswith(&#39;B&#39;),&#39;lost session/cache&#39;); check(db_rows==[&#39;101&#39;,&#39;201&#39;,&#39;202&#39;,&#39;203&#39;,&#39;204&#39;,&#39;205&#39;,&#39;206&#39;,&#39;301&#39;],&#39;lost or duplicate rows&#39;)
+        check(sql(standby,&#39;SELECT pg_is_in_recovery()&#39;)==&#39;f&#39; and sql(standby,&#39;SELECT qty FROM orders WHERE id=101&#39;)==&#39;2&#39;,&#39;writer or order&#39;); print(f&#39;RESULT: post-fence order 301 attempts={attempts}; first HTTP 201 after {elapsed:.3f}s; redis session on {again[&#34;node&#34;]}; writer rows={len(db_rows)}&#39;)
+        print(&#39;PASS: acknowledged orders present on promoted PostgreSQL; retried order appears once; same basket from surviving worker&#39;)
+    missing(dns.get_hosted_zone,{&#39;NoSuchHostedZone&#39;},Id=zone)
+    check(not docker(&#39;ps&#39;,&#39;-aq&#39;,&#39;--filter&#39;,&#39;label=floci-capstone=&#39;&#43;name) and net not in docker(&#39;network&#39;,&#39;ls&#39;,&#39;--format&#39;,&#39;{{.Name}}&#39;).splitlines(),&#39;Docker cleanup&#39;)
+    print(&#39;CLEAN: zone, private network and three labeled containers absent; loopback HTTP listeners closed&#39;)
+
+if __name__==&#39;__main__&#39;: run()
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · 로컬 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">한 장으로 보는 주문 경로</a>
+      <ul>
+        <li><a href="#무엇을-대조할까">무엇을 대조할까?</a></li>
+      </ul>
+    </li>
+    <li><a href="#aws">AWS에서 같은 판정을 하려면</a></li>
+    <li><a href="#cleanup">준비물과 정리</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
