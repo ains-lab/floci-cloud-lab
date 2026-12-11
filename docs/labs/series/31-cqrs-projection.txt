@@ -1,0 +1,24 @@
+[2026-12-11 11:40:42 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-3784e767d7bb
+[2026-12-11 11:40:42 KST] create_table {"TableName": "photo-3784e767d7bb", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 11:40:42 KST] put_item {"TableName": "photo-3784e767d7bb", "Item": {"pk": {"S": "event#01"}, "op": {"S": "add"}, "photo": {"S": "cover"}}, "ConditionExpression": "attribute_not_exists(pk)"}
+[2026-12-11 11:40:42 KST] put_item {"TableName": "photo-3784e767d7bb", "Item": {"pk": {"S": "event#02"}, "op": {"S": "add"}, "photo": {"S": "portrait"}}, "ConditionExpression": "attribute_not_exists(pk)"}
+[2026-12-11 11:40:42 KST] scan {"TableName": "photo-3784e767d7bb", "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] put_item {"TableName": "photo-3784e767d7bb", "Item": {"pk": {"S": "view"}, "photos": {"L": [{"S": "cover"}, {"S": "portrait"}]}, "count": {"N": "2"}}}
+[2026-12-11 11:40:42 KST] get_item {"TableName": "photo-3784e767d7bb", "Key": {"pk": {"S": "view"}}, "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] put_item {"TableName": "photo-3784e767d7bb", "Item": {"pk": {"S": "event#03"}, "op": {"S": "remove"}, "photo": {"S": "cover"}}, "ConditionExpression": "attribute_not_exists(pk)"}
+[2026-12-11 11:40:42 KST] get_item {"TableName": "photo-3784e767d7bb", "Key": {"pk": {"S": "view"}}, "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] scan {"TableName": "photo-3784e767d7bb", "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] put_item {"TableName": "photo-3784e767d7bb", "Item": {"pk": {"S": "view"}, "photos": {"L": [{"S": "portrait"}]}, "count": {"N": "1"}}}
+[2026-12-11 11:40:42 KST] get_item {"TableName": "photo-3784e767d7bb", "Key": {"pk": {"S": "view"}}, "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] delete_item {"TableName": "photo-3784e767d7bb", "Key": {"pk": {"S": "view"}}}
+[2026-12-11 11:40:42 KST] get_item {"TableName": "photo-3784e767d7bb", "Key": {"pk": {"S": "view"}}, "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] scan {"TableName": "photo-3784e767d7bb", "ConsistentRead": true}
+[2026-12-11 11:40:42 KST] put_item {"TableName": "photo-3784e767d7bb", "Item": {"pk": {"S": "view"}, "photos": {"L": [{"S": "portrait"}]}, "count": {"N": "1"}}}
+[2026-12-11 11:40:42 KST] get_item {"TableName": "photo-3784e767d7bb", "Key": {"pk": {"S": "view"}}, "ConsistentRead": true}
+RESULT: read model stayed at 2 before projection; rebuilding produced portrait only
+PASS: erased summary rebuilt from three immutable event rows with count=1
+[2026-12-11 11:40:42 KST] delete_table {"TableName": "photo-3784e767d7bb"}
+[2026-12-11 11:40:42 KST] describe_table {"TableName": "photo-3784e767d7bb"}
+observed: ResourceNotFoundException
+CLEAN: events and view table absent
