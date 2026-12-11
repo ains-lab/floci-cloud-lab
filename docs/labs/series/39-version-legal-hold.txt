@@ -1,0 +1,19 @@
+[2026-12-11 11:52:43 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e9fd4c6e3ac6
+[2026-12-11 11:52:43 KST] create_bucket {"Bucket": "photo-e9fd4c6e3ac6", "ObjectLockEnabledForBucket": true}
+[2026-12-11 11:52:43 KST] put_object {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "Body": "b'synthetic hold evidence'"}
+[2026-12-11 11:52:43 KST] put_object_legal_hold {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "VersionId": "f7f1a8a3-4087-4729-bfa8-d61d682ebc05", "LegalHold": {"Status": "ON"}}
+[2026-12-11 11:52:43 KST] get_object_legal_hold {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "VersionId": "f7f1a8a3-4087-4729-bfa8-d61d682ebc05"}
+[2026-12-11 11:52:43 KST] delete_object {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "VersionId": "f7f1a8a3-4087-4729-bfa8-d61d682ebc05"}
+observed: AccessDenied
+[2026-12-11 11:52:43 KST] get_object {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "VersionId": "f7f1a8a3-4087-4729-bfa8-d61d682ebc05"}
+[2026-12-11 11:52:43 KST] put_object_legal_hold {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "VersionId": "f7f1a8a3-4087-4729-bfa8-d61d682ebc05", "LegalHold": {"Status": "OFF"}}
+[2026-12-11 11:52:43 KST] delete_object {"Bucket": "photo-e9fd4c6e3ac6", "Key": "photos/legal", "VersionId": "f7f1a8a3-4087-4729-bfa8-d61d682ebc05"}
+[2026-12-11 11:52:43 KST] list_object_versions {"Bucket": "photo-e9fd4c6e3ac6"}
+RESULT: specific-version delete denied while ON; original readable
+PASS: same version removed after explicit release of the legal hold
+[2026-12-11 11:52:43 KST] list_object_versions {"Bucket": "photo-e9fd4c6e3ac6"}
+[2026-12-11 11:52:43 KST] delete_bucket {"Bucket": "photo-e9fd4c6e3ac6"}
+[2026-12-11 11:52:43 KST] head_bucket {"Bucket": "photo-e9fd4c6e3ac6"}
+observed: 404
+CLEAN: released version and disposable bucket absent
