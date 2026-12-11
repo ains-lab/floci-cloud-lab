@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="메일을 보내기 전에 발신 도메인이나 주소가 검증됐는지 확인할 때 씁니다."><title>SES v2 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/">실습</a><a href="/floci-cloud-lab/resources/" aria-current="location">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/resources/">← 리소스·API 가이드 목록</a><header class="article-header"><p class="eyebrow">조정 · 공식표 092</p><h1>SES v2</h1><p class="article-description">메일을 보내기 전에 발신 도메인이나 주소가 검증됐는지 확인할 때 씁니다.</p></header><div class="article-content"><h2 id="setup">최소 구성</h2>
+<p>발신 자격 증명으로 사용할 도메인 또는 메일 주소를 등록하고 검증 절차를 준비합니다.</p>
+<h2 id="use">사용법: 무엇을 넣고 무엇을 볼까?</h2>
+<p><code>GetEmailIdentity</code>에 도메인이나 주소를 넣어 <code>VerifiedForSendingStatus</code>와 DKIM 상태를 봅니다. 수신함 도착 여부와는 별개입니다.</p>
+<h2 id="apply">응용과 연계</h2>
+<p>도메인 검증에 필요한 DNS 레코드를 Route53 설정과 대조합니다. SES 템플릿이 있어도 발신 자격 증명이 검증되지 않으면 별도 조치가 필요합니다.</p>
+<p>함께 읽기: <a href="/floci-cloud-lab/resources/route53.html">Route53</a> · <a href="/floci-cloud-lab/resources/ses.html">SES</a> · <a href="/floci-cloud-lab/resources/sns.html">SNS</a></p>
+<h2 id="sources">근거와 확인 범위</h2>
+<ul>
+<li><a href="https://github.com/floci-io/floci/blob/76d1ac13ecde20780012ba9fab11a8e1c23109d0/docs/services/ses.md?plain=1#L335">Floci 지원 호출과 제약</a> — 공식 지원표 92번. 구성 설명과 예시는 실행 기록이 아닙니다.</li>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/sesv2/get-email-identity.html">AWS CLI: <code>GetEmailIdentity</code> 입력과 응답</a></li>
+</ul>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#setup">최소 구성</a></li>
+    <li><a href="#use">사용법: 무엇을 넣고 무엇을 볼까?</a></li>
+    <li><a href="#apply">응용과 연계</a></li>
+    <li><a href="#sources">근거와 확인 범위</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

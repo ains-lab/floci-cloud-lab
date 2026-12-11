@@ -1,0 +1,42 @@
+[
+  {
+    "id": "connect",
+    "name": "연결",
+    "question": "요청을 어느 주소로 보낼까?"
+  },
+  {
+    "id": "run",
+    "name": "실행",
+    "question": "어떤 환경에서 코드를 실행할까?"
+  },
+  {
+    "id": "data",
+    "name": "데이터",
+    "question": "무엇을 저장하고 어떻게 다시 읽을까?"
+  },
+  {
+    "id": "coordinate",
+    "name": "조정",
+    "question": "누가 다음 작업을 언제 시작할까?"
+  },
+  {
+    "id": "configure",
+    "name": "구성·변경",
+    "question": "설정과 배포를 어떻게 바꿀까?"
+  },
+  {
+    "id": "protect",
+    "name": "신원·권한",
+    "question": "누가 접근할 수 있고 무엇을 보호할까?"
+  },
+  {
+    "id": "observe",
+    "name": "관측·복구",
+    "question": "문제가 어디서 생겼고 어떻게 복구할까?"
+  },
+  {
+    "id": "govern",
+    "name": "비용·거버넌스",
+    "question": "누가 자원과 비용을 관리할까?"
+  }
+]

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="요청 하나가 여러 서비스를 거칠 때 어느 구간에서 지연이나 오류가 생겼는지 추적합니다."><title>X-Ray | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/">실습</a><a href="/floci-cloud-lab/resources/" aria-current="location">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/resources/">← 리소스·API 가이드 목록</a><header class="article-header"><p class="eyebrow">관측·복구 · 공식표 042</p><h1>X-Ray</h1><p class="article-description">요청 하나가 여러 서비스를 거칠 때 어느 구간에서 지연이나 오류가 생겼는지 추적합니다.</p></header><div class="article-content"><h2 id="setup">최소 구성</h2>
+<p>주문 API에서 X-Ray SDK로 완료된 처리 구간 하나를 보냅니다. 구간 이름은 orders로 두고 추적 ID와 시작·종료 시각을 기록해 둡니다.</p>
+<h2 id="use">사용법: 무엇을 넣고 무엇을 볼까?</h2>
+<p><code>GetTraceSummaries</code>에 방금 기록한 시각 전후 1분을 StartTime과 EndTime으로 넣고 FilterExpression을 service(&ldquo;orders&rdquo;)로 지정합니다. TraceSummaries에서 Id를 원래 추적 ID와 맞추고 Duration으로 요청에 걸린 시간을 봅니다.</p>
+<h2 id="apply">응용과 연계</h2>
+<p>주문 API가 CloudWatch Logs에도 같은 추적 ID를 남기면 오래 걸린 요청의 로그만 골라 볼 수 있습니다. 로컬 Lambda와 API Gateway는 구간을 자동으로 보내지 않으므로 호출 측에서 기록한 부분만 보입니다.</p>
+<p>함께 읽기: <a href="/floci-cloud-lab/resources/cloudwatch-logs.html">CloudWatch Logs</a> · <a href="/floci-cloud-lab/resources/lambda.html">Lambda</a> · <a href="/floci-cloud-lab/resources/cloudwatch-rum.html">CloudWatch RUM</a></p>
+<h2 id="sources">근거와 확인 범위</h2>
+<ul>
+<li><a href="https://github.com/floci-io/floci/blob/76d1ac13ecde20780012ba9fab11a8e1c23109d0/docs/services/xray.md">Floci 지원 호출과 제약</a> — 공식 지원표 42번. 구성 설명과 예시는 실행 기록이 아닙니다.</li>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/xray/get-trace-summaries.html">AWS CLI: <code>GetTraceSummaries</code> 입력과 응답</a></li>
+</ul>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#setup">최소 구성</a></li>
+    <li><a href="#use">사용법: 무엇을 넣고 무엇을 볼까?</a></li>
+    <li><a href="#apply">응용과 연계</a></li>
+    <li><a href="#sources">근거와 확인 범위</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

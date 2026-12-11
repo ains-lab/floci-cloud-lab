@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="자원 설정이 운영 기준에 맞는지 어떤 규칙이 언제 평가했는지 볼 때 씁니다."><title>AWS Config | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/">실습</a><a href="/floci-cloud-lab/resources/" aria-current="location">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/resources/">← 리소스·API 가이드 목록</a><header class="article-header"><p class="eyebrow">관측·복구 · 공식표 133</p><h1>AWS Config</h1><p class="article-description">자원 설정이 운영 기준에 맞는지 어떤 규칙이 언제 평가했는지 볼 때 씁니다.</p></header><div class="article-content"><h2 id="setup">최소 구성</h2>
+<p>기록할 자원 유형과 점검 규칙을 정합니다. 평가 시각과 자원별 준수 판정은 다른 정보입니다.</p>
+<h2 id="use">사용법: 무엇을 넣고 무엇을 볼까?</h2>
+<p><code>DescribeConfigRuleEvaluationStatus</code>에 규칙 이름을 넣어 마지막 평가 시각과 오류를 확인합니다. 개별 판정은 <code>GetComplianceDetailsByConfigRule</code>에서 읽습니다.</p>
+<h2 id="apply">응용과 연계</h2>
+<p>공개 접근을 금지한 S3 버킷이 있다면 규칙의 평가 대상과 버킷 ID를 맞춥니다. 아직 평가되지 않은 버킷을 준수 상태로 세지 않습니다.</p>
+<p>함께 읽기: <a href="/floci-cloud-lab/resources/s3.html">S3</a> · <a href="/floci-cloud-lab/resources/cloudformation.html">CloudFormation</a> · <a href="/floci-cloud-lab/resources/cloud-control-api.html">Cloud Control API</a></p>
+<h2 id="sources">근거와 확인 범위</h2>
+<ul>
+<li><a href="https://github.com/floci-io/floci/blob/76d1ac13ecde20780012ba9fab11a8e1c23109d0/docs/services/config.md">Floci 지원 호출과 제약</a> — 공식 지원표 133번. 구성 설명과 예시는 실행 기록이 아닙니다.</li>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/configservice/describe-config-rule-evaluation-status.html">AWS CLI: <code>DescribeConfigRuleEvaluationStatus</code> 입력과 응답</a></li>
+</ul>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#setup">최소 구성</a></li>
+    <li><a href="#use">사용법: 무엇을 넣고 무엇을 볼까?</a></li>
+    <li><a href="#apply">응용과 연계</a></li>
+    <li><a href="#sources">근거와 확인 범위</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

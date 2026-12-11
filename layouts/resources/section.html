@@ -1,0 +1,14 @@
+{{ define "body" }}
+<section class="wrap resource-guide">
+  <a class="back-link" href="{{ "" | relURL }}#categories">← 전체 문서 목록</a>
+  <header class="article-header"><p class="eyebrow">RESOURCE REFERENCE</p><h1>{{ .Title }}</h1><p class="article-description">{{ .Description }}</p></header>
+  <div class="article-content resource-intro">{{ .Content }}</div>
+  <form id="resource-search" class="site-search" role="search" hidden><label for="resource-q">서비스 이름, API 또는 용도로 찾기</label><div class="search-fields"><input type="search" id="resource-q" maxlength="140" placeholder="예: S3, GetItem, 대기열" /><button type="submit">찾기</button></div><p role="status" aria-live="polite"></p></form>
+  <nav class="resource-jumps" aria-label="역할별 바로가기">{{ range site.Data.resource_roles }}{{ $items := where $.RegularPages "Params.role" .id }}<a href="#{{ .id }}">{{ .name }} <small>{{ len $items }}</small></a>{{ end }}</nav>
+  {{- range site.Data.resource_roles }}{{ $items := where $.RegularPages "Params.role" .id }}
+  <section class="resource-group" id="{{ .id }}"><h2>{{ .name }} <small>{{ len $items }}개</small></h2><p>{{ .question }}</p>
+    <ul class="resource-grid">{{ range $items.ByTitle }}<li data-term="{{ .Title }} {{ .Description }} {{ .Params.api }} {{ .Params.keywordsText }}"><a href="{{ .RelPermalink }}">{{ .Title }}</a><p>{{ .Description }}</p></li>{{ end }}</ul>
+  </section>{{ end }}
+  <script defer src="{{ "js/resources.js" | relURL }}"></script>
+</section>
+{{ end }}

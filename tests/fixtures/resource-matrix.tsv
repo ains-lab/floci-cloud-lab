@@ -1,0 +1,149 @@
+# Floci service matrix @ 76d1ac13ecde20780012ba9fab11a8e1c23109d0; number, service name, documentation path
+1	SSM	ssm.md
+2	SQS	sqs.md
+3	SNS	sns.md
+4	S3	s3.md
+5	S3 Vectors	s3vectors.md
+6	S3 Tables	s3tables.md
+7	DynamoDB	dynamodb.md
+8	DynamoDB Streams	dynamodb.md#streams
+9	Lambda	lambda.md
+10	Lambda MicroVMs	lambda-microvms.md
+11	Lambda Web Functions	lambda-web-functions.md
+12	API Gateway v1	api-gateway.md
+13	API Gateway v2	api-gateway.md#v2
+14	IAM	iam.md
+15	STS	sts.md
+16	AWS Sign-In	iam.md#aws-sign-in-login-credentials
+17	Organizations	organizations.md
+18	Cognito	cognito.md
+19	Cognito Identity	cognitoidentity.md
+20	Global Accelerator	globalaccelerator.md
+21	KMS	kms.md
+22	CloudHSM v2	cloudhsmv2.md
+23	Kinesis	kinesis.md
+24	Managed Service for Apache Flink	kinesisanalytics.md
+25	Kinesis Video Streams	kinesisvideo.md
+26	Payment Cryptography	payment-cryptography.md
+27	Payment Cryptography data plane	payment-cryptography-data.md
+28	Secrets Manager	secrets-manager.md
+29	Step Functions	step-functions.md
+30	SWF	swf.md
+31	CloudFormation	cloudformation.md
+32	Cloud Control API	cloudcontrol.md
+33	EventBridge	eventbridge.md
+34	EventBridge V2	eventbridgev2.md
+35	EventBridge Scheduler	scheduler.md
+36	EventBridge Pipes	pipes.md
+37	CloudWatch OAM	oam.md
+38	CloudWatch Observability Admin	observabilityadmin.md
+39	CloudWatch Logs	cloudwatch.md
+40	CloudWatch Metrics	cloudwatch.md#metrics
+41	CloudWatch RUM	rum.md
+42	X-Ray	xray.md
+43	GuardDuty	guardduty.md
+44	AWS Account Management	account.md
+45	IAM Access Analyzer	access-analyzer.md
+46	IAM Identity Center (SSO Admin)	ssoadmin.md
+47	IAM Identity Center OIDC	ssooidc.md
+48	IAM Identity Center Access Portal	ssoportal.md
+49	Identity Store	identitystore.md
+50	Amazon Macie	macie2.md
+51	Amazon Inspector	inspector2.md
+52	Amazon Verified Permissions	verifiedpermissions.md
+53	Security Hub	securityhub.md
+54	Amazon Detective	detective.md
+55	Amazon Connect	connect.md
+56	Amazon AppIntegrations	appintegrations.md
+57	Amazon Data Lifecycle Manager	dlm.md
+58	ElastiCache	elasticache.md
+59	MemoryDB	memorydb.md
+60	Aurora DSQL	dsql.md
+61	RDS	rds.md
+62	RDS Data API	rds-data.md
+63	Timestream for InfluxDB	timestream-influxdb.md
+64	MSK	msk.md
+65	Amazon MQ	amazonmq.md
+66	MWAA	mwaa.md
+67	Athena	athena.md
+68	Glue	glue.md
+69	Lake Formation	lakeformation.md
+70	Neptune	neptune.md
+71	DocumentDB	docdb.md
+72	DMS	dms.md
+73	QuickSight	quicksight.md
+74	Redshift	redshift.md
+75	Redshift Data API	redshift-data.md
+76	Redshift Serverless	redshift-serverless.md
+77	EMR	emr.md
+78	EMR on EKS	emr-containers.md
+79	EMR Serverless	emr-serverless.md
+80	Data Firehose	firehose.md
+81	ECS	ecs.md
+82	EFS	efs.md
+83	EC2	ec2.md
+84	EC2 Instance Connect	ec2-instance-connect.md
+85	Lightsail	lightsail.md
+86	ACM	acm.md
+87	ECR	ecr.md
+88	AWS Resource Groups	resource-groups.md
+89	Resource Groups Tagging API	resource-groups-tagging.md
+90	Resource Explorer	resource-explorer.md
+91	SES	ses.md
+92	SES v2	ses.md#v2
+93	OpenSearch	opensearch.md
+94	AppConfig	appconfig.md
+95	AppConfigData	appconfig.md#data-plane
+96	AppSync	appsync.md
+97	Amazon Bedrock	bedrock.md
+98	Bedrock Runtime	bedrock-runtime.md
+99	Bedrock AgentCore Control	bedrock-agentcore.md
+100	Bedrock AgentCore	bedrock-agentcore.md#data-plane-invokeagentruntime
+101	EKS	eks.md
+102	ELB v2	elb.md
+103	ELB Classic (v1)	elb-classic.md
+104	WAF v2	wafv2.md
+105	Auto Scaling	autoscaling.md
+106	Application Auto Scaling	applicationautoscaling.md
+107	Elastic Beanstalk	elastic-beanstalk.md
+108	CodeBuild	codebuild.md
+109	AWS Batch	batch.md
+110	CodeDeploy	codedeploy.md
+111	CodePipeline	codepipeline.md
+112	AWS Signer	signer.md
+113	AWS Network Firewall	network-firewall.md
+114	AWS Service Catalog	service-catalog.md
+115	Service Quotas	servicequotas.md
+116	AWS Budgets	budgets.md
+117	AWS RAM	ram.md
+118	Control Catalog	controlcatalog.md
+119	AWS Marketplace	marketplace.md
+120	Control Tower	controltower.md
+121	Managed Prometheus (AMP)	managed-prometheus.md
+122	AWS Backup	backup.md
+123	AWS FIS	fis.md
+124	CodeGuru Reviewer	codegurureviewer.md
+125	CodeArtifact	codeartifact.md
+126	CloudFront	cloudfront.md
+127	CloudFront KeyValueStore	cloudfront.md#key-value-stores
+128	Route53	route53.md
+129	Route 53 Resolver	route53resolver.md
+130	Amazon SageMaker	sagemaker.md
+131	SageMaker Runtime	sagemaker.md#endpoint-hosting
+132	Cloud Map	cloudmap.md
+133	AWS Config	config.md
+134	CloudTrail	cloudtrail.md
+135	Textract	textract.md
+136	Comprehend	comprehend.md
+137	Rekognition	rekognition.md
+138	Translate	translate.md
+139	Transcribe	transcribe.md
+140	Pricing	pricing.md
+141	Cost Explorer	ce.md
+142	Cost and Usage Reports	cur.md
+143	BCM Pricing Calculator	bcm-pricing-calculator.md
+144	BCM Data Exports	bcm-data-exports.md
+145	Transfer Family	transfer.md
+146	DataSync	datasync.md
+147	IoT Core	iot.md
+148	IoT Data	iot.md#iot-data

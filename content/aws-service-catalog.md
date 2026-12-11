@@ -7,6 +7,8 @@ weight: 5
 
 사진을 **저장**하려면 [데이터](#data)에서 S3를, 업로드 소식을 **전달**하려면 [조정](#coordinate)에서 SQS를, 그 소식에 따라 함수를 **실행**하려면 [실행](#run)에서 Lambda를 찾으세요. 서비스 이름을 누르면 이 환경에 설치한 버전의 Floci 문서로 이동합니다.
 
+**구성과 사용법이 필요할 때:** [리소스·API 가이드 148개]({{< relref "resources/_index.md" >}})에서 서비스별 예와 연계 방법을 볼 수 있습니다. 아래 표는 설치 버전 기준으로 유지합니다.
+
 ## 무엇을 하나로 세었나? {#count}
 
 [Floci 2.6.0 공식 지원표(Service Matrix)](https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/index.md#service-matrix)의 **한 행을 한 항목**으로 셌습니다. 그래서 DynamoDB와 DynamoDB Streams는 두 항목이고, API Gateway v1과 v2도 따로 나옵니다. **146은 독립된 AWS 제품 수나 이 클러스터에서 성공한 실습 수가 아닙니다.** 표의 ‘원본 번호’는 공식 표의 행 순서입니다.

@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="파일을 반복해서 복사할 때 원본과 목적지, 제외 규칙을 재사용합니다."><title>DataSync | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/">실습</a><a href="/floci-cloud-lab/resources/" aria-current="location">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/resources/">← 리소스·API 가이드 목록</a><header class="article-header"><p class="eyebrow">데이터 · 공식표 146</p><h1>DataSync</h1><p class="article-description">파일을 반복해서 복사할 때 원본과 목적지, 제외 규칙을 재사용합니다.</p></header><div class="article-content"><h2 id="setup">최소 구성</h2>
+<p>원본 위치와 목적지 위치를 만들고 두 위치를 연결하는 작업을 정의합니다. 위치 유형에 따라 에이전트가 필요합니다.</p>
+<h2 id="use">사용법: 무엇을 넣고 무엇을 볼까?</h2>
+<p><code>DescribeTask</code>에 작업 ARN을 넣고 <code>SourceLocationArn</code>, <code>DestinationLocationArn</code>, 필터를 확인합니다. 작업 실행 결과와 혼동하지 않습니다.</p>
+<h2 id="apply">응용과 연계</h2>
+<p>파일 서버에서 S3로 옮길 때 작업 설정에서 목적지를 확인하고 실행 후에는 양쪽 파일 수와 검증 결과를 대조합니다.</p>
+<p>함께 읽기: <a href="/floci-cloud-lab/resources/s3.html">S3</a> · <a href="/floci-cloud-lab/resources/transfer-family.html">Transfer Family</a></p>
+<h2 id="sources">근거와 확인 범위</h2>
+<ul>
+<li><a href="https://github.com/floci-io/floci/blob/76d1ac13ecde20780012ba9fab11a8e1c23109d0/docs/services/datasync.md">Floci 지원 호출과 제약</a> — 공식 지원표 146번. 구성 설명과 예시는 실행 기록이 아닙니다.</li>
+<li><a href="https://docs.aws.amazon.com/cli/latest/reference/datasync/describe-task.html">AWS CLI: <code>DescribeTask</code> 입력과 응답</a></li>
+</ul>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#setup">최소 구성</a></li>
+    <li><a href="#use">사용법: 무엇을 넣고 무엇을 볼까?</a></li>
+    <li><a href="#apply">응용과 연계</a></li>
+    <li><a href="#sources">근거와 확인 범위</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
