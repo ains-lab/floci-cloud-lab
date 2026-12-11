@@ -11,9 +11,9 @@
 <div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 46 · 같은 시각의 사진도 빠지지 않는 앨범 페이지 만들기</p><h1>실습 46 · 같은 시각의 사진도 빠지지 않는 앨범 페이지 만들기</h1><p class="article-description">앨범별 파티션 키와 시각·사진 ID를 합친 정렬 키로 목록을 나눠 읽습니다. 첫 페이지 끝의 키가 다음 요청의 출발점입니다.</p></header><div class="article-content"><p>앨범별 파티션 키와 시각·사진 ID를 합친 정렬 키로 목록을 나눠 읽습니다. 첫 페이지 끝의 키가 다음 요청의 출발점입니다.</p>
 <h2 id="flow">설계 선택과 호출 흐름</h2>
 <ol>
-<li>두 앨범에 사진을 씁니다. A 앨범에는 같은 초에 저장된 서로 다른 사진을 넣습니다.</li>
+<li>두 앨범에 사진을 씁니다. A 앨범에는 시각이 <code>10:00</code>으로 같은 사진 두 장을 넣고, 한 장은 첫 페이지 끝에, 다른 한 장은 다음 페이지 첫 칸에 오도록 자료를 구성합니다.</li>
 <li><code>Query</code>에 앨범 키와 <code>Limit=2</code>를 주고 최신순으로 읽습니다. 응답의 <code>LastEvaluatedKey</code>를 그대로 <code>ExclusiveStartKey</code>에 전달합니다.</li>
-<li>페이지를 합쳐 누락·중복·다른 앨범의 혼입을 검사합니다. 시각만 커서로 쓸 때와 달리 같은 초의 두 사진도 구별됩니다.</li>
+<li>첫 페이지 마지막 키 <code>10:00#c</code>에서 이어 읽으면 <code>10:00#b</code>가 다음 페이지 첫 사진입니다. 대조용 쿼리는 마지막 시각 <code>10:00</code>보다 앞선 사진만 읽어 <code>10:00#b</code>를 건너뜁니다. 정상 경로에서 모은 다섯 키에 누락·중복·다른 앨범의 혼입이 없는지도 검사합니다.</li>
 </ol>
 <p><a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.Pagination.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
 <h2 id="run">직접 따라 하기</h2>
@@ -31,7 +31,7 @@ name=begin();db=client(&#39;dynamodb&#39;)
 with ExitStack() as done:
     call(db.create_table,TableName=name,KeySchema=[{&#39;AttributeName&#39;:&#39;album&#39;,&#39;KeyType&#39;:&#39;HASH&#39;},{&#39;AttributeName&#39;:&#39;sort&#39;,&#39;KeyType&#39;:&#39;RANGE&#39;}],AttributeDefinitions=[{&#39;AttributeName&#39;:n,&#39;AttributeType&#39;:&#39;S&#39;} for n in (&#39;album&#39;,&#39;sort&#39;)],BillingMode=&#39;PAY_PER_REQUEST&#39;)
     done.callback(call,db.delete_table,TableName=name)
-    keys=[&#39;09:00#a&#39;,&#39;10:00#b&#39;,&#39;10:00#c&#39;,&#39;11:00#d&#39;,&#39;12:00#e&#39;]
+    keys=[&#39;08:00#d&#39;,&#39;09:00#a&#39;,&#39;10:00#b&#39;,&#39;10:00#c&#39;,&#39;12:00#e&#39;]
     for album,sort in [(&#39;A&#39;,x) for x in keys]&#43;[(&#39;B&#39;,&#39;13:00#private&#39;)]:
         call(db.put_item,TableName=name,Item={&#39;album&#39;:{&#39;S&#39;:album},&#39;sort&#39;:{&#39;S&#39;:sort}})
     seen=[];cursor={};sizes=[]
@@ -43,7 +43,13 @@ with ExitStack() as done:
         cursor=result.get(&#39;LastEvaluatedKey&#39;);
         if not cursor:break
     check(not cursor and seen==sorted(keys,reverse=True) and sizes==[2,2,1],&#39;bad pagination&#39;)
-    print(&#39;RESULT: page sizes 2,2,1; tied keys 10:00#c and 10:00#b both returned&#39;)
+    last,first=seen[sizes[0]-1:sizes[0]&#43;1]
+    check((last,first)==(&#39;10:00#c&#39;,&#39;10:00#b&#39;),&#39;tie must straddle pages 1 and 2&#39;)
+    earlier=call(db.query,TableName=name,KeyConditionExpression=&#39;album=:a AND #s &lt; :time&#39;,ExpressionAttributeNames={&#39;#s&#39;:&#39;sort&#39;},ExpressionAttributeValues={&#39;:a&#39;:{&#39;S&#39;:&#39;A&#39;},&#39;:time&#39;:{&#39;S&#39;:last.split(&#39;#&#39;)[0]}},ScanIndexForward=False,Limit=2,ConsistentRead=True)
+    older=[i[&#39;sort&#39;][&#39;S&#39;] for i in earlier[&#39;Items&#39;]]
+    check(older==[&#39;09:00#a&#39;,&#39;08:00#d&#39;] and first not in older,&#39;timestamp-only control did not skip the tied photo&#39;)
+    print(f&#39;RESULT: page sizes {sizes}; first page end={last}; next start={first}&#39;)
+    print(f&#39;RESULT: timestamp-only control returned {older}, skipping {first}&#39;)
     print(&#39;PASS: five album A keys in descending order, no duplicates or album B keys&#39;)
 missing(db.describe_table, {&#39;ResourceNotFoundException&#39;}, TableName=name)
 print(&#39;CLEAN: timeline table absent&#39;)
@@ -104,8 +110,9 @@ def missing(method, codes, **kwargs):
 </details>
 <h2 id="result">실제 호출과 결과</h2>
 <p><a href="labs/series/46-timeline-cursor.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 12:03:12 KST] GET /_floci/health
-</span></span><span style="display:flex;"><span>RESULT: page sizes 2,2,1; tied keys 10:00#c and 10:00#b both returned
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 12:11:14 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: page sizes [2, 2, 1]; first page end=10:00#c; next start=10:00#b
+</span></span><span style="display:flex;"><span>RESULT: timestamp-only control returned [&#39;09:00#a&#39;, &#39;08:00#d&#39;], skipping 10:00#b
 </span></span><span style="display:flex;"><span>PASS: five album A keys in descending order, no duplicates or album B keys
 </span></span><span style="display:flex;"><span>observed: ResourceNotFoundException
 </span></span><span style="display:flex;"><span>CLEAN: timeline table absent

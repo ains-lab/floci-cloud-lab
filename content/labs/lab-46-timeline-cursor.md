@@ -9,9 +9,9 @@ url: /lab-46-timeline-cursor.html
 
 ## 설계 선택과 호출 흐름 {#flow}
 
-1. 두 앨범에 사진을 씁니다. A 앨범에는 같은 초에 저장된 서로 다른 사진을 넣습니다.
+1. 두 앨범에 사진을 씁니다. A 앨범에는 시각이 `10:00`으로 같은 사진 두 장을 넣고, 한 장은 첫 페이지 끝에, 다른 한 장은 다음 페이지 첫 칸에 오도록 자료를 구성합니다.
 2. `Query`에 앨범 키와 `Limit=2`를 주고 최신순으로 읽습니다. 응답의 `LastEvaluatedKey`를 그대로 `ExclusiveStartKey`에 전달합니다.
-3. 페이지를 합쳐 누락·중복·다른 앨범의 혼입을 검사합니다. 시각만 커서로 쓸 때와 달리 같은 초의 두 사진도 구별됩니다.
+3. 첫 페이지 마지막 키 `10:00#c`에서 이어 읽으면 `10:00#b`가 다음 페이지 첫 사진입니다. 대조용 쿼리는 마지막 시각 `10:00`보다 앞선 사진만 읽어 `10:00#b`를 건너뜁니다. 정상 경로에서 모은 다섯 키에 누락·중복·다른 앨범의 혼입이 없는지도 검사합니다.
 
 [AWS 공식 문서에서 이 설계 살펴보기](https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/Query.Pagination.html)
 
@@ -36,8 +36,9 @@ python3 -m venv .venv
 [전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정](labs/series/46-timeline-cursor.txt)에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.
 
 ```text
-[2026-12-11 12:03:12 KST] GET /_floci/health
-RESULT: page sizes 2,2,1; tied keys 10:00#c and 10:00#b both returned
+[2026-12-11 12:11:14 KST] GET /_floci/health
+RESULT: page sizes [2, 2, 1]; first page end=10:00#c; next start=10:00#b
+RESULT: timestamp-only control returned ['09:00#a', '08:00#d'], skipping 10:00#b
 PASS: five album A keys in descending order, no duplicates or album B keys
 observed: ResourceNotFoundException
 CLEAN: timeline table absent

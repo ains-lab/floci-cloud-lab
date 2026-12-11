@@ -1,18 +1,20 @@
-[2026-12-11 12:03:12 KST] GET /_floci/health
-Floci 2.6.0 UP; lab = photo-b5232bc61596
-[2026-12-11 12:03:12 KST] create_table {"TableName": "photo-b5232bc61596", "KeySchema": [{"AttributeName": "album", "KeyType": "HASH"}, {"AttributeName": "sort", "KeyType": "RANGE"}], "AttributeDefinitions": [{"AttributeName": "album", "AttributeType": "S"}, {"AttributeName": "sort", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
-[2026-12-11 12:03:12 KST] put_item {"TableName": "photo-b5232bc61596", "Item": {"album": {"S": "A"}, "sort": {"S": "09:00#a"}}}
-[2026-12-11 12:03:12 KST] put_item {"TableName": "photo-b5232bc61596", "Item": {"album": {"S": "A"}, "sort": {"S": "10:00#b"}}}
-[2026-12-11 12:03:12 KST] put_item {"TableName": "photo-b5232bc61596", "Item": {"album": {"S": "A"}, "sort": {"S": "10:00#c"}}}
-[2026-12-11 12:03:12 KST] put_item {"TableName": "photo-b5232bc61596", "Item": {"album": {"S": "A"}, "sort": {"S": "11:00#d"}}}
-[2026-12-11 12:03:12 KST] put_item {"TableName": "photo-b5232bc61596", "Item": {"album": {"S": "A"}, "sort": {"S": "12:00#e"}}}
-[2026-12-11 12:03:12 KST] put_item {"TableName": "photo-b5232bc61596", "Item": {"album": {"S": "B"}, "sort": {"S": "13:00#private"}}}
-[2026-12-11 12:03:12 KST] query {"TableName": "photo-b5232bc61596", "KeyConditionExpression": "album=:a", "ExpressionAttributeValues": {":a": {"S": "A"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true}
-[2026-12-11 12:03:12 KST] query {"TableName": "photo-b5232bc61596", "KeyConditionExpression": "album=:a", "ExpressionAttributeValues": {":a": {"S": "A"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true, "ExclusiveStartKey": {"album": {"S": "A"}, "sort": {"S": "11:00#d"}}}
-[2026-12-11 12:03:12 KST] query {"TableName": "photo-b5232bc61596", "KeyConditionExpression": "album=:a", "ExpressionAttributeValues": {":a": {"S": "A"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true, "ExclusiveStartKey": {"album": {"S": "A"}, "sort": {"S": "10:00#b"}}}
-RESULT: page sizes 2,2,1; tied keys 10:00#c and 10:00#b both returned
+[2026-12-11 12:11:14 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-7af711322f4b
+[2026-12-11 12:11:14 KST] create_table {"TableName": "photo-7af711322f4b", "KeySchema": [{"AttributeName": "album", "KeyType": "HASH"}, {"AttributeName": "sort", "KeyType": "RANGE"}], "AttributeDefinitions": [{"AttributeName": "album", "AttributeType": "S"}, {"AttributeName": "sort", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 12:11:14 KST] put_item {"TableName": "photo-7af711322f4b", "Item": {"album": {"S": "A"}, "sort": {"S": "08:00#d"}}}
+[2026-12-11 12:11:14 KST] put_item {"TableName": "photo-7af711322f4b", "Item": {"album": {"S": "A"}, "sort": {"S": "09:00#a"}}}
+[2026-12-11 12:11:14 KST] put_item {"TableName": "photo-7af711322f4b", "Item": {"album": {"S": "A"}, "sort": {"S": "10:00#b"}}}
+[2026-12-11 12:11:14 KST] put_item {"TableName": "photo-7af711322f4b", "Item": {"album": {"S": "A"}, "sort": {"S": "10:00#c"}}}
+[2026-12-11 12:11:14 KST] put_item {"TableName": "photo-7af711322f4b", "Item": {"album": {"S": "A"}, "sort": {"S": "12:00#e"}}}
+[2026-12-11 12:11:14 KST] put_item {"TableName": "photo-7af711322f4b", "Item": {"album": {"S": "B"}, "sort": {"S": "13:00#private"}}}
+[2026-12-11 12:11:14 KST] query {"TableName": "photo-7af711322f4b", "KeyConditionExpression": "album=:a", "ExpressionAttributeValues": {":a": {"S": "A"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true}
+[2026-12-11 12:11:14 KST] query {"TableName": "photo-7af711322f4b", "KeyConditionExpression": "album=:a", "ExpressionAttributeValues": {":a": {"S": "A"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true, "ExclusiveStartKey": {"album": {"S": "A"}, "sort": {"S": "10:00#c"}}}
+[2026-12-11 12:11:14 KST] query {"TableName": "photo-7af711322f4b", "KeyConditionExpression": "album=:a", "ExpressionAttributeValues": {":a": {"S": "A"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true, "ExclusiveStartKey": {"album": {"S": "A"}, "sort": {"S": "09:00#a"}}}
+[2026-12-11 12:11:14 KST] query {"TableName": "photo-7af711322f4b", "KeyConditionExpression": "album=:a AND #s < :time", "ExpressionAttributeNames": {"#s": "sort"}, "ExpressionAttributeValues": {":a": {"S": "A"}, ":time": {"S": "10:00"}}, "ScanIndexForward": false, "Limit": 2, "ConsistentRead": true}
+RESULT: page sizes [2, 2, 1]; first page end=10:00#c; next start=10:00#b
+RESULT: timestamp-only control returned ['09:00#a', '08:00#d'], skipping 10:00#b
 PASS: five album A keys in descending order, no duplicates or album B keys
-[2026-12-11 12:03:12 KST] delete_table {"TableName": "photo-b5232bc61596"}
-[2026-12-11 12:03:13 KST] describe_table {"TableName": "photo-b5232bc61596"}
+[2026-12-11 12:11:14 KST] delete_table {"TableName": "photo-7af711322f4b"}
+[2026-12-11 12:11:14 KST] describe_table {"TableName": "photo-7af711322f4b"}
 observed: ResourceNotFoundException
 CLEAN: timeline table absent
