@@ -1,0 +1,245 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="원본 주문 네 파일을 S3에 올립니다. 함수 호출 없이 SQS 매핑이 영수증을 쓰는지, 보류 주문을 다시 보냈을 때 중복 없이 끝나는지 확인합니다."><title>실습 75 · 이벤트 기반 주문: 자동 소비부터 중복 방지와 실패 큐 재처리까지 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a><a href="/floci-cloud-lab/resources/">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 75 · 이벤트 기반 주문: 자동 소비부터 중복 방지와 실패 큐 재처리까지</p><h1>실습 75 · 이벤트 기반 주문: 자동 소비부터 중복 방지와 실패 큐 재처리까지</h1><p class="article-description">원본 주문 네 파일을 S3에 올립니다. 함수 호출 없이 SQS 매핑이 영수증을 쓰는지, 보류 주문을 다시 보냈을 때 중복 없이 끝나는지 확인합니다.</p></header><div class="article-content"><p>원본 주문 네 파일을 S3에 올립니다. 함수 호출 없이 SQS 매핑이 영수증을 쓰는지, 보류 주문을 다시 보냈을 때 중복 없이 끝나는지 확인합니다.</p>
+<p><img src="labs/series/75-serverless-orders.svg" alt="S3 주문 알림, SQS 적체, Lambda 자동 소비, 영수증 조건부 쓰기, DLQ 재처리 후 주문 ID 대조"></p>
+<h2 id="flow">주문 파일에서 영수증까지</h2>
+<p>생산자는 주문 JSON을 S3 <code>inbox/</code>에 한 번 올리고 끝납니다. 버킷이 SQS에 보내는 것은 주문 자체가 아니라 <strong>버킷과 객체 키를 담은 알림</strong>입니다. 큐에 붙인 Floci Lambda 이벤트 소스 매핑이 알림을 자동으로 읽고 함수에 전달합니다. <a href="/floci-cloud-lab/lab-02-thumbnail.html#verify">2번 썸네일 실습</a>과 달리 이 실습 스크립트는 원본 큐를 읽거나 <code>Invoke</code>를 호출하지 않습니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>추적 지점</th>
+          <th>관찰할 값</th>
+          <th>설계 이유</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>S3 원본 → SQS</td>
+          <td><code>one.json</code>과 <code>one-copy.json</code>은 서로 다른 객체이지만 주문 ID는 모두 <code>O-1</code></td>
+          <td>객체 키나 SQS 메시지 ID만으로는 업무 중복을 막지 못합니다.</td>
+      </tr>
+      <tr>
+          <td>SQS → Lambda</td>
+          <td>매핑 생성 전에는 메시지가 쌓이고 영수증이 없습니다. 생성 후 배치 크기 1로 자동 소비합니다.</td>
+          <td>생산자와 작업자의 속도가 달라도 접수와 완료를 따로 확인할 수 있습니다.</td>
+      </tr>
+      <tr>
+          <td>Lambda → S3</td>
+          <td>함수가 원본 주문을 다시 읽고 <code>receipts/O-1.json</code>에 <code>If-None-Match: *</code>로 씁니다. 이미 있으면 본문을 대조합니다.</td>
+          <td>같은 ID·같은 내용은 중복으로 기록합니다. 같은 ID·다른 내용은 성공 처리하지 않습니다. 감사 기록에는 원본 키와 소비한 메시지 ID를 함께 남깁니다.</td>
+      </tr>
+      <tr>
+          <td>실패 → DLQ → 복구</td>
+          <td><code>O-3</code>은 승인 표시가 없어 실패합니다. 소스 큐의 재수신 한도를 넘으면 DLQ로 이동하며 그때까지 영수증은 없습니다.</td>
+          <td>실패 알림의 원본 키를 확인하고 승인 표시를 만든 뒤 원래 큐로 redrive합니다. 생산자가 새 주문을 업로드하지 않습니다.</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>판정 방법:</strong> 정상 두 주문과 업무 중복 한 건이 처리된 시간과, 보류 주문이 DLQ에 도착해 원본 큐가 비게 된 시간을 구분합니다. 원본 큐가 비었다고 네 주문이 모두 성공한 것은 아닙니다. 재처리 후에는 영수증에서 ID뿐 아니라 수량까지 다시 읽고, 두 큐의 대기·처리 중 메시지가 모두 0인지 확인합니다. 결과 접두사에는 알림을 걸지 않아 영수증이 함수를 재호출하지 않습니다.</p>
+<h2 id="aws">AWS에서 적용할 때</h2>
+<ol>
+<li>같은 리전에 S3 버킷과 표준 SQS 큐·DLQ를 준비합니다. 큐의 리소스 정책에는 원본 버킷 ARN·계정 조건을 주어 S3의 <code>sqs:SendMessage</code>만 허용합니다. 알림 필터는 <code>inbox/</code>로 제한합니다. <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/grant-destinations-permissions-to-s3.html">S3 목적지 정책</a></li>
+<li>함수 역할에는 해당 큐를 읽고 확인 처리할 권한, 허용된 접두사의 원본 읽기·결과 쓰기를 부여합니다. SQS 이벤트 소스 매핑을 연결합니다. 실제 AWS에서는 메시지 가시성 시간을 <strong>함수 제한 시간의 최소 6배 + 배치 창</strong>으로 계획합니다. 큰 배치에서 개별 실패만 재시도하려면 부분 배치 응답을 사용합니다. <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-configure.html">AWS의 매핑 설정</a></li>
+<li>적체를 볼 때 메시지 수와 가장 오래된 메시지의 나이, 함수 오류·동시 실행 수, DLQ 증가량을 함께 봅니다. 필요한 처리량은 다운스트림의 지속 쓰기 용량과 맞춥니다. 큐는 무한 보호 장치가 아닙니다. <a href="https://docs.aws.amazon.com/lambda/latest/dg/with-sqs.html">Lambda와 SQS의 재전달 동작</a></li>
+</ol>
+<p><strong>측정의 경계:</strong> 데이터 경로는 별도 VM 안의 Floci 2.6.0 S3·SQS·Lambda API와 실제 함수 프로세스입니다. 로컬 매핑의 자동 소비를 확인하지만 AWS의 동시 실행 증가율, 청구액, 운영 처리량은 측정하지 않습니다. 가시성 시간과 DLQ 임계값은 짧은 재현을 위한 값입니다. 실행 종료 뒤 버킷, 두 큐, 매핑, 함수, 역할의 부재를 검사하고 VM을 폐기합니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/lab-02-thumbnail.html#run">실습 2의 일회용 Linux VM 준비 절차</a> 1~2단계로 Floci 2.6.0 프로세스 실행기를 시작합니다. <strong>공유 클러스터나 호스트 계정에서 실행하지 않습니다.</strong> 네트워크를 끊기 전에 <a href="labs/series/75-serverless-orders.py">구성·검증 코드</a>, <a href="labs/series/75-worker.py">함수 코드</a>, <a href="labs/series/floci_lab.py">공통 파일</a>을 VM의 같은 폴더에 넣으세요. VM에 AWS 프로필이나 호스트 디렉터리를 연결하지 않습니다.</p>
+<p>VM의 두 번째 터미널에서 준비한 가상환경을 활성화한 뒤 실행합니다. 실패 알림은 40초 가시성 시간이 지나야 다시 소비할 수 있습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>cd <span style="color:#e6db74">&#34;</span>$HOME<span style="color:#e6db74">/photo-lab&#34;</span> <span style="color:#f92672">&amp;&amp;</span> . .venv/bin/activate
+</span></span><span style="display:flex;"><span>python3 -u 75-serverless-orders.py
+</span></span></code></pre></div><p>이번 실행에서 소비 전 대기 건수는 5였습니다. 주문 파일 4개와 별개로 알림 대상을 구성할 때의 S3 테스트 이벤트도 들어올 수 있습니다. 주문 수는 큐의 근사치가 아니라 원본 키와 영수증 ID로 확인합니다.</p>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/75-serverless-orders.txt">호출 전 한국 시각을 포함한 전체 실행 기록</a>입니다. 아래는 같은 실행의 판정 줄입니다. 실행별 이름과 시간은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>GUEST_INTERFACES lo
+</span></span><span style="display:flex;"><span>[2026-12-12 03:57:48 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: before mapping visible/in-flight = (5, 0) ; receipts = 0
+</span></span><span style="display:flex;"><span>RESULT: SQS mapping -&gt; Lambda -&gt; S3: [(&#39;inbox/one.json&#39;, &#39;O-1&#39;, &#39;created&#39;), (&#39;inbox/one-copy.json&#39;, &#39;O-1&#39;, &#39;duplicate&#39;), (&#39;inbox/two.json&#39;, &#39;O-2&#39;, &#39;created&#39;)]
+</span></span><span style="display:flex;"><span>RESULT: three normal notifications processed in 7.26s; source drained incl. DLQ transfer in 90.25s; O-3 receipt absent
+</span></span><span style="display:flex;"><span>RESULT: O-3 redriven; final order IDs O-1,O-2,O-3; qty sum = 6 ; source/DLQ visible/in-flight = 0/0
+</span></span><span style="display:flex;"><span>PASS: four source objects, four audit objects, three unique receipts; no driver Invoke or source ReceiveMessage
+</span></span><span style="display:flex;"><span>CLEAN: bucket, queues, mapping, function and role absent
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>75-serverless-orders.py</strong> · 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/75-serverless-orders.py" download="75-serverless-orders.py">75-serverless-orders.py 다운로드</a></p>
+<pre tabindex="0" aria-label="75-serverless-orders.py 전체 코드"><code data-script="series/75-serverless-orders.py">&#34;&#34;&#34;Run only inside the disposable, offline Floci 2.6.0 process-executor VM.&#34;&#34;&#34;
+import io
+import json
+import time
+import zipfile
+from contextlib import ExitStack
+from pathlib import Path
+from floci_lab import begin, call, check, client, clock, missing
+
+
+def wait(label, probe, seconds=100):
+    end=time.monotonic()&#43;seconds
+    while time.monotonic()&lt;end:
+        value=probe()
+        if value: return value
+        time.sleep(.25)
+    raise TimeoutError(label)
+
+
+def run():
+    name=begin(); s3,sqs,iam,lam=map(client,(&#39;s3&#39;,&#39;sqs&#39;,&#39;iam&#39;,&#39;lambda&#39;)); ref=&#39;arn:aws:s3:::&#39;&#43;name
+    def keys(prefix): return [r[&#39;Key&#39;] for r in s3.list_objects_v2(Bucket=name,Prefix=prefix).get(&#39;Contents&#39;,[])]
+    def counts(url):
+        fields=[&#39;ApproximateNumberOfMessages&#39;,&#39;ApproximateNumberOfMessagesNotVisible&#39;]; values=sqs.get_queue_attributes(QueueUrl=url,AttributeNames=fields)[&#39;Attributes&#39;]; return tuple(int(values[k]) for k in fields)
+    def get(key): return json.load(s3.get_object(Bucket=name,Key=key)[&#39;Body&#39;])
+    def empty():
+        for key in keys(&#39;&#39;): s3.delete_object(Bucket=name,Key=key)
+    with ExitStack() as clean:
+        call(s3.create_bucket,Bucket=name); clean.callback(call,s3.delete_bucket,Bucket=name); clean.callback(empty)
+        def queue(label,attrs):
+            url=call(sqs.create_queue,QueueName=label,Attributes=attrs)[&#39;QueueUrl&#39;]; clean.callback(call,sqs.delete_queue,QueueUrl=url)
+            return url,sqs.get_queue_attributes(QueueUrl=url,AttributeNames=[&#39;QueueArn&#39;])[&#39;Attributes&#39;][&#39;QueueArn&#39;]
+        dlq,deadarn=queue(name&#43;&#39;-dlq&#39;,{}); src,arn=queue(name,{&#39;VisibilityTimeout&#39;:&#39;40&#39;,&#39;RedrivePolicy&#39;:json.dumps({&#39;deadLetterTargetArn&#39;:deadarn,&#39;maxReceiveCount&#39;:&#39;2&#39;})})
+        trust={&#39;Version&#39;:&#39;2012-10-17&#39;,&#39;Statement&#39;:[{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Principal&#39;:{&#39;Service&#39;:&#39;lambda.amazonaws.com&#39;},&#39;Action&#39;:&#39;sts:AssumeRole&#39;}]}; role=call(iam.create_role,RoleName=name,AssumeRolePolicyDocument=json.dumps(trust))[&#39;Role&#39;][&#39;Arn&#39;]; clean.callback(call,iam.delete_role,RoleName=name)
+        statements=[{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Action&#39;:&#39;s3:GetObject&#39;,&#39;Resource&#39;:[ref&#43;&#39;/&#39;&#43;p for p in (&#39;inbox/*&#39;,&#39;control/released&#39;,&#39;receipts/*&#39;)]},{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Action&#39;:&#39;s3:PutObject&#39;,&#39;Resource&#39;:[ref&#43;&#39;/receipts/*&#39;,ref&#43;&#39;/audit/*&#39;]},{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Action&#39;:[&#39;sqs:ReceiveMessage&#39;,&#39;sqs:DeleteMessage&#39;,&#39;sqs:GetQueueAttributes&#39;],&#39;Resource&#39;:arn}]
+        call(iam.put_role_policy,RoleName=name,PolicyName=&#39;worker&#39;,PolicyDocument=json.dumps({&#39;Version&#39;:&#39;2012-10-17&#39;,&#39;Statement&#39;:statements})); clean.callback(call,iam.delete_role_policy,RoleName=name,PolicyName=&#39;worker&#39;)
+        call(sqs.set_queue_attributes,QueueUrl=src,Attributes={&#39;Policy&#39;:json.dumps({&#39;Version&#39;:&#39;2012-10-17&#39;,&#39;Statement&#39;:[{&#39;Effect&#39;:&#39;Allow&#39;,&#39;Principal&#39;:{&#39;Service&#39;:&#39;s3.amazonaws.com&#39;},&#39;Action&#39;:&#39;sqs:SendMessage&#39;,&#39;Resource&#39;:arn,&#39;Condition&#39;:{&#39;ArnEquals&#39;:{&#39;aws:SourceArn&#39;:ref},&#39;StringEquals&#39;:{&#39;aws:SourceAccount&#39;:arn.split(&#39;:&#39;)[4]}}}]})})
+        call(s3.put_bucket_notification_configuration,Bucket=name,NotificationConfiguration={&#39;QueueConfigurations&#39;:[{&#39;QueueArn&#39;:arn,&#39;Events&#39;:[&#39;s3:ObjectCreated:Put&#39;],&#39;Filter&#39;:{&#39;Key&#39;:{&#39;FilterRules&#39;:[{&#39;Name&#39;:&#39;prefix&#39;,&#39;Value&#39;:&#39;inbox/&#39;}]}}}]})
+        code=io.BytesIO(); member=zipfile.ZipInfo(&#39;bootstrap&#39;); member.external_attr=0o100755&lt;&lt;16
+        with zipfile.ZipFile(code,&#39;w&#39;) as z: z.writestr(member,Path(__file__).with_name(&#39;75-worker.py&#39;).read_bytes())
+        print(clock(),&#39;create_function provided.al2023 (code omitted)&#39;); lam.create_function(FunctionName=name,Runtime=&#39;provided.al2023&#39;,Handler=&#39;bootstrap&#39;,Role=role,Code={&#39;ZipFile&#39;:code.getvalue()},Timeout=40,Environment={&#39;Variables&#39;:{&#39;ORDER_BUCKET&#39;:name}}); clean.callback(call,lam.delete_function,FunctionName=name)
+        lam.get_waiter(&#39;function_active_v2&#39;).wait(FunctionName=name,WaiterConfig={&#39;Delay&#39;:1,&#39;MaxAttempts&#39;:30})
+        batch=[(&#39;one&#39;,&#39;O-1&#39;),(&#39;one-copy&#39;,&#39;O-1&#39;),(&#39;two&#39;,&#39;O-2&#39;),(&#39;hold&#39;,&#39;O-3&#39;)]; print(clock(),&#39;put four JSON objects into inbox/ before enabling SQS mapping&#39;)
+        for f,oid in batch: s3.put_object(Bucket=name,Key=&#39;inbox/&#39;&#43;f&#43;&#39;.json&#39;,Body=json.dumps({&#39;id&#39;:oid,&#39;qty&#39;:2}).encode())
+        wait(&#39;backlog&#39;,lambda:counts(src)[0]&gt;=4); backlog=counts(src); check(keys(&#39;receipts/&#39;)==[],&#39;premature receipt&#39;); print(&#39;RESULT: before mapping visible/in-flight =&#39;,backlog,&#39;; receipts = 0&#39;)
+        start=time.monotonic(); uid=call(lam.create_event_source_mapping,EventSourceArn=arn,FunctionName=name,BatchSize=1,Enabled=True)[&#39;UUID&#39;]; clean.callback(call,lam.delete_event_source_mapping,UUID=uid)
+        wait(&#39;automatic receipts and duplicate audit&#39;,lambda:len(keys(&#39;audit/&#39;))==3); normal=time.monotonic()-start
+        wait(&#39;queue redrive to DLQ&#39;,lambda:counts(dlq)[0]==1 and counts(src)==(0,0)); drained=time.monotonic()-start
+        checks=[get(&#39;audit/&#39;&#43;f&#43;&#39;.json&#39;) for f,_ in batch[:3]]; check(all(row[&#39;id&#39;]==oid and row[&#39;source&#39;]==&#39;inbox/&#39;&#43;f&#43;&#39;.json&#39; and row[&#39;message&#39;] for row,(f,oid) in zip(checks,batch)),&#39;trace mismatch&#39;); check(sorted(r[&#39;status&#39;] for r in checks[:2])==[&#39;created&#39;,&#39;duplicate&#39;],&#39;dedup failed&#39;)
+        check(keys(&#39;receipts/&#39;)==[&#39;receipts/O-1.json&#39;,&#39;receipts/O-2.json&#39;],&#39;unreleased order committed&#39;); print(&#39;RESULT: SQS mapping -&gt; Lambda -&gt; S3:&#39;,[(r[&#39;source&#39;],r[&#39;id&#39;],r[&#39;status&#39;]) for r in checks]); print(f&#39;RESULT: three normal notifications processed in {normal:.2f}s; source drained incl. DLQ transfer in {drained:.2f}s; O-3 receipt absent&#39;)
+        msg,=sqs.receive_message(QueueUrl=dlq,WaitTimeSeconds=2,VisibilityTimeout=8)[&#39;Messages&#39;]; payload=json.loads(msg[&#39;Body&#39;]); check(payload[&#39;Records&#39;][0][&#39;s3&#39;][&#39;object&#39;][&#39;key&#39;]==&#39;inbox/hold.json&#39;,&#39;wrong dead letter&#39;); sqs.change_message_visibility(QueueUrl=dlq,ReceiptHandle=msg[&#39;ReceiptHandle&#39;],VisibilityTimeout=0)
+        print(clock(),&#39;release held order, replay DLQ to original source (not a new upload)&#39;); s3.put_object(Bucket=name,Key=&#39;control/released&#39;,Body=b&#39;ok&#39;); call(sqs.start_message_move_task,SourceArn=deadarn,DestinationArn=arn)
+        wait(&#39;replay complete&#39;,lambda:len(keys(&#39;audit/&#39;))==4 and counts(src)==counts(dlq)==(0,0)); receipts=[get(k) for k in keys(&#39;receipts/&#39;)]; check(receipts==[{&#39;id&#39;:&#39;O-&#39;&#43;str(i),&#39;qty&#39;:2} for i in range(1,4)],&#39;final reconciliation&#39;); check(get(&#39;audit/hold.json&#39;)[&#39;source&#39;]==&#39;inbox/hold.json&#39;,&#39;replay key mismatch&#39;)
+        print(&#39;RESULT: O-3 redriven; final order IDs O-1,O-2,O-3; qty sum =&#39;,sum(r[&#39;qty&#39;] for r in receipts),&#39;; source/DLQ visible/in-flight = 0/0&#39;); print(&#39;PASS: four source objects, four audit objects, three unique receipts; no driver Invoke or source ReceiveMessage&#39;)
+    missing(s3.head_bucket,{&#39;404&#39;,&#39;NoSuchBucket&#39;},Bucket=name); missing(lam.get_event_source_mapping,{&#39;ResourceNotFoundException&#39;},UUID=uid); missing(lam.get_function,{&#39;ResourceNotFoundException&#39;},FunctionName=name); missing(iam.get_role,{&#39;NoSuchEntity&#39;},RoleName=name); check(not sqs.list_queues(QueueNamePrefix=name).get(&#39;QueueUrls&#39;),&#39;queues remain&#39;); print(&#39;CLEAN: bucket, queues, mapping, function and role absent&#39;)
+
+if __name__==&#39;__main__&#39;: run()
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · 로컬 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>75-worker.py</strong> · 실제로 호출된 주문 처리 함수와 런타임</summary>
+<p><a href="/floci-cloud-lab/labs/series/75-worker.py" download="75-worker.py">75-worker.py 다운로드</a></p>
+<pre tabindex="0" aria-label="75-worker.py 전체 코드"><code data-script="series/75-worker.py">#!/usr/bin/env python3
+&#34;&#34;&#34;Custom Lambda runtime for the isolated Floci order lab; SQS wraps an S3 notification.&#34;&#34;&#34;
+import json
+import os
+import re
+from urllib.parse import unquote_plus
+from urllib.request import Request, urlopen
+import boto3
+from botocore.exceptions import ClientError
+
+
+def handle(event, client, bucket):
+    for env in event[&#39;Records&#39;]:
+        note = json.loads(env[&#39;body&#39;])
+        if note.get(&#39;Event&#39;) == &#39;s3:TestEvent&#39;: continue
+        for record in note[&#39;Records&#39;]:
+            obj = record[&#39;s3&#39;]; key = unquote_plus(obj[&#39;object&#39;][&#39;key&#39;])
+            if obj[&#39;bucket&#39;][&#39;name&#39;] != bucket or not re.fullmatch(r&#39;inbox/[a-z0-9-]&#43;\.json&#39;, key):
+                raise ValueError(&#39;unexpected input location&#39;)
+            order = json.load(client.get_object(Bucket=bucket, Key=key)[&#39;Body&#39;]); oid = order[&#39;id&#39;]
+            if not re.fullmatch(r&#39;O-[1-3]&#39;,oid) or type(order[&#39;qty&#39;]) is not int or order[&#39;qty&#39;] != 2:
+                raise ValueError(&#39;unexpected order&#39;)
+            if oid==&#39;O-3&#39;: client.head_object(Bucket=bucket,Key=&#39;control/released&#39;)
+            receipt = json.dumps(order,sort_keys=True).encode(); target = &#39;receipts/&#39;&#43;oid&#43;&#39;.json&#39;
+            try:
+                client.put_object(Bucket=bucket,Key=target,Body=receipt,IfNoneMatch=&#39;*&#39;); status=&#39;created&#39;
+            except ClientError as e:
+                if e.response[&#39;ResponseMetadata&#39;][&#39;HTTPStatusCode&#39;]!=412: raise
+                if client.get_object(Bucket=bucket,Key=target)[&#39;Body&#39;].read()!=receipt: raise ValueError(&#39;conflicting order ID&#39;)
+                status=&#39;duplicate&#39;
+            client.put_object(Bucket=bucket,Key=key.replace(&#39;inbox/&#39;,&#39;audit/&#39;),Body=json.dumps({&#39;id&#39;:oid,&#39;status&#39;:status,&#39;source&#39;:key,&#39;message&#39;:env[&#39;messageId&#39;]}))
+    return {}
+
+if __name__==&#39;__main__&#39;:
+    api=os.environ[&#39;AWS_LAMBDA_RUNTIME_API&#39;]
+    if not re.fullmatch(r&#39;127\.0\.0\.1:[0-9]&#43;&#39;,api): raise SystemExit(&#39;local runtime only&#39;)
+    root=&#39;http://&#39;&#43;api&#43;&#39;/2018-06-01/runtime/invocation/&#39;
+    s3=boto3.client(&#39;s3&#39;,region_name=&#39;us-east-1&#39;,endpoint_url=&#39;http://127.0.0.1:4566&#39;); bucket=os.environ[&#39;ORDER_BUCKET&#39;]
+    while True:
+        with urlopen(root&#43;&#39;next&#39;) as r: rid=r.headers[&#39;Lambda-Runtime-Aws-Request-Id&#39;]; event=json.load(r)
+        try: output=handle(event,s3,bucket); route=&#39;response&#39;
+        except Exception as exc: output={&#39;errorType&#39;:type(exc).__name__,&#39;errorMessage&#39;:str(exc)}; route=&#39;error&#39;
+        with urlopen(Request(root&#43;rid&#43;&#39;/&#39;&#43;route,data=json.dumps(output).encode(),headers={&#39;Content-Type&#39;:&#39;application/json&#39;})) as r: r.read()
+</code></pre>
+</details>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">주문 파일에서 영수증까지</a></li>
+    <li><a href="#aws">AWS에서 적용할 때</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

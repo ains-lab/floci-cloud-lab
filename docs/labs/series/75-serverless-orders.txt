@@ -1,0 +1,38 @@
+GUEST_INTERFACES lo
+HEALTH 2.6.0 UP
+[2026-12-12 03:57:48 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-b1ef4da5c902
+[2026-12-12 03:57:49 KST] create_bucket {"Bucket": "photo-b1ef4da5c902"}
+[2026-12-12 03:57:49 KST] create_queue {"QueueName": "photo-b1ef4da5c902-dlq", "Attributes": {}}
+[2026-12-12 03:57:49 KST] create_queue {"QueueName": "photo-b1ef4da5c902", "Attributes": {"VisibilityTimeout": "40", "RedrivePolicy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902-dlq\", \"maxReceiveCount\": \"2\"}"}}
+[2026-12-12 03:57:49 KST] create_role {"RoleName": "photo-b1ef4da5c902", "AssumeRolePolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"lambda.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}]}"}
+[2026-12-12 03:57:49 KST] put_role_policy {"RoleName": "photo-b1ef4da5c902", "PolicyName": "worker", "PolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"s3:GetObject\", \"Resource\": [\"arn:aws:s3:::photo-b1ef4da5c902/inbox/*\", \"arn:aws:s3:::photo-b1ef4da5c902/control/released\", \"arn:aws:s3:::photo-b1ef4da5c902/receipts/*\"]}, {\"Effect\": \"Allow\", \"Action\": \"s3:PutObject\", \"Resource\": [\"arn:aws:s3:::photo-b1ef4da5c902/receipts/*\", \"arn:aws:s3:::photo-b1ef4da5c902/audit/*\"]}, {\"Effect\": \"Allow\", \"Action\": [\"sqs:ReceiveMessage\", \"sqs:DeleteMessage\", \"sqs:GetQueueAttributes\"], \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902\"}]}"}
+[2026-12-12 03:57:49 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-b1ef4da5c902", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"s3.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:s3:::photo-b1ef4da5c902\"}, \"StringEquals\": {\"aws:SourceAccount\": \"000000000000\"}}}]}"}}
+[2026-12-12 03:57:49 KST] put_bucket_notification_configuration {"Bucket": "photo-b1ef4da5c902", "NotificationConfiguration": {"QueueConfigurations": [{"QueueArn": "arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902", "Events": ["s3:ObjectCreated:Put"], "Filter": {"Key": {"FilterRules": [{"Name": "prefix", "Value": "inbox/"}]}}}]}}
+[2026-12-12 03:57:49 KST] create_function provided.al2023 (code omitted)
+[2026-12-12 03:57:49 KST] put four JSON objects into inbox/ before enabling SQS mapping
+RESULT: before mapping visible/in-flight = (5, 0) ; receipts = 0
+[2026-12-12 03:57:49 KST] create_event_source_mapping {"EventSourceArn": "arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902", "FunctionName": "photo-b1ef4da5c902", "BatchSize": 1, "Enabled": true}
+RESULT: SQS mapping -> Lambda -> S3: [('inbox/one.json', 'O-1', 'created'), ('inbox/one-copy.json', 'O-1', 'duplicate'), ('inbox/two.json', 'O-2', 'created')]
+RESULT: three normal notifications processed in 7.26s; source drained incl. DLQ transfer in 90.25s; O-3 receipt absent
+[2026-12-12 03:59:20 KST] release held order, replay DLQ to original source (not a new upload)
+[2026-12-12 03:59:20 KST] start_message_move_task {"SourceArn": "arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902-dlq", "DestinationArn": "arn:aws:sqs:us-east-1:000000000000:photo-b1ef4da5c902"}
+RESULT: O-3 redriven; final order IDs O-1,O-2,O-3; qty sum = 6 ; source/DLQ visible/in-flight = 0/0
+PASS: four source objects, four audit objects, three unique receipts; no driver Invoke or source ReceiveMessage
+[2026-12-12 03:59:21 KST] delete_event_source_mapping {"UUID": "f2d889b0-470c-426b-9868-a758b578b008"}
+[2026-12-12 03:59:21 KST] delete_function {"FunctionName": "photo-b1ef4da5c902"}
+[2026-12-12 03:59:21 KST] delete_role_policy {"RoleName": "photo-b1ef4da5c902", "PolicyName": "worker"}
+[2026-12-12 03:59:21 KST] delete_role {"RoleName": "photo-b1ef4da5c902"}
+[2026-12-12 03:59:21 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-b1ef4da5c902"}
+[2026-12-12 03:59:21 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-b1ef4da5c902-dlq"}
+[2026-12-12 03:59:21 KST] delete_bucket {"Bucket": "photo-b1ef4da5c902"}
+[2026-12-12 03:59:21 KST] head_bucket {"Bucket": "photo-b1ef4da5c902"}
+observed: 404
+[2026-12-12 03:59:21 KST] get_event_source_mapping {"UUID": "f2d889b0-470c-426b-9868-a758b578b008"}
+observed: ResourceNotFoundException
+[2026-12-12 03:59:21 KST] get_function {"FunctionName": "photo-b1ef4da5c902"}
+observed: ResourceNotFoundException
+[2026-12-12 03:59:21 KST] get_role {"RoleName": "photo-b1ef4da5c902"}
+observed: NoSuchEntity
+CLEAN: bucket, queues, mapping, function and role absent
+GUEST_LAB_EXIT=0

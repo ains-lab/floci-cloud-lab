@@ -59,6 +59,8 @@ class PublishedSite(unittest.TestCase):
                     files = ['series/' + path.stem.removeprefix('lab-') + '.py', 'series/floci_lab.py']
                 if number in (49, 50, 51, 52):
                     files.append('series/ai_local.py')
+                if number == 75:
+                    files.append('series/75-worker.py')
                 page = Page(path)
                 self.assertIn('scripts', page.ids)
                 self.assertIn('#scripts', page.links)
@@ -130,7 +132,7 @@ class PublishedSite(unittest.TestCase):
         group = Page(ROOT / 'labs/index.html')
         published = [urljoin(BASE + 'labs/', u) for u in group.links]
         positions = []
-        for number in range(4, 75):
+        for number in range(4, 76):
             found = list(ROOT.glob(f'lab-{number:02}-*.html'))
             self.assertEqual(len(found), 1, f'missing or duplicate lab {number}')
             page = Page(found[0]); tag = found[0].stem.removeprefix('lab-')

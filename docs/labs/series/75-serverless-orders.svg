@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="460" viewBox="0 0 560 460" role="img" aria-labelledby="title desc">
+<title id="title">이벤트 기반 주문: 자동 소비부터 중복 방지와 실패 큐 재처리까지</title><desc id="desc">S3 주문 알림, SQS 적체, Lambda 자동 소비, 영수증 조건부 쓰기, DLQ 재처리 후 주문 ID 대조</desc>
+<rect width="560" height="460" rx="14" fill="#102238"/>
+<g font-family="system-ui,sans-serif">
+<text x="24" y="36" fill="#b0e7f6" font-size="18">실행 경로 · LOCAL</text>
+<rect x="20" y="52" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="78" font-size="19" font-weight="bold" fill="#fff">1. S3 inbox/</text>
+<text x="36" y="101" font-size="15" fill="#cbdfec">주문 ID 세 개를 네 파일에 담아 업로드</text>
+<path d="M45 116 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="132" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="158" font-size="19" font-weight="bold" fill="#fff">2. SQS 표준 큐</text>
+<text x="36" y="181" font-size="15" fill="#cbdfec">소비 전 대기 건수와 영수증 0건 확인</text>
+<path d="M45 196 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="212" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="238" font-size="19" font-weight="bold" fill="#fff">3. 이벤트 소스 매핑 → Lambda</text>
+<text x="36" y="261" font-size="15" fill="#cbdfec">함수가 알림 속 객체 키로 원본을 다시 읽기</text>
+<path d="M45 276 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="292" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="318" font-size="19" font-weight="bold" fill="#fff">4. S3 receipts/ · audit/</text>
+<text x="36" y="341" font-size="15" fill="#cbdfec">주문 ID당 영수증 한 개, 파일별 처리 기록 남기기</text>
+<path d="M45 356 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="372" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="398" font-size="19" font-weight="bold" fill="#fff">5. 보류 주문: DLQ → 원본 큐</text>
+<text x="36" y="421" font-size="15" fill="#cbdfec">승인 후 같은 알림 재처리, 최종 수량과 두 큐 확인</text>
+</g></svg>

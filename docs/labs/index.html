@@ -383,6 +383,11 @@
       <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-74-ha-checkout.html">실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까?</a></h2><p>같은 상점 주소로 정적 파일과 주문을 요청합니다. 작업자가 늘어날 때, 주 DB가 멈출 때, 세션과 주문 행이 어디에 남는지 확인합니다.</p></div>
       <a class="entry-arrow" href="/floci-cloud-lab/lab-74-ha-checkout.html" aria-label="실습 74 · 고가용성 웹·커머스: DB가 바뀌는 동안 주문은 남을까? 열기">↗</a>
     </li>
+    <li class="entry">
+      <div class="entry-meta" aria-hidden="true"><span class="mono">75</span></div>
+      <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-75-serverless-orders.html">실습 75 · 이벤트 기반 주문: 자동 소비부터 중복 방지와 실패 큐 재처리까지</a></h2><p>원본 주문 네 파일을 S3에 올립니다. 함수 호출 없이 SQS 매핑이 영수증을 쓰는지, 보류 주문을 다시 보냈을 때 중복 없이 끝나는지 확인합니다.</p></div>
+      <a class="entry-arrow" href="/floci-cloud-lab/lab-75-serverless-orders.html" aria-label="실습 75 · 이벤트 기반 주문: 자동 소비부터 중복 방지와 실패 큐 재처리까지 열기">↗</a>
+    </li>
   </ol><section id="pattern-directory" class="prose"><h2 id="capstones">대표 실무 아키텍처 통합 실습</h2>
 <p>하나의 주문이나 데이터 배치를 처음부터 끝까지 따라갑니다. 각 편에서 AWS 구성도와 실제로 실행한 로컬 경로, 성공·실패 판정, 원본 로그를 함께 보세요.</p>
 <table>
@@ -396,6 +401,10 @@
       <tr>
           <td>고가용성 웹·커머스</td>
           <td><a href="/floci-cloud-lab/lab-74-ha-checkout.html">74 · 캐시를 거친 주문과 DB 장애 중 재시도</a></td>
+      </tr>
+      <tr>
+          <td>이벤트 기반 서버리스</td>
+          <td><a href="/floci-cloud-lab/lab-75-serverless-orders.html">75 · S3 주문에서 SQS 자동 소비·영수증·실패 재처리까지</a></td>
       </tr>
   </tbody>
 </table>

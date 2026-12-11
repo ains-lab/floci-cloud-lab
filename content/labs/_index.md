@@ -12,6 +12,7 @@ url: /labs/
 | 사례 | 따라갈 흐름 |
 |---|---|
 | 고가용성 웹·커머스 | [74 · 캐시를 거친 주문과 DB 장애 중 재시도]({{< relref "lab-74-ha-checkout.md" >}}) |
+| 이벤트 기반 서버리스 | [75 · S3 주문에서 SQS 자동 소비·영수증·실패 재처리까지]({{< relref "lab-75-serverless-orders.md" >}}) |
 
 ## 아키텍처 패턴 바로가기 {#architecture-patterns}
 
