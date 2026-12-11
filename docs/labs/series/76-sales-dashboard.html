@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>지역별 매출 | Floci 실습 76</title><style>
+*{box-sizing:border-box}body{margin:0;color:#17344a;background:#f1f6f8;font:1rem/1.6 'Apple SD Gothic Neo','Malgun Gothic',sans-serif}
+main{max-width:50rem;margin:5vh auto;background:white;padding:clamp(1rem,4vw,3rem)}h1{line-height:1.2}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+caption{text-align:left;font-weight:bold;padding:1rem 0 .5rem}td,th{text-align:right;padding:.7rem .3rem;border-bottom:1px solid #c4d3d9}
+th:first-child{text-align:left}.plot{width:42%;padding-right:4%}.plot i{display:block;height:1rem;background:#00777b;border-radius:0 .25rem .25rem 0}
+tfoot{font-weight:bold;background:#e7f2f3}footer{margin-top:2rem;font-size:.9rem}code{overflow-wrap:anywhere}@media(max-width:30rem){.plot{width:25%}}
+</style></head><body><main><h1>지역별 매출</h1><p>합성 주문 원본 7행 중 중복 1행과 수량 오류 1행을 빼고 집계했습니다.</p>
+<table><caption>매출이 높은 지역부터 (단위: 원)</caption><thead><tr><th scope="col">지역</th><th scope="col">매출 비교</th><th scope="col">주문(건)</th><th scope="col">매출(원)</th></tr></thead>
+<tbody><tr><th scope="row">서울</th><td class="plot"><i style="width:100.00%"></i></td><td>2</td><td>39,000</td></tr><tr><th scope="row">부산</th><td class="plot"><i style="width:69.23%"></i></td><td>2</td><td>27,000</td></tr><tr><th scope="row">대전</th><td class="plot"><i style="width:23.08%"></i></td><td>1</td><td>9,000</td></tr></tbody><tfoot><tr><th scope="row" colspan="2">합계</th><td>5</td><td>75,000</td></tr></tfoot></table>
+<footer>Floci 실습 76 · 집계 엔진: SQLite<br/>원본 배치 SHA-256: <code>eb291a06153de114f9d304cba1f068d7c39ec435c48c2203a2effb7882f4895a</code></footer></main></body></html>

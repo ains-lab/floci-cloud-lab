@@ -132,7 +132,7 @@ class PublishedSite(unittest.TestCase):
         group = Page(ROOT / 'labs/index.html')
         published = [urljoin(BASE + 'labs/', u) for u in group.links]
         positions = []
-        for number in range(4, 76):
+        for number in range(4, 77):
             found = list(ROOT.glob(f'lab-{number:02}-*.html'))
             self.assertEqual(len(found), 1, f'missing or duplicate lab {number}')
             page = Page(found[0]); tag = found[0].stem.removeprefix('lab-')
@@ -146,6 +146,22 @@ class PublishedSite(unittest.TestCase):
                 self.assertIn(BASE + link, {urljoin(BASE + found[0].name, u) for u in page.links})
                 self.assertEqual((ROOT / link).read_bytes(), (ROOT.parent / 'static' / link).read_bytes())
         self.assertEqual(positions, sorted(positions))
+
+    def test_capstone_directory_and_dashboard(self):
+        from xml.etree import ElementTree
+        group = Page(ROOT / 'labs/index.html')
+        self.assertIn('capstones', group.ids)
+        for tag in ('74-ha-checkout', '75-serverless-orders', '76-lake-to-dashboard'):
+            page = Page(ROOT / ('lab-' + tag + '.html'))
+            self.assertTrue(any(src.endswith('/' + tag + '.svg') and alt for src, alt in page.images))
+            self.assertIn('aws', page.ids)
+        report = 'labs/series/76-sales-dashboard.html'
+        self.assertIn(BASE + report, {urljoin(BASE, u) for u in page.links})
+        content = (ROOT / report).read_bytes()
+        self.assertEqual(content, (ROOT.parent / 'static' / report).read_bytes())
+        doc = ElementTree.fromstring(content)
+        self.assertEqual([c.text for c in doc.findall('.//tfoot/tr/td')], ['5', '75,000'])
+        self.assertEqual(len(doc.findall('.//tbody/tr')), 3)
 
     def test_complete_service_catalog(self):
         name = 'aws-service-catalog.html'

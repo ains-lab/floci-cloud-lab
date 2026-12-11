@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="560" height="460" viewBox="0 0 560 460" role="img" aria-labelledby="title desc">
+<title id="title">데이터 분석·BI: 주문 원본에서 지역별 매출 대시보드까지</title><desc id="desc">주문 CSV를 S3의 원본·정제·분석용 데이터로 변환하고 Glue의 위치로 SQL을 실행한 뒤 HTML 차트와 합계를 대조하는 경로</desc>
+<rect width="560" height="460" rx="14" fill="#102238"/>
+<g font-family="system-ui,sans-serif">
+<text x="24" y="36" fill="#b0e7f6" font-size="18">실행 경로 · LOCAL</text>
+<rect x="20" y="52" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="78" font-size="19" font-weight="bold" fill="#fff">1. Raw · 원본 CSV</text>
+<text x="36" y="101" font-size="15" fill="#cbdfec">애플리케이션이 S3에 주문 7행을 조건부 쓰기</text>
+<path d="M45 116 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="132" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="158" font-size="19" font-weight="bold" fill="#fff">2. Processed · 정제 및 제외 대장</text>
+<text x="36" y="181" font-size="15" fill="#cbdfec">정상 5행, 중복 1행, 수량 오류 1행으로 대조</text>
+<path d="M45 196 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="212" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="238" font-size="19" font-weight="bold" fill="#fff">3. Curated · 매출 데이터</text>
+<text x="36" y="261" font-size="15" fill="#cbdfec">주문별 수량 × 단가를 정수 원화로 저장</text>
+<path d="M45 276 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="292" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="318" font-size="19" font-weight="bold" fill="#fff">4. Glue 카탈로그 → SQL 집계</text>
+<text x="36" y="341" font-size="15" fill="#cbdfec">분석용 파일 위치와 열 정의로 지역별 매출 계산</text>
+<path d="M45 356 v11 m-4 -4 4 4 4 -4" fill="none" stroke="#94deca" stroke-width="2"/>
+<rect x="20" y="372" width="520" height="63" rx="8" fill="#193852" stroke="#6fa8bd"/>
+<text x="36" y="398" font-size="19" font-weight="bold" fill="#fff">5. HTML 대시보드</text>
+<text x="36" y="421" font-size="15" fill="#cbdfec">표의 주문 수·금액과 배치 해시를 원본과 대조</text>
+</g></svg>

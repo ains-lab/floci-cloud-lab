@@ -1,0 +1,446 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="같은 주문 배치를 Raw·Processed·Curated 세 단계로 나눕니다. 카탈로그가 가리키는 파일을 집계하고 중복·오류를 뺀 금액이 대시보드와 일치하는지 확인합니다."><title>실습 76 · 데이터 분석·BI: 주문 원본에서 지역별 매출 대시보드까지 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a><a href="/floci-cloud-lab/resources/">리소스·API 가이드</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 76 · 데이터 분석·BI: 주문 원본에서 지역별 매출 대시보드까지</p><h1>실습 76 · 데이터 분석·BI: 주문 원본에서 지역별 매출 대시보드까지</h1><p class="article-description">같은 주문 배치를 Raw·Processed·Curated 세 단계로 나눕니다. 카탈로그가 가리키는 파일을 집계하고 중복·오류를 뺀 금액이 대시보드와 일치하는지 확인합니다.</p></header><div class="article-content"><p>같은 주문 배치를 Raw·Processed·Curated 세 단계로 나눕니다. 카탈로그가 가리키는 파일을 집계하고 중복·오류를 뺀 금액이 대시보드와 일치하는지 확인합니다.</p>
+<p><img src="labs/series/76-lake-to-dashboard.svg" alt="주문 CSV를 S3의 원본·정제·분석용 데이터로 변환하고 Glue의 위치로 SQL을 실행한 뒤 HTML 차트와 합계를 대조하는 경로"></p>
+<p><a href="labs/series/76-sales-dashboard.html">실제 실행으로 만든 지역별 매출 대시보드 열기</a></p>
+<p>서울 매출 39,000원은 주문 두 건에서 나옵니다. <code>A101</code>은 12,000원짜리 2개, <code>A103</code>은 5,000원짜리 3개입니다. 부산 주문 <code>A102</code>는 원본에 두 번 들어 있지만 한 번만 계산해야 합니다. 파일을 내려받아 브라우저로 열면 지역별 막대와 주문 건수, 원 단위 금액을 함께 볼 수 있습니다. HTML을 열 때 서버, 자바스크립트, AWS 계정은 필요 없습니다.</p>
+<h2 id="flow">어떤 바이트를 읽었나</h2>
+<table>
+  <thead>
+      <tr>
+          <th>단계</th>
+          <th>이번 실행에서 쓰고 다시 읽는 대상</th>
+          <th>확인할 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>수집</td>
+          <td>S3 <code>raw/&lt;SHA-256&gt;.csv</code></td>
+          <td>합성 주문 7행을 <code>If-None-Match: *</code>로 저장합니다. 같은 키에 다른 바이트를 쓰려는 조건부 요청은 <code>PreconditionFailed</code>여야 합니다. 수집 직후와 대시보드 작성 뒤 원본을 읽어 SHA-256을 비교합니다.</td>
+      </tr>
+      <tr>
+          <td>정제</td>
+          <td><code>processed/orders.jsonl</code>, <code>rejects/audit.jsonl</code></td>
+          <td>주문 ID별 첫 정상 주문을 남기고 수량과 단가를 정수로 바꿉니다. 헤더를 포함해 7번 줄 <code>A102</code>는 중복, 8번 줄 <code>A106</code>은 수량 −1이라 제외합니다. 제외 파일에는 원래 행과 사유가 남습니다. 반품은 다루지 않습니다.</td>
+      </tr>
+      <tr>
+          <td>분석용 저장</td>
+          <td>정제 파일을 읽어 <code>curated/sales.jsonl</code> 작성</td>
+          <td>주문당 한 행, <code>revenue_krw = qty × unit_krw</code>. 같은 주문을 다시 더하지 않도록 분석 경로에는 원본·제외·중간 파일을 넣지 않습니다.</td>
+      </tr>
+      <tr>
+          <td>카탈로그와 SQL</td>
+          <td>Glue <code>CreateDatabase → CreateTable → GetTable</code>; 새 DB의 외부 테이블 <code>sales</code></td>
+          <td>스키마는 <code>order_id string, region string, revenue_krw bigint</code>, <code>Location</code>은 이 실행의 <code>s3://&lt;bucket&gt;/curated/</code>입니다. 이 DB를 지정해 Athena에 아래 SQL을 제출합니다. 대체 엔진은 <code>GetTable</code>이 돌려준 위치에서 객체를 열고 반환된 열 순서와 형식으로 SQLite 테이블을 채웁니다.</td>
+      </tr>
+      <tr>
+          <td>시각화</td>
+          <td>S3 <code>dashboard/76-sales-dashboard.html</code> → 로컬 HTML</td>
+          <td>SQL 결과로 막대 길이와 표를 만듭니다. S3에서 읽은 HTML의 <strong>실제로 보이는</strong> 지역·주문·금액·합계 셀을 파싱하고 배치 해시도 확인합니다. S3 사본을 정리한 뒤 검증한 바이트를 로컬에 저장합니다. 공개 버킷이나 호스팅을 쓰지 않습니다.</td>
+      </tr>
+  </tbody>
+</table>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sql" data-lang="sql"><span style="display:flex;"><span><span style="color:#66d9ef">SELECT</span> region, <span style="color:#66d9ef">COUNT</span>(<span style="color:#f92672">*</span>) <span style="color:#66d9ef">AS</span> orders, <span style="color:#66d9ef">SUM</span>(revenue_krw) <span style="color:#66d9ef">AS</span> revenue_krw
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">FROM</span> sales
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">GROUP</span> <span style="color:#66d9ef">BY</span> region
+</span></span><span style="display:flex;"><span><span style="color:#66d9ef">ORDER</span> <span style="color:#66d9ef">BY</span> revenue_krw <span style="color:#66d9ef">DESC</span>, region;
+</span></span></code></pre></div><h2 id="reconcile">원본 주문과 집계값 대조</h2>
+<table>
+  <thead>
+      <tr>
+          <th>지역</th>
+          <th>원본에서 확인할 주문</th>
+          <th style="text-align: right">SQL 주문 수</th>
+          <th style="text-align: right">HTML 매출</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>서울</td>
+          <td>A101, A103</td>
+          <td style="text-align: right">2</td>
+          <td style="text-align: right">39,000원</td>
+      </tr>
+      <tr>
+          <td>부산</td>
+          <td>A102, A105</td>
+          <td style="text-align: right">2</td>
+          <td style="text-align: right">27,000원</td>
+      </tr>
+      <tr>
+          <td>대전</td>
+          <td>A104</td>
+          <td style="text-align: right">1</td>
+          <td style="text-align: right">9,000원</td>
+      </tr>
+      <tr>
+          <td><strong>합계</strong></td>
+          <td><strong>유효한 주문 ID 다섯 개</strong></td>
+          <td style="text-align: right"><strong>5</strong></td>
+          <td style="text-align: right"><strong>75,000원</strong></td>
+      </tr>
+  </tbody>
+</table>
+<p>행 수는 <code>7 = 정상 5 + 중복 1 + 수량 오류 1</code>입니다. 제외하기 전 모든 행의 수량×단가 합은 86,000원입니다. 여기서 중복 18,000원과 오류 행의 금액 −7,000원을 각각 빼면 <strong>75,000원</strong>입니다. 코드의 독립 대조표는 이 예제에서 결제 대상으로 정한 다섯 ID를 원본에서 찾아 지역별 금액을 다시 계산합니다. SQL 결과나 HTML 숫자를 정답으로 복사하지 않습니다.</p>
+<p>로컬 검증에서 Athena 쿼리는 <code>FAILED</code>, <code>DataScannedInBytes: 0</code>이었습니다. 상태 사유는 Docker 데몬에 연결할 수 없다는 것이었습니다. 소켓을 연결하지 않고, <strong>SQLite가 Glue 위치의 S3 객체 313바이트(5행)를 읽어 같은 SQL을 실행</strong>했습니다. <code>RESULT:</code>에는 지역별 원본 대조값·엔진 결과와 HTML 합계가 함께 찍힙니다. <code>SUCCEEDED</code>만으로 Athena가 데이터를 읽었다고 보지 않습니다. 스캔량이 양수인 Athena 결과가 원본과 다르면 SQLite로 덮지 않고 실패합니다.</p>
+<p>이번 원본 SHA-256은 <code>eb291a06153de114f9d304cba1f068d7c39ec435c48c2203a2effb7882f4895a</code>입니다. 표와 원본이 같은 배치인지 대조할 때 HTML 하단과 <code>RESULT:</code>에서 이 값을 찾으세요. <code>PASS:</code>는 지역별 값과 전체 합계가 일치했다는 뜻입니다. <code>CLEAN:</code>은 이번 실행 전용 테이블·DB·작업 그룹·S3 객체와 버킷을 지우고, 버킷 조회 <code>404</code>와 카탈로그·작업 그룹 조회의 부재 응답까지 확인한 뒤에만 나옵니다. 로컬 HTML과 로그는 정리 대상이 아닙니다.</p>
+<h2 id="aws">실제 AWS에서 옮기는 순서</h2>
+<p><a href="https://docs.aws.amazon.com/athena/latest/ug/data-sources-glue.html">Glue Data Catalog와 Athena 연결</a> · <a href="https://docs.aws.amazon.com/quicksight/latest/user/create-a-data-set-athena.html">Athena 집계를 QuickSight 데이터 세트로 연결</a></p>
+<p>다음은 운영 배포 절차이며 이번 실습에서 실행한 항목이 아닙니다. 실습 스크립트의 엔드포인트나 테스트 키를 바꿔 운영에 쓰지 마세요.</p>
+<ol>
+<li><strong>저장소와 권한을 먼저 나눕니다.</strong> 같은 리전에 비공개 S3 원본·처리·쿼리 결과 경로와 Glue DB를 준비합니다. 원본 수집 역할은 조건부 쓰기만 허용하고, Glue 작업 역할에는 원본 읽기 및 처리·제외 경로 쓰기, 필요한 Catalog·CloudWatch Logs 권한만 줍니다. 역할의 신뢰 주체는 <code>glue.amazonaws.com</code>입니다. SSE-KMS를 쓰면 역할과 키 정책을 함께 확인합니다. 규정상 변경 불가 보존이 필요하면 버전 관리와 S3 Object Lock 보존 모드를 별도로 설계합니다. 실습의 조건부 쓰기와 해시는 관리자 삭제를 막는 보존 정책이 아닙니다.</li>
+<li><strong>Glue ETL 작업을 배포합니다.</strong> Glue Studio나 Glue ETL 스크립트에서 원본 CSV를 읽고, 배치 ID와 원본 행 식별자를 보존한 채 수량·단가 검사와 주문 ID 중복 처리를 구현합니다. 실행 순서가 달라져도 같은 행이 남도록 원본 순번으로 우선순위를 정합니다. 제외 행과 사유를 따로 쓰고, 분석용 주문은 매출을 정수로 계산해 <code>curated/</code>에 저장합니다. 작업 완료 상태와 로그, S3 파일, <code>입력 = 채택 + 중복 + 오류</code>를 함께 확인합니다. 같은 배치를 재실행해도 두 번 발행되지 않아야 합니다. 이 예제는 로컬 Python ETL이며 관리형 Glue 작업 시간·분산 처리·재시도는 검증하지 않습니다.</li>
+<li><strong>Athena의 읽기 범위를 확인합니다.</strong> JSON Lines면 실습처럼 JSON SerDe 외부 테이블을 만들고, Parquet로 바꾸면 형식과 스키마도 함께 바꿉니다. 크롤러를 쓸 때는 분석 경로만 지정합니다. <code>GetTable</code>의 열과 <code>Location</code>을 확인한 뒤, 전용 Athena 작업 그룹에 암호화된 결과 경로와 스캔 한도를 설정합니다. 조회 역할에 Athena 실행/결과 조회, Glue 메타데이터 읽기, S3 데이터 읽기·결과 쓰기 권한을 줍니다. Lake Formation으로 관리하면 해당 DB·테이블 접근 권한도 필요합니다. 결과 재사용을 끈 상태에서 한 배치만 대상으로 위 쿼리를 실행해 실행 ID, 스캔 바이트, 세 지역 값, 결과 객체를 대조합니다. 여러 배치를 함께 저장한다면 배치 열/파티션과 필터를 먼저 추가하세요.</li>
+<li><strong>QuickSight에서 숫자를 다시 읽습니다.</strong> 같은 리전에서 QuickSight 구독과 작성자 권한을 준비합니다. 관리자 설정에서 Athena와 필요한 S3 버킷(쿼리 결과 포함)에 서비스 역할의 접근을 허용합니다. KMS/Lake Formation 사용 시 그 역할의 권한도 확인합니다. Athena 데이터 소스에서 작업 그룹·카탈로그·DB를 고르고 위 SQL을 사용자 지정 SQL 데이터 세트로 등록합니다. 직접 쿼리를 쓰거나 SPICE로 가져온 뒤 수집 성공 시각을 확인합니다. 분석 화면에서 <code>region</code>을 축으로, <code>sum(revenue_krw)</code>를 막대 값으로 두고 표에는 <code>sum(orders)</code>와 <code>sum(revenue_krw)</code>를 표시합니다. 이미 지역별로 묶은 행을 다시 <code>count</code>하면 지역마다 주문이 한 건으로 보입니다. 같은 배치 필터에서 5건·75,000원인지 확인한 뒤에만 대시보드를 승인된 독자에게 공유합니다.</li>
+</ol>
+<p>AWS에서는 Glue 작업 실행, Athena 스캔, S3 저장, QuickSight 사용자와 SPICE에 비용이 생길 수 있습니다. 시험 뒤에는 공유를 해제하고 대시보드·분석·데이터 세트·작업·테이블·결과 파일을 정리하되, 보존 대상 원본은 정책대로 둡니다. 이 HTML은 QuickSight 화면 캡처가 아니며 이번 로컬 실행으로 AWS 권한, 요금, 대시보드 새로 고침까지 확인한 것은 아닙니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 <code>127.0.0.1:4566</code> 포트 포워딩을 열어 두세요. 아래 <a href="labs/series/76-lake-to-dashboard.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장합니다. 실제 AWS 계정이나 키는 쓰지 않습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 76-lake-to-dashboard.py
+</span></span></code></pre></div><p>실행한 폴더에 <code>76-sales-dashboard.html</code>이 생깁니다. 이미 같은 이름의 다른 파일이 있으면 덮어쓰지 않습니다. 빈 폴더에서 다시 실행하세요.</p>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/76-lake-to-dashboard.txt">호출 전 한국 시각을 포함한 전체 실행 기록</a>입니다. 아래는 같은 실행의 판정 줄입니다. 실행별 이름과 시간은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-12 04:02:35 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: [2026-12-12 04:02:35 KST] raw sha256 (ingest = after ETL): eb291a06153de114f9d304cba1f068d7c39ec435c48c2203a2effb7882f4895a
+</span></span><span style="display:flex;"><span>RESULT: [2026-12-12 04:02:35 KST] raw invoice control = [(&#39;서울&#39;, 2, 39000), (&#39;부산&#39;, 2, 27000), (&#39;대전&#39;, 1, 9000)] ; SQLite = [(&#39;서울&#39;, 2, 39000), (&#39;부산&#39;, 2, 27000), (&#39;대전&#39;, 1, 9000)] ; HTML orders/KRW = [5, 75000]
+</span></span><span style="display:flex;"><span>RESULT: [2026-12-12 04:02:35 KST] HTML 76-sales-dashboard.html
+</span></span><span style="display:flex;"><span>PASS: [2026-12-12 04:02:35 KST] raw invoice ledger, SQL groups and visible HTML rows/total match for the same batch
+</span></span><span style="display:flex;"><span>CLEAN: [2026-12-12 04:02:35 KST] bucket (including dashboard and query output), catalog table/database and workgroup absent
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>76-lake-to-dashboard.py</strong> · 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/76-lake-to-dashboard.py" download="76-lake-to-dashboard.py">76-lake-to-dashboard.py 다운로드</a></p>
+<pre tabindex="0" aria-label="76-lake-to-dashboard.py 전체 코드"><code data-script="series/76-lake-to-dashboard.py">&#34;&#34;&#34;Lab 76: turn one synthetic sales batch into a verified, offline HTML report.&#34;&#34;&#34;
+import csv
+import hashlib
+import io
+import json
+import sqlite3
+import time
+import xml.etree.ElementTree as ET
+from collections import Counter
+from contextlib import ExitStack, closing
+from html import escape
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from botocore.exceptions import ClientError
+from floci_lab import begin, check, client, clock, missing
+
+RAW = &#39;&#39;&#39;order_id,region,qty,unit_krw
+A101,서울,2,12000
+A102,부산,1,18000
+A103,서울,3,5000
+A104,대전,1,9000
+A105,부산,2,4500
+A102,부산,1,18000
+A106,대전,-1,7000
+&#39;&#39;&#39;.encode()
+COLUMNS = [(&#39;order_id&#39;, &#39;string&#39;), (&#39;region&#39;, &#39;string&#39;), (&#39;revenue_krw&#39;, &#39;bigint&#39;)]
+SQL = (&#39;SELECT region, COUNT(*) AS orders, SUM(revenue_krw) AS revenue_krw &#39;
+       &#39;FROM sales GROUP BY region ORDER BY revenue_krw DESC, region&#39;)
+REPORT = &#39;76-sales-dashboard.html&#39;
+
+
+def read(s3, bucket, key):
+    with closing(s3.get_object(Bucket=bucket, Key=key)[&#39;Body&#39;]) as body:
+        return body.read()
+
+
+def jsonl(rows):
+    return &#39;&#39;.join(json.dumps(row, ensure_ascii=False) &#43; &#39;\n&#39; for row in rows).encode()
+
+
+def records(data):
+    return [json.loads(line) for line in data.splitlines()]
+
+
+def clean_rows(raw):
+    reader = csv.DictReader(io.StringIO(raw.decode()))
+    check(reader.fieldnames == [&#39;order_id&#39;, &#39;region&#39;, &#39;qty&#39;, &#39;unit_krw&#39;], &#39;raw header mismatch&#39;)
+    accepted, excluded = {}, []
+    for row in reader:
+        order = row[&#39;order_id&#39;]
+        try:
+            qty, price = int(row[&#39;qty&#39;]), int(row[&#39;unit_krw&#39;])
+            if not order or not row[&#39;region&#39;] or None in row:
+                reason = &#39;invalid_fields&#39;
+            elif qty &lt;= 0 or price &lt;= 0:
+                reason = &#39;nonpositive_sale&#39;
+            elif order in accepted:
+                reason = &#39;duplicate&#39; if accepted[order] == dict(row, qty=qty, unit_krw=price) else &#39;conflicting_id&#39;
+            else:
+                accepted[order] = dict(row, qty=qty, unit_krw=price)
+                continue
+        except (ValueError, TypeError):
+            reason = &#39;invalid_number&#39;
+        excluded.append({&#39;line&#39;: reader.line_num, &#39;reason&#39;: reason, &#39;record&#39;: row})
+    return list(accepted.values()), excluded
+
+
+def raw_control(raw):
+    # shortcut: fixed invoice IDs for this batch; use a settlement ledger for live sales.
+    source = list(csv.DictReader(io.StringIO(raw.decode())))
+    invoices = {r[&#39;order_id&#39;]: r for r in reversed(source)}
+    counts, won = Counter(), Counter()
+    for order in (&#39;A101&#39;, &#39;A102&#39;, &#39;A103&#39;, &#39;A104&#39;, &#39;A105&#39;):
+        r = invoices[order]
+        counts[r[&#39;region&#39;]] &#43;= 1
+        won[r[&#39;region&#39;]] &#43;= int(r[&#39;qty&#39;]) * int(r[&#39;unit_krw&#39;])
+    return sorted(((k, counts[k], v) for k, v in won.items()), key=lambda x: (-x[2], x[0]))
+
+
+def athena_rows(athena, group, db, output, expected):
+    print(clock(), &#39;StartQueryExecution&#39;, db, SQL, flush=True)
+    qid = athena.start_query_execution(QueryString=SQL, QueryExecutionContext={&#39;Database&#39;: db},
+                                       ResultConfiguration={&#39;OutputLocation&#39;: output}, WorkGroup=group)[&#39;QueryExecutionId&#39;]
+    print(clock(), &#39;Athena&#39;, qid, db, SQL)
+    for _ in range(40):
+        query = athena.get_query_execution(QueryExecutionId=qid)[&#39;QueryExecution&#39;]
+        state = query[&#39;Status&#39;][&#39;State&#39;]
+        if state not in (&#39;QUEUED&#39;, &#39;RUNNING&#39;):
+            break
+        time.sleep(0.25)
+    else:
+        athena.stop_query_execution(QueryExecutionId=qid)
+        raise RuntimeError(&#39;Athena timed out; cancellation requested&#39;)
+    scanned = query.get(&#39;Statistics&#39;, {}).get(&#39;DataScannedInBytes&#39;)
+    print(clock(), &#39;Athena state:&#39;, state, &#39;DataScannedInBytes:&#39;, scanned, query[&#39;Status&#39;].get(&#39;StateChangeReason&#39;, &#39;&#39;))
+    if state == &#39;FAILED&#39; and not scanned:
+        return None
+    check(state == &#39;SUCCEEDED&#39;, &#39;Athena query did not finish successfully&#39;)
+    page = athena.get_query_results(QueryExecutionId=qid)
+    result = page[&#39;ResultSet&#39;]
+    cells = [[c.get(&#39;VarCharValue&#39;) for c in row[&#39;Data&#39;]] for row in result.get(&#39;Rows&#39;, [])]
+    print(clock(), &#39;Athena result rows (including header):&#39;, cells)
+    if not scanned:
+        return None
+    check(not page.get(&#39;NextToken&#39;) and cells and cells[0] == [&#39;region&#39;, &#39;orders&#39;, &#39;revenue_krw&#39;], &#39;unexpected Athena result schema&#39;)
+    rows = [(region, int(n), int(won)) for region, n, won in cells[1:]]
+    check(rows == expected, &#39;nonzero Athena scan disagrees with raw invoices; refusing fallback&#39;)
+    return rows
+
+
+def sqlite_rows(s3, bucket, prefix, columns):
+    types = {&#39;string&#39;: &#39;TEXT&#39;, &#39;bigint&#39;: &#39;INTEGER&#39;}
+    fields = &#39;, &#39;.join(name &#43; &#39; &#39; &#43; types[t] &#43; &#39; NOT NULL&#39; for name, t in columns)
+    with closing(sqlite3.connect(&#39;:memory:&#39;)) as db:
+        db.execute(&#39;CREATE TABLE sales (&#39; &#43; fields &#43; &#39;, PRIMARY KEY(order_id))&#39;)
+        for page in s3.get_paginator(&#39;list_objects_v2&#39;).paginate(Bucket=bucket, Prefix=prefix):
+            for obj in page.get(&#39;Contents&#39;, []):
+                data = read(s3, bucket, obj[&#39;Key&#39;])
+                rows = records(data)
+                db.executemany(&#39;INSERT INTO sales VALUES (?,?,?)&#39;,
+                               ([r[name] for name, _ in columns] for r in rows))
+                print(clock(), &#39;SQLite read&#39;, &#39;s3://&#39; &#43; bucket &#43; &#39;/&#39; &#43; obj[&#39;Key&#39;], len(data), &#39;bytes;&#39;, len(rows), &#39;rows&#39;)
+        return db.execute(SQL).fetchall()
+
+
+def dashboard(rows, digest, engine, raw_n, reasons):
+    maximum = max(won for _, _, won in rows)
+    body = &#39;&#39;.join(f&#39;&lt;tr&gt;&lt;th scope=&#34;row&#34;&gt;{escape(region)}&lt;/th&gt;&lt;td class=&#34;plot&#34;&gt;&lt;i style=&#34;width:{100*won/maximum:.2f}%&#34;&gt;&lt;/i&gt;&lt;/td&gt;&#39;
+                   f&#39;&lt;td&gt;{n}&lt;/td&gt;&lt;td&gt;{won:,}&lt;/td&gt;&lt;/tr&gt;&#39; for region, n, won in rows)
+    n, total = sum(r[1] for r in rows), sum(r[2] for r in rows)
+    return f&#39;&#39;&#39;&lt;!DOCTYPE html&gt;
+&lt;html lang=&#34;ko&#34;&gt;&lt;head&gt;&lt;meta charset=&#34;utf-8&#34;/&gt;&lt;meta name=&#34;viewport&#34; content=&#34;width=device-width, initial-scale=1&#34;/&gt;
+&lt;title&gt;지역별 매출 | Floci 실습 76&lt;/title&gt;&lt;style&gt;
+*{{box-sizing:border-box}}body{{margin:0;color:#17344a;background:#f1f6f8;font:1rem/1.6 &#39;Apple SD Gothic Neo&#39;,&#39;Malgun Gothic&#39;,sans-serif}}
+main{{max-width:50rem;margin:5vh auto;background:white;padding:clamp(1rem,4vw,3rem)}}h1{{line-height:1.2}}table{{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}}
+caption{{text-align:left;font-weight:bold;padding:1rem 0 .5rem}}td,th{{text-align:right;padding:.7rem .3rem;border-bottom:1px solid #c4d3d9}}
+th:first-child{{text-align:left}}.plot{{width:42%;padding-right:4%}}.plot i{{display:block;height:1rem;background:#00777b;border-radius:0 .25rem .25rem 0}}
+tfoot{{font-weight:bold;background:#e7f2f3}}footer{{margin-top:2rem;font-size:.9rem}}code{{overflow-wrap:anywhere}}@media(max-width:30rem){{.plot{{width:25%}}}}
+&lt;/style&gt;&lt;/head&gt;&lt;body&gt;&lt;main&gt;&lt;h1&gt;지역별 매출&lt;/h1&gt;&lt;p&gt;합성 주문 원본 {raw_n}행 중 중복 {reasons[&#39;duplicate&#39;]}행과 수량 오류 {reasons[&#39;nonpositive_sale&#39;]}행을 빼고 집계했습니다.&lt;/p&gt;
+&lt;table&gt;&lt;caption&gt;매출이 높은 지역부터 (단위: 원)&lt;/caption&gt;&lt;thead&gt;&lt;tr&gt;&lt;th scope=&#34;col&#34;&gt;지역&lt;/th&gt;&lt;th scope=&#34;col&#34;&gt;매출 비교&lt;/th&gt;&lt;th scope=&#34;col&#34;&gt;주문(건)&lt;/th&gt;&lt;th scope=&#34;col&#34;&gt;매출(원)&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody&gt;{body}&lt;/tbody&gt;&lt;tfoot&gt;&lt;tr&gt;&lt;th scope=&#34;row&#34; colspan=&#34;2&#34;&gt;합계&lt;/th&gt;&lt;td&gt;{n}&lt;/td&gt;&lt;td&gt;{total:,}&lt;/td&gt;&lt;/tr&gt;&lt;/tfoot&gt;&lt;/table&gt;
+&lt;footer&gt;Floci 실습 76 · 집계 엔진: {escape(engine)}&lt;br/&gt;원본 배치 SHA-256: &lt;code&gt;{digest}&lt;/code&gt;&lt;/footer&gt;&lt;/main&gt;&lt;/body&gt;&lt;/html&gt;
+&#39;&#39;&#39;.encode()
+
+
+def verify_html(data, expected, digest):
+    root = ET.fromstring(data)
+    check(root.findtext(&#39;.//code&#39;) == digest, &#39;HTML batch mismatch&#39;)
+    rows = [(r[0].text, int(r[2].text), int(r[3].text.replace(&#39;,&#39;, &#39;&#39;))) for r in root.findall(&#39;.//tbody/tr&#39;)]
+    footer = [int(c.text.replace(&#39;,&#39;, &#39;&#39;)) for c in root.findall(&#39;.//tfoot/tr/td&#39;)]
+    check(rows == expected and footer == [sum(r[1] for r in rows), sum(r[2] for r in rows)], &#39;visible HTML differs from SQL&#39;)
+    return footer
+
+
+def drop_bucket(s3, bucket):
+    for page in s3.get_paginator(&#39;list_objects_v2&#39;).paginate(Bucket=bucket):
+        for obj in page.get(&#39;Contents&#39;, []):
+            s3.delete_object(Bucket=bucket, Key=obj[&#39;Key&#39;])
+    s3.delete_bucket(Bucket=bucket)
+    missing(s3.head_bucket, {&#39;404&#39;, &#39;NoSuchBucket&#39;}, Bucket=bucket)
+
+
+def main():
+    bucket = begin() &#43; &#39;-lake76&#39;
+    db = bucket.replace(&#39;-&#39;, &#39;_&#39;)
+    s3, glue, athena = (client(s) for s in (&#39;s3&#39;, &#39;glue&#39;, &#39;athena&#39;))
+    digest = hashlib.sha256(RAW).hexdigest()
+    raw_key = &#39;raw/&#39; &#43; digest &#43; &#39;.csv&#39;
+    location, output = (f&#39;s3://{bucket}/{p}/&#39; for p in (&#39;curated&#39;, &#39;athena&#39;))
+    with ExitStack() as clean:
+        missing(s3.head_bucket, {&#39;404&#39;, &#39;NoSuchBucket&#39;}, Bucket=bucket)
+        s3.create_bucket(Bucket=bucket)
+        clean.callback(drop_bucket, s3, bucket)
+        print(clock(), &#39;Upload raw CSV, reject a conditional overwrite, then read it back&#39;)
+        s3.put_object(Bucket=bucket, Key=raw_key, Body=RAW, IfNoneMatch=&#39;*&#39;)
+        missing(s3.put_object, {&#39;PreconditionFailed&#39;, &#39;412&#39;}, Bucket=bucket, Key=raw_key, Body=b&#39;replacement&#39;, IfNoneMatch=&#39;*&#39;)
+        raw = read(s3, bucket, raw_key)
+        check(hashlib.sha256(raw).hexdigest() == digest, &#39;ingest altered raw bytes&#39;)
+        expected = raw_control(raw)
+        print(clock(), &#39;Transform accepted invoices and write the exclusion ledger&#39;)
+        good, excluded = clean_rows(raw)
+        for key, data in [(&#39;processed/orders.jsonl&#39;, good), (&#39;rejects/audit.jsonl&#39;, excluded)]:
+            s3.put_object(Bucket=bucket, Key=key, Body=jsonl(data))
+        orders = records(read(s3, bucket, &#39;processed/orders.jsonl&#39;))
+        audit = records(read(s3, bucket, &#39;rejects/audit.jsonl&#39;))
+        raw_n = len(raw.splitlines()) - 1
+        check([(r[&#39;line&#39;], r[&#39;record&#39;][&#39;order_id&#39;], r[&#39;reason&#39;]) for r in audit] ==
+              [(7, &#39;A102&#39;, &#39;duplicate&#39;), (8, &#39;A106&#39;, &#39;nonpositive_sale&#39;)], &#39;unexpected exclusion ledger&#39;)
+        reasons = Counter(r[&#39;reason&#39;] for r in audit)
+        check(raw_n == len(orders) &#43; len(audit) and len(orders) == 5, &#39;unreconciled input rows&#39;)
+        print(clock(), &#39;ETL:&#39;, raw_n, &#39;raw;&#39;, len(orders), &#39;processed;&#39;, [(r[&#39;record&#39;][&#39;order_id&#39;], r[&#39;reason&#39;]) for r in audit])
+        facts = [dict(order_id=r[&#39;order_id&#39;], region=r[&#39;region&#39;], revenue_krw=r[&#39;qty&#39;]*r[&#39;unit_krw&#39;]) for r in orders]
+        s3.put_object(Bucket=bucket, Key=&#39;curated/sales.jsonl&#39;, Body=jsonl(facts))
+
+        print(clock(), &#39;Register curated/ in Glue before reading the table location&#39;)
+        glue.create_database(DatabaseInput={&#39;Name&#39;: db})
+        clean.callback(glue.delete_database, Name=db)
+        glue.create_table(DatabaseName=db, TableInput={&#39;Name&#39;: &#39;sales&#39;, &#39;TableType&#39;: &#39;EXTERNAL_TABLE&#39;,
+            &#39;Parameters&#39;: {&#39;classification&#39;: &#39;json&#39;, &#39;EXTERNAL&#39;: &#39;TRUE&#39;}, &#39;PartitionKeys&#39;: [], &#39;StorageDescriptor&#39;: {
+            &#39;Location&#39;: location, &#39;Columns&#39;: [{&#39;Name&#39;: n, &#39;Type&#39;: t} for n, t in COLUMNS],
+            &#39;InputFormat&#39;: &#39;org.apache.hadoop.mapred.TextInputFormat&#39;,
+            &#39;OutputFormat&#39;: &#39;org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat&#39;,
+            &#39;SerdeInfo&#39;: {&#39;SerializationLibrary&#39;: &#39;org.openx.data.jsonserde.JsonSerDe&#39;}}})
+        clean.callback(glue.delete_table, DatabaseName=db, Name=&#39;sales&#39;)
+        desc = glue.get_table(DatabaseName=db, Name=&#39;sales&#39;)[&#39;Table&#39;][&#39;StorageDescriptor&#39;]
+        columns = [(c[&#39;Name&#39;], c[&#39;Type&#39;]) for c in desc[&#39;Columns&#39;]]
+        uri = urlsplit(desc[&#39;Location&#39;])
+        check(desc[&#39;Location&#39;] == location and columns == COLUMNS, &#39;unexpected catalog location/schema&#39;)
+        print(clock(), &#39;Glue&#39;, db &#43; &#39;.sales&#39;, columns, desc[&#39;Location&#39;])
+
+        athena.create_work_group(Name=bucket, Configuration={&#39;EnforceWorkGroupConfiguration&#39;: True, &#39;ResultConfiguration&#39;: {&#39;OutputLocation&#39;: output}})
+        clean.callback(athena.delete_work_group, WorkGroup=bucket, RecursiveDeleteOption=True)
+        try:
+            rows = athena_rows(athena, bucket, db, output, expected)
+        except ClientError as exc:
+            if exc.response[&#39;Error&#39;][&#39;Code&#39;] not in (&#39;NotImplemented&#39;, &#39;NotImplementedException&#39;, &#39;UnsupportedOperationException&#39;):
+                raise
+            print(clock(), &#39;Athena:&#39;, exc.response[&#39;Error&#39;])
+            rows = None
+        engine = &#39;Athena&#39;
+        if rows is None:
+            engine = &#39;SQLite&#39;
+            print(clock(), &#39;Athena scan not demonstrated; executing SQL in SQLite&#39;)
+            rows = sqlite_rows(s3, uri.netloc, uri.path.lstrip(&#39;/&#39;), columns)
+        check(rows == expected, &#39;SQL groups differ from raw invoice control&#39;)
+        print(clock(), &#39;Render chart; read S3 HTML back and verify the visible table cells&#39;)
+        html = dashboard(rows, digest, engine, raw_n, reasons)
+        key = &#39;dashboard/&#39; &#43; REPORT
+        s3.put_object(Bucket=bucket, Key=key, Body=html, ContentType=&#39;text/html; charset=utf-8&#39;)
+        saved = read(s3, bucket, key)
+        check(saved == html, &#39;dashboard object mismatch&#39;)
+        footer = verify_html(saved, rows, digest)
+        final_digest = hashlib.sha256(read(s3, bucket, raw_key)).hexdigest()
+        check(final_digest == digest, &#39;raw changed during ETL&#39;)
+        print(&#39;RESULT:&#39;, clock(), &#39;raw sha256 (ingest = after ETL):&#39;, final_digest)
+        print(&#39;RESULT:&#39;, clock(), &#39;raw invoice control =&#39;, expected, &#39;;&#39;, engine, &#39;=&#39;, rows, &#39;; HTML orders/KRW =&#39;, footer)
+    missing(glue.get_database, {&#39;EntityNotFoundException&#39;}, Name=db)
+    missing(glue.get_table, {&#39;EntityNotFoundException&#39;}, DatabaseName=db, Name=&#39;sales&#39;)
+    missing(athena.get_work_group, {&#39;InvalidRequestException&#39;, &#39;ResourceNotFoundException&#39;}, WorkGroup=bucket)
+
+    path = Path(REPORT).absolute()
+    try:
+        with path.open(&#39;xb&#39;) as f:
+            f.write(saved)
+    except FileExistsError:
+        check(path.is_file() and path.read_bytes() == saved, &#39;different local report exists; run in an empty directory&#39;)
+    check(path.read_bytes() == saved, &#39;saved file differs from S3 dashboard&#39;)
+    print(&#39;RESULT:&#39;, clock(), &#39;HTML&#39;, path.name)
+    print(&#39;PASS:&#39;, clock(), &#39;raw invoice ledger, SQL groups and visible HTML rows/total match for the same batch&#39;)
+    print(&#39;CLEAN:&#39;, clock(), &#39;bucket (including dashboard and query output), catalog table/database and workgroup absent&#39;)
+
+
+if __name__ == &#39;__main__&#39;:
+    main()
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · 로컬 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">어떤 바이트를 읽었나</a></li>
+    <li><a href="#reconcile">원본 주문과 집계값 대조</a></li>
+    <li><a href="#aws">실제 AWS에서 옮기는 순서</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

@@ -13,6 +13,7 @@ url: /labs/
 |---|---|
 | 고가용성 웹·커머스 | [74 · 캐시를 거친 주문과 DB 장애 중 재시도]({{< relref "lab-74-ha-checkout.md" >}}) |
 | 이벤트 기반 서버리스 | [75 · S3 주문에서 SQS 자동 소비·영수증·실패 재처리까지]({{< relref "lab-75-serverless-orders.md" >}}) |
+| 데이터 분석·BI | [76 · 주문 원본에서 지역별 매출 대시보드까지]({{< relref "lab-76-lake-to-dashboard.md" >}}) |
 
 ## 아키텍처 패턴 바로가기 {#architecture-patterns}
 

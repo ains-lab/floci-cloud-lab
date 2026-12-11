@@ -1,0 +1,30 @@
+[2026-12-12 04:02:35 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-dc3ab19e9e1e
+[2026-12-12 04:02:35 KST] head_bucket {"Bucket": "photo-dc3ab19e9e1e-lake76"}
+observed: 404
+[2026-12-12 04:02:35 KST] Upload raw CSV, reject a conditional overwrite, then read it back
+[2026-12-12 04:02:35 KST] put_object {"Bucket": "photo-dc3ab19e9e1e-lake76", "Key": "raw/eb291a06153de114f9d304cba1f068d7c39ec435c48c2203a2effb7882f4895a.csv", "Body": "b'replacement'", "IfNoneMatch": "*"}
+observed: PreconditionFailed
+[2026-12-12 04:02:35 KST] Transform accepted invoices and write the exclusion ledger
+[2026-12-12 04:02:35 KST] ETL: 7 raw; 5 processed; [('A102', 'duplicate'), ('A106', 'nonpositive_sale')]
+[2026-12-12 04:02:35 KST] Register curated/ in Glue before reading the table location
+[2026-12-12 04:02:35 KST] Glue photo_dc3ab19e9e1e_lake76.sales [('order_id', 'string'), ('region', 'string'), ('revenue_krw', 'bigint')] s3://photo-dc3ab19e9e1e-lake76/curated/
+[2026-12-12 04:02:35 KST] StartQueryExecution photo_dc3ab19e9e1e_lake76 SELECT region, COUNT(*) AS orders, SUM(revenue_krw) AS revenue_krw FROM sales GROUP BY region ORDER BY revenue_krw DESC, region
+[2026-12-12 04:02:35 KST] Athena 30afb0d7-605d-4ba1-8aa6-3a0de6a85bf6 photo_dc3ab19e9e1e_lake76 SELECT region, COUNT(*) AS orders, SUM(revenue_krw) AS revenue_krw FROM sales GROUP BY region ORDER BY revenue_krw DESC, region
+[2026-12-12 04:02:35 KST] Athena state: FAILED DataScannedInBytes: 0 io.floci.aws.core.common.docker.DockerUnavailableException: Docker daemon is unreachable: 3 consecutive Docker call attempts failed at the transport and it has not answered a ping since (last failure: java.net.SocketException: No such file or directory)
+[2026-12-12 04:02:35 KST] Athena scan not demonstrated; executing SQL in SQLite
+[2026-12-12 04:02:35 KST] SQLite read s3://photo-dc3ab19e9e1e-lake76/curated/sales.jsonl 313 bytes; 5 rows
+[2026-12-12 04:02:35 KST] Render chart; read S3 HTML back and verify the visible table cells
+RESULT: [2026-12-12 04:02:35 KST] raw sha256 (ingest = after ETL): eb291a06153de114f9d304cba1f068d7c39ec435c48c2203a2effb7882f4895a
+RESULT: [2026-12-12 04:02:35 KST] raw invoice control = [('서울', 2, 39000), ('부산', 2, 27000), ('대전', 1, 9000)] ; SQLite = [('서울', 2, 39000), ('부산', 2, 27000), ('대전', 1, 9000)] ; HTML orders/KRW = [5, 75000]
+[2026-12-12 04:02:35 KST] head_bucket {"Bucket": "photo-dc3ab19e9e1e-lake76"}
+observed: 404
+[2026-12-12 04:02:35 KST] get_database {"Name": "photo_dc3ab19e9e1e_lake76"}
+observed: EntityNotFoundException
+[2026-12-12 04:02:35 KST] get_table {"DatabaseName": "photo_dc3ab19e9e1e_lake76", "Name": "sales"}
+observed: EntityNotFoundException
+[2026-12-12 04:02:35 KST] get_work_group {"WorkGroup": "photo-dc3ab19e9e1e-lake76"}
+observed: InvalidRequestException
+RESULT: [2026-12-12 04:02:35 KST] HTML 76-sales-dashboard.html
+PASS: [2026-12-12 04:02:35 KST] raw invoice ledger, SQL groups and visible HTML rows/total match for the same batch
+CLEAN: [2026-12-12 04:02:35 KST] bucket (including dashboard and query output), catalog table/database and workgroup absent
