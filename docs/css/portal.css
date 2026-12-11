@@ -8,7 +8,10 @@
 .lab-script pre { max-width:100%; overflow-x:auto; white-space:pre; }
 .category-entry { grid-template-columns:100px minmax(0,1fr) 44px; }
 .lab-list { padding-inline-start:0; list-style:none; }
-.lab-list h2 { font-size:clamp(1.06rem,2vw,1.25rem); letter-spacing:-.025em; margin:0 0 8px; }
+.lab-list h2 { font-size:clamp(1.06rem,2vw,1.25rem); letter-spacing:-.025em; margin:0 0 .875rem; }
+#pattern-directory { margin-block-start:3rem; }
+#pattern-directory > h2 { margin-block:3rem 1.25rem; padding-block-start:1rem; border-block-start:1px solid var(--line); }
+#pattern-directory > h3 { margin-block:2rem 1rem; }
 .lab-list h2 a { text-decoration:none; }
 .lab-list h2 a:hover { text-decoration:underline; }
 .category-select { display:block; margin:10px 0; }
