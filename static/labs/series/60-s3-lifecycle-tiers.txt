@@ -1,0 +1,20 @@
+[2026-12-11 21:53:06 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-c2093e469617
+[2026-12-11 21:53:06 KST] create_bucket {"Bucket": "photo-c2093e469617"}
+observed: putting 262144 synthetic bytes at archive/report
+observed: putting 262144 synthetic bytes at live/report
+[2026-12-11 21:53:06 KST] get_bucket_lifecycle_configuration {"Bucket": "photo-c2093e469617"}
+observed: NoSuchLifecycleConfiguration
+[2026-12-11 21:53:06 KST] put_bucket_lifecycle_configuration {"Bucket": "photo-c2093e469617", "LifecycleConfiguration": {"Rules": [{"ID": "tier-archive-only", "Status": "Enabled", "Filter": {"Prefix": "archive/"}, "Transitions": [{"Days": 30, "StorageClass": "STANDARD_IA"}, {"Days": 365, "StorageClass": "GLACIER"}]}]}}
+[2026-12-11 21:53:06 KST] get_bucket_lifecycle_configuration {"Bucket": "photo-c2093e469617"}
+[2026-12-11 21:53:06 KST] list_objects_v2 {"Bucket": "photo-c2093e469617", "Prefix": "archive/"}
+[2026-12-11 21:53:06 KST] head_object {"Bucket": "photo-c2093e469617", "Key": "archive/report"}
+[2026-12-11 21:53:06 KST] head_object {"Bucket": "photo-c2093e469617", "Key": "live/report"}
+RESULT: prefix selects ['archive/report'] ; stored transitions [{'Days': 30, 'StorageClass': 'STANDARD_IA'}, {'Days': 365, 'StorageClass': 'GLACIER'}] ; current classes ['STANDARD', 'STANDARD']
+PASS: rule saved for archive/ only; neither new object transitioned at configuration time
+[2026-12-11 21:53:06 KST] delete_object {"Bucket": "photo-c2093e469617", "Key": "live/report"}
+[2026-12-11 21:53:06 KST] delete_object {"Bucket": "photo-c2093e469617", "Key": "archive/report"}
+[2026-12-11 21:53:06 KST] delete_bucket {"Bucket": "photo-c2093e469617"}
+[2026-12-11 21:53:06 KST] head_bucket {"Bucket": "photo-c2093e469617"}
+observed: 404
+CLEAN: objects removed and bucket absent
