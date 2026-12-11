@@ -57,3 +57,4 @@ url: /labs/
 |---|---|
 | 장치의 상태 동기화 | [53 · IoT 섀도: 서버에서 바꾼 수집 주기를 장치도 적용했을까?]({{< relref "lab-53-iot-shadow.md" >}}) |
 | 데이터 품질 격리 | [54 · 데이터 품질: 잘못된 주문 한 줄 때문에 전부 버려야 할까?]({{< relref "lab-54-lake-quarantine.md" >}}) |
+| 공유 파일 갱신 | [55 · S3 조건부 쓰기: 공유 파일에서 다른 편집자의 변경 지키기]({{< relref "lab-55-s3-conditional-write.md" >}}) |

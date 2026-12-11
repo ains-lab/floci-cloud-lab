@@ -1,0 +1,27 @@
+[2026-12-11 13:22:20 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e48fe2cf2b2d
+[2026-12-11 13:22:20 KST] create_bucket {"Bucket": "photo-e48fe2cf2b2d"}
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt", "Body": "b'base'"}
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt"}
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt"}
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt", "Body": "b'base+A'"}
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt", "Body": "b'base+B'"}
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt"}
+RESULT: unguarded stale write accepted; stored base+B
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt", "Body": "b'base'"}
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt"}
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt"}
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt", "Body": "b'base+A'", "IfMatch": "\"593616de15330c0fb2d55e55410bf994\""}
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt", "Body": "b'base+B'", "IfMatch": "\"593616de15330c0fb2d55e55410bf994\""}
+observed: stale write returned HTTP 412
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt"}
+[2026-12-11 13:22:20 KST] put_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt", "Body": "b'base+A+B'", "IfMatch": "\"0f414c1cd978eb6300a066b866e714e4\""}
+[2026-12-11 13:22:20 KST] get_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt"}
+RESULT: guarded stale write rejected; read/merge/retry stored base+A+B
+PASS: final bytes checked for the control and the guarded object
+[2026-12-11 13:22:20 KST] delete_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "guarded.txt"}
+[2026-12-11 13:22:20 KST] delete_object {"Bucket": "photo-e48fe2cf2b2d", "Key": "control.txt"}
+[2026-12-11 13:22:20 KST] delete_bucket {"Bucket": "photo-e48fe2cf2b2d"}
+[2026-12-11 13:22:20 KST] head_bucket {"Bucket": "photo-e48fe2cf2b2d"}
+observed: 404
+CLEAN: both objects and the disposable bucket removed
