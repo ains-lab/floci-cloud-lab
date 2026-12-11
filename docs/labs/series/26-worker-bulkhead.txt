@@ -1,0 +1,22 @@
+[2026-12-11 11:34:26 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e01c2c210d66
+[2026-12-11 11:34:26 KST] create_queue {"QueueName": "photo-e01c2c210d66-preview"}
+[2026-12-11 11:34:26 KST] create_queue {"QueueName": "photo-e01c2c210d66-export"}
+[2026-12-11 11:34:26 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "MessageBody": "export-1"}
+[2026-12-11 11:34:26 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "MessageBody": "export-2"}
+[2026-12-11 11:34:26 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "MessageBody": "export-3"}
+[2026-12-11 11:34:26 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-preview", "MessageBody": "preview-1"}
+[2026-12-11 11:34:26 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-preview", "WaitTimeSeconds": 2, "MaxNumberOfMessages": 1}
+[2026-12-11 11:34:26 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-preview", "ReceiptHandle": "<handle>"}
+RESULT: preview-1 acknowledged before starting the export consumer
+[2026-12-11 11:34:26 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "WaitTimeSeconds": 2, "MaxNumberOfMessages": 1}
+[2026-12-11 11:34:26 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:34:26 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "WaitTimeSeconds": 2, "MaxNumberOfMessages": 1}
+[2026-12-11 11:34:26 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:34:26 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "WaitTimeSeconds": 2, "MaxNumberOfMessages": 1}
+[2026-12-11 11:34:26 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export", "ReceiptHandle": "<handle>"}
+PASS: all three export jobs remained available on the other lane
+[2026-12-11 11:34:26 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-export"}
+[2026-12-11 11:34:26 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e01c2c210d66-preview"}
+[2026-12-11 11:34:26 KST] list_queues {"QueueNamePrefix": "photo-e01c2c210d66"}
+CLEAN: both queues absent

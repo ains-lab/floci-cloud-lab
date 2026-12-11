@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="느린 내보내기 요청이 밀려도 미리보기 전용 작업자가 자기 큐에서 일을 끝낼 수 있도록 통로를 둘로 나눕니다."><title>실습 26 · 미리보기 작업을 일괄 내보내기 적체에서 분리하기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 26 · 미리보기 작업을 일괄 내보내기 적체에서 분리하기</p><h1>실습 26 · 미리보기 작업을 일괄 내보내기 적체에서 분리하기</h1><p class="article-description">느린 내보내기 요청이 밀려도 미리보기 전용 작업자가 자기 큐에서 일을 끝낼 수 있도록 통로를 둘로 나눕니다.</p></header><div class="article-content"><p>느린 내보내기 요청이 밀려도 미리보기 전용 작업자가 자기 큐에서 일을 끝낼 수 있도록 통로를 둘로 나눕니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<ol>
+<li>라우터가 내보내기 요청 세 건은 일괄 처리 큐, 미리보기 한 건은 전용 큐로 보냅니다.</li>
+<li>내보내기 소비자는 실행하지 않고 미리보기 소비자만 <code>ReceiveMessage</code>와 <code>DeleteMessage</code>를 호출합니다.</li>
+<li>느린 쪽을 나중에 열어 원래 세 작업 ID를 대조합니다. 큐가 비었다는 추측이나 근사 카운트에 의존하지 않습니다.</li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/wellarchitected/latest/reliability-pillar/rel_fault_isolation_use_bulkhead.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/26-worker-bulkhead.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 26-worker-bulkhead.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>26-worker-bulkhead.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/26-worker-bulkhead.py" download="26-worker-bulkhead.py">26-worker-bulkhead.py 다운로드</a></p>
+<pre tabindex="0" aria-label="26-worker-bulkhead.py 전체 코드"><code data-script="series/26-worker-bulkhead.py">from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing
+name = begin(); q=client(&#39;sqs&#39;)
+with ExitStack() as done:
+    lanes={}
+    for lane in (&#39;preview&#39;,&#39;export&#39;):
+        lanes[lane]=call(q.create_queue,QueueName=name&#43;&#39;-&#39;&#43;lane)[&#39;QueueUrl&#39;]
+        done.callback(call,q.delete_queue,QueueUrl=lanes[lane])
+    work=[&#39;export-1&#39;,&#39;export-2&#39;,&#39;export-3&#39;,&#39;preview-1&#39;]
+    for job in work:
+        call(q.send_message,QueueUrl=lanes[job.split(&#39;-&#39;)[0]],MessageBody=job)
+    def consume(lane):
+        m,=call(q.receive_message,QueueUrl=lanes[lane],WaitTimeSeconds=2,MaxNumberOfMessages=1)[&#39;Messages&#39;]
+        call(q.delete_message,QueueUrl=lanes[lane],ReceiptHandle=m[&#39;ReceiptHandle&#39;])
+        return m[&#39;Body&#39;]
+    check(consume(&#39;preview&#39;)==&#39;preview-1&#39;,&#39;preview blocked or misrouted&#39;)
+    print(&#39;RESULT: preview-1 acknowledged before starting the export consumer&#39;)
+    delayed=sorted(consume(&#39;export&#39;) for _ in range(3));check(delayed==work[:3],&#39;exports lost&#39;)
+    print(&#39;PASS: all three export jobs remained available on the other lane&#39;)
+check(not call(q.list_queues, QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;queue remains&#39;)
+print(&#39;CLEAN: both queues absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/26-worker-bulkhead.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 11:34:26 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: preview-1 acknowledged before starting the export consumer
+</span></span><span style="display:flex;"><span>PASS: all three export jobs remained available on the other lane
+</span></span><span style="display:flex;"><span>CLEAN: both queues absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>큐와 소비 경로를 분리한 최소 격리 사례입니다. 전용 워커 CPU·계정별 할당량·리전 장애 격리나 응답시간 SLA를 입증하지 않았습니다.</p>
+<p><strong>이해 확인:</strong> 큐만 두 개 만들고 같은 워커 풀이 일괄 처리에 모든 슬롯을 쓴다면 충분할까요? 아닙니다. 운영에서는 소비 능력과 공유 의존성도 분리해야 합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">sqs</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
