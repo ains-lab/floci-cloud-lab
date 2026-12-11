@@ -1,0 +1,18 @@
+[2026-12-11 11:51:25 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-99ea23c5f929
+[2026-12-11 11:51:25 KST] create_key {"Description": "photo-99ea23c5f929", "KeyUsage": "ENCRYPT_DECRYPT", "KeySpec": "SYMMETRIC_DEFAULT"}
+[2026-12-11 11:51:25 KST] create_bucket {"Bucket": "photo-99ea23c5f929"}
+[2026-12-11 11:51:25 KST] encrypt context=spring; plaintext omitted
+[2026-12-11 11:51:25 KST] put_object; ciphertext omitted
+[2026-12-11 11:51:25 KST] get_object {"Bucket": "photo-99ea23c5f929", "Key": "notes/cover"}
+[2026-12-11 11:51:25 KST] decrypt context=winter; ciphertext omitted
+observed: InvalidCiphertextException
+[2026-12-11 11:51:25 KST] decrypt context=spring; ciphertext omitted
+PASS: same S3 ciphertext rejected with winter context, recovered original with spring context
+[2026-12-11 11:51:25 KST] delete_object {"Bucket": "photo-99ea23c5f929", "Key": "notes/cover"}
+[2026-12-11 11:51:25 KST] delete_bucket {"Bucket": "photo-99ea23c5f929"}
+[2026-12-11 11:51:25 KST] schedule_key_deletion {"KeyId": "478f9183-c101-44d6-a98d-3b738be1e6fa", "PendingWindowInDays": 7}
+[2026-12-11 11:51:25 KST] head_bucket {"Bucket": "photo-99ea23c5f929"}
+observed: 404
+[2026-12-11 11:51:25 KST] describe_key {"KeyId": "478f9183-c101-44d6-a98d-3b738be1e6fa"}
+CLEAN: object and bucket absent; local KMS key scheduled for deletion, not erased
