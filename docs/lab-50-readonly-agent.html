@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="사용자는 자연어로 묻습니다. 모델이 바로 수량을 지어내지 않고 두 조회 도구 중 하나를 고릅니다. 애플리케이션이 도구를 실행하고, 결과를 모델에 돌려준 뒤 종료합니다."><title>실습 50 · 읽기 전용 에이전트: 재고와 영업시간 중 어느 도구를 부를까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 50 · 읽기 전용 에이전트: 재고와 영업시간 중 어느 도구를 부를까?</p><h1>실습 50 · 읽기 전용 에이전트: 재고와 영업시간 중 어느 도구를 부를까?</h1><p class="article-description">사용자는 자연어로 묻습니다. 모델이 바로 수량을 지어내지 않고 두 조회 도구 중 하나를 고릅니다. 애플리케이션이 도구를 실행하고, 결과를 모델에 돌려준 뒤 종료합니다.</p></header><div class="article-content"><p>사용자는 자연어로 묻습니다. 모델이 바로 수량을 지어내지 않고 두 조회 도구 중 하나를 고릅니다. 애플리케이션이 도구를 실행하고, 결과를 모델에 돌려준 뒤 종료합니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>흐름:</strong> 고객의 질문 → 로컬 모델의 행동 선택 → 앱의 허용 목록 → 매장 데이터 조회 → 관측값을 넣은 다음 모델 호출 → 답 또는 중단.</p>
+<ol>
+<li>같은 모델, 같은 도구 목록에 재고 질문과 폐점 시각 질문을 각각 넣습니다. 경로를 질문별 <code>if</code>문으로 정하지 않습니다.</li>
+<li>첫 선택이 <code>stock</code> 또는 <code>hours</code>이면 앱이 해당 매장 레코드만 읽습니다. 모델에 DB 자격이나 임의 쿼리 실행 권한을 주지 않습니다. 도구 결과를 다음 프롬프트에 넣습니다. 가능한 출력은 매번 같습니다. 도구명을 고르면 계속 조회하고 숫자를 고르면 답합니다.</li>
+<li>관측값을 받은 모델이 숫자를 답하면 앱은 루프를 끝냅니다. 단계 한도를 1로 낮춘 대조에서는 조회가 성공해도 최종 답을 내놓지 않아야 합니다. <a href="https://www.anthropic.com/engineering/building-effective-agents">고정 워크플로와 에이전트의 차이</a></li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="model">모델 준비</h2>
+<p>실행 환경은 Ubuntu x86-64 CPU입니다. Floci는 저장소만 담당합니다. 생성은 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF">Qwen2.5-0.5B-Instruct Q4_K_M</a>을 <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b8400">llama.cpp b8400</a>으로 직접 실행합니다. 실제 AWS·유료 모델 API나 계정 키가 필요 없습니다. 별도의 빈 폴더에서 한 번만 다운로드하고 두 체크섬을 확인하세요. 다음 명령은 <strong>터미널 C</strong>에서 실행하며, 해당 터미널은 실습 중 열어 둡니다. 모델 서버에는 합성 입력만 넣습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>curl --fail --location --output llama.tar.gz <span style="color:#e6db74">&#39;https://github.com/ggml-org/llama.cpp/releases/download/b8400/llama-b8400-bin-ubuntu-x64.tar.gz&#39;</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> e480a543bcbefb4ba8ad2e9fc732061a8b1ab4378e340b533d82f91f4209dd21 llama.tar.gz | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> tar -xzf llama.tar.gz
+</span></span><span style="display:flex;"><span>curl --fail --location --output model.gguf <span style="color:#e6db74">&#39;https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf&#39;</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db model.gguf | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  ./llama-b8400/llama-server -m model.gguf -a local-ai-lab --host 127.0.0.1 --port <span style="color:#ae81ff">18764</span> -c <span style="color:#ae81ff">2048</span> -t <span style="color:#ae81ff">2</span> -np <span style="color:#ae81ff">1</span> -ngl <span style="color:#ae81ff">0</span> --no-webui
+</span></span></code></pre></div><p>터미널 B에는 <a href="labs/series/ai_local.py">모델 호출 공통 파일</a>도 저장하세요. 실습 후 터미널 C에서 <code>Ctrl+C</code>로 종료합니다. 다운로드한 모델과 실행 파일은 자동으로 삭제되지 않습니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/50-readonly-agent.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 50-readonly-agent.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>50-readonly-agent.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/50-readonly-agent.py" download="50-readonly-agent.py">50-readonly-agent.py 다운로드</a></p>
+<pre tabindex="0" aria-label="50-readonly-agent.py 전체 코드"><code data-script="series/50-readonly-agent.py">from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing, clock
+from ai_local import infer
+name=begin(); db=client(&#39;dynamodb&#39;)
+menu=&#39;root ::= &#34;stock&#34; | &#34;hours&#34; | [0-9]&#43;&#39;
+with ExitStack() as done:
+    call(db.create_table,TableName=name,KeySchema=[{&#39;AttributeName&#39;:&#39;pk&#39;,&#39;KeyType&#39;:&#39;HASH&#39;}],AttributeDefinitions=[{&#39;AttributeName&#39;:&#39;pk&#39;,&#39;AttributeType&#39;:&#39;S&#39;}],BillingMode=&#39;PAY_PER_REQUEST&#39;)
+    done.callback(call,db.delete_table,TableName=name)
+    for tool,value in [(&#39;stock&#39;,&#39;73&#39;),(&#39;hours&#39;,&#39;19&#39;)]:
+        call(db.put_item,TableName=name,Item={&#39;pk&#39;:{&#39;S&#39;:tool},&#39;value&#39;:{&#39;N&#39;:value}})
+    def run(question,max_steps):
+        history=[]; steps=[]
+        for _ in range(max_steps):
+            observation=history[-1] if history else None
+            prompt=(&#39;You are answering a store question. When there is no tool result, output only the tool name: stock (inventory) or hours (closing time). When you have a result, answer with only the number.\n&#39;
+                    &#39;Question: How many bags remain? Tool result: none. Output: stock\n&#39;
+                    &#39;Question: When do you close? Tool result: none. Output: hours\n&#39;
+                    &#39;Question: How many bags remain? Tool result: There are 5 bags. Output: 5\n&#39;
+                    &#39;Question: When do you close? Tool result: The shop closes at 18. Output: 18\n&#39;
+                    &#39;Question: &#39;&#43;question&#43;&#39; Tool result: &#39;&#43;(observation or &#39;none&#39;)&#43;&#39;. Output:&#39;)
+            if observation: prompt=&#39;Store agent: &#39;&#43;question&#43;&#39;\nRead-only tool observation: &#39;&#43;observation&#43;&#39;\nIf sufficient, answer with only the number from the tool; otherwise request another tool. Answer:&#39;
+            choice=infer(prompt,menu,8)
+            if choice.isdecimal():
+                steps.append(&#39;answer&#39;);return steps,choice if history else None
+            steps.append(choice)
+            check(choice in {&#39;stock&#39;,&#39;hours&#39;},&#39;unapproved tool&#39;)
+            row=call(db.get_item,TableName=name,Key={&#39;pk&#39;:{&#39;S&#39;:choice}},ConsistentRead=True)[&#39;Item&#39;]
+            v=row[&#39;value&#39;][&#39;N&#39;]; history.append(f&#39;There are {v} items in stock.&#39; if choice==&#39;stock&#39; else f&#39;The shop closes at {v}.&#39;); print(&#39;observed: tool returned&#39;,history[-1])
+        return steps,None
+    q1=&#39;How many items are in stock?&#39;; q2=&#39;At what hour does the store close?&#39;
+    for q,t,val in [(q1,&#39;stock&#39;,&#39;73&#39;),(q2,&#39;hours&#39;,&#39;19&#39;)]:
+        steps,answer=run(q,3);check(steps==[t,&#39;answer&#39;] and answer==val,&#39;wrong route, termination or answer: &#39;&#43;str((steps,answer)))
+        print(&#39;observed: route&#39;,steps,&#39;final&#39;,answer)
+    steps,answer=run(q1,1);check(steps==[&#39;stock&#39;] and answer is None,&#39;step bound failed&#39;)
+    print(&#39;RESULT: stock -&gt; numeric answer 73; hours -&gt; numeric answer 19&#39;)
+    print(&#39;PASS: budget=1 returned no final answer after one inventory lookup&#39;)
+missing(db.describe_table,{&#39;ResourceNotFoundException&#39;},TableName=name)
+print(&#39;CLEAN: store tool data table absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>ai_local.py</strong> · 로컬 모델 호출 전체 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/ai_local.py" download="ai_local.py">ai_local.py 다운로드</a></p>
+<pre tabindex="0" aria-label="ai_local.py 전체 코드"><code data-script="series/ai_local.py">&#34;&#34;&#34;Local inference only. The lesson pins the model file and llama.cpp build.&#34;&#34;&#34;
+import json
+from urllib.request import Request, ProxyHandler, build_opener
+from floci_lab import clock, check
+
+HOST = &#39;http://127.0.0.1:18764&#39;
+http = build_opener(ProxyHandler({}))
+
+def infer(prompt, grammar=None, limit=24):
+    body = {&#39;model&#39;:&#39;local-ai-lab&#39;, &#39;messages&#39;:[{&#39;role&#39;:&#39;user&#39;,&#39;content&#39;:prompt}],
+            &#39;temperature&#39;:0, &#39;seed&#39;:17, &#39;max_tokens&#39;:limit,&#39;stream&#39;:False}
+    if grammar is not None:
+        body[&#39;grammar&#39;] = grammar
+    print(clock(), &#39;POST /v1/chat/completions; local-ai-lab&#39;, flush=True)
+    request = Request(HOST&#43;&#39;/v1/chat/completions&#39;, data=json.dumps(body).encode(),
+                      headers={&#39;Content-Type&#39;:&#39;application/json&#39;})
+    with http.open(request, timeout=60) as res:
+        data = json.load(res)
+    text = data[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;].strip()
+    check(data[&#39;model&#39;]==&#39;local-ai-lab&#39; and data[&#39;usage&#39;][&#39;completion_tokens&#39;]&gt;0 and text,&#39;empty or wrong model&#39;)
+    print(&#39;observed: model output =&#39;, json.dumps(text,ensure_ascii=False), flush=True)
+    return text
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/50-readonly-agent.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 12:58:59 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: model output = &#34;stock&#34;
+</span></span><span style="display:flex;"><span>observed: tool returned There are 73 items in stock.
+</span></span><span style="display:flex;"><span>observed: model output = &#34;73&#34;
+</span></span><span style="display:flex;"><span>observed: route [&#39;stock&#39;, &#39;answer&#39;] final 73
+</span></span><span style="display:flex;"><span>observed: model output = &#34;hours&#34;
+</span></span><span style="display:flex;"><span>observed: tool returned The shop closes at 19.
+</span></span><span style="display:flex;"><span>observed: model output = &#34;19&#34;
+</span></span><span style="display:flex;"><span>observed: route [&#39;hours&#39;, &#39;answer&#39;] final 19
+</span></span><span style="display:flex;"><span>observed: model output = &#34;stock&#34;
+</span></span><span style="display:flex;"><span>observed: tool returned There are 73 items in stock.
+</span></span><span style="display:flex;"><span>RESULT: stock -&gt; numeric answer 73; hours -&gt; numeric answer 19
+</span></span><span style="display:flex;"><span>PASS: budget=1 returned no final answer after one inventory lookup
+</span></span><span style="display:flex;"><span>observed: ResourceNotFoundException
+</span></span><span style="display:flex;"><span>CLEAN: store tool data table absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>두 도구명과 종료 동작만 허용하는 제한된 단일 에이전트입니다. 여기서의 시간은 24시간제 정수입니다. 허용 목록과 단계 한도는 앱의 제어이며 모델의 보안 능력을 뜻하지 않습니다. 일반 도구 선택률·다중 에이전트·운영용 권한 분리는 측정하지 않았습니다. 첫 프롬프트에서는 재고를 읽은 뒤에도 모델이 같은 도구를 반복 선택했습니다. 이 때문에 도구 결과를 별도 문장으로 제공했고, 모델의 종료 판단과 무관하게 단계 상한을 유지했습니다.</p>
+<p><strong>이해 확인:</strong> 사용자가 화면에서 ‘재고’와 ‘영업시간’ 중 하나를 누른다면? 어떤 DB 조회를 할지 이미 정해지므로 일반 API가 더 단순합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/dynamodb.md">dynamodb</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#model">모델 준비</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

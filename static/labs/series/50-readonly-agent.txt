@@ -1,0 +1,29 @@
+[2026-12-11 12:58:59 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-3cbfc124dcbb
+[2026-12-11 12:58:59 KST] create_table {"TableName": "photo-3cbfc124dcbb", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 12:58:59 KST] put_item {"TableName": "photo-3cbfc124dcbb", "Item": {"pk": {"S": "stock"}, "value": {"N": "73"}}}
+[2026-12-11 12:58:59 KST] put_item {"TableName": "photo-3cbfc124dcbb", "Item": {"pk": {"S": "hours"}, "value": {"N": "19"}}}
+[2026-12-11 12:58:59 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "stock"
+[2026-12-11 12:58:59 KST] get_item {"TableName": "photo-3cbfc124dcbb", "Key": {"pk": {"S": "stock"}}, "ConsistentRead": true}
+observed: tool returned There are 73 items in stock.
+[2026-12-11 12:58:59 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "73"
+observed: route ['stock', 'answer'] final 73
+[2026-12-11 12:58:59 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "hours"
+[2026-12-11 12:58:59 KST] get_item {"TableName": "photo-3cbfc124dcbb", "Key": {"pk": {"S": "hours"}}, "ConsistentRead": true}
+observed: tool returned The shop closes at 19.
+[2026-12-11 12:58:59 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "19"
+observed: route ['hours', 'answer'] final 19
+[2026-12-11 12:58:59 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "stock"
+[2026-12-11 12:58:59 KST] get_item {"TableName": "photo-3cbfc124dcbb", "Key": {"pk": {"S": "stock"}}, "ConsistentRead": true}
+observed: tool returned There are 73 items in stock.
+RESULT: stock -> numeric answer 73; hours -> numeric answer 19
+PASS: budget=1 returned no final answer after one inventory lookup
+[2026-12-11 12:58:59 KST] delete_table {"TableName": "photo-3cbfc124dcbb"}
+[2026-12-11 12:58:59 KST] describe_table {"TableName": "photo-3cbfc124dcbb"}
+observed: ResourceNotFoundException
+CLEAN: store tool data table absent
