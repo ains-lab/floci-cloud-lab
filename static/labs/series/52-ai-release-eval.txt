@@ -1,0 +1,42 @@
+[2026-12-11 13:00:51 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-94acccd18376
+[2026-12-11 13:00:51 KST] create_bucket {"Bucket": "photo-94acccd18376"}
+[2026-12-11 13:00:51 KST] put_object {"Bucket": "photo-94acccd18376", "Key": "gold.json", "Body": "b'{\"lamp\": \"23\", \"mug\": \"41\", \"clock\": \"62\"}'"}
+[2026-12-11 13:00:51 KST] put_object {"Bucket": "photo-94acccd18376", "Key": "active", "Body": "b'stable'"}
+[2026-12-11 13:00:51 KST] put_object {"Bucket": "photo-94acccd18376", "Key": "stable.json", "Body": "b'{\"lamp\": \"23\", \"mug\": \"41\", \"clock\": \"62\"}'"}
+[2026-12-11 13:00:51 KST] put_object {"Bucket": "photo-94acccd18376", "Key": "candidate.json", "Body": "b'{\"lamp\": \"23\", \"mug\": \"14\", \"clock\": \"62\"}'"}
+[2026-12-11 13:00:51 KST] get_object {"Bucket": "photo-94acccd18376", "Key": "gold.json"}
+[2026-12-11 13:00:51 KST] get_object {"Bucket": "photo-94acccd18376", "Key": "stable.json"}
+[2026-12-11 13:00:51 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "23"
+observed: stable lamp expected 23 got 23
+[2026-12-11 13:00:51 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "41"
+observed: stable mug expected 41 got 41
+[2026-12-11 13:00:52 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "62"
+observed: stable clock expected 62 got 62
+[2026-12-11 13:00:52 KST] get_object {"Bucket": "photo-94acccd18376", "Key": "candidate.json"}
+[2026-12-11 13:00:52 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "23"
+observed: candidate lamp expected 23 got 23
+[2026-12-11 13:00:52 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "14"
+observed: candidate mug expected 41 got 14
+[2026-12-11 13:00:52 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "62"
+observed: candidate clock expected 62 got 62
+[2026-12-11 13:00:52 KST] put_object {"Bucket": "photo-94acccd18376", "Key": "report.json", "Body": "b'{\"stable\": [{\"product\": \"lamp\", \"expected\": \"23\", \"got\": \"23\", \"ok\": true}, {\"product\": \"mug\", \"expected\": \"41\", \"got\": \"41\", \"ok\": true}, {\"product\": \"clock\", \"expected\": \"62\", \"got\": \"62\", \"ok\": true}], \"candidate\": [{\"product\": \"lamp\", \"expected\": \"23\", \"got\": \"23\", \"ok\": true}, {\"product\": \"mug\", \"expected\": \"41\", \"got\": \"14\", \"ok\": false}, {\"product\": \"clock\", \"expected\": \"62\", \"got\": \"62\", \"ok\": true}]}'"}
+[2026-12-11 13:00:52 KST] get_object {"Bucket": "photo-94acccd18376", "Key": "report.json"}
+[2026-12-11 13:00:52 KST] get_object {"Bucket": "photo-94acccd18376", "Key": "active"}
+RESULT: stable 3/3; candidate 2/3; all six model responses were numeric
+PASS: candidate rejected on mug; stored report matches and active pointer is stable
+[2026-12-11 13:00:52 KST] delete_object {"Bucket": "photo-94acccd18376", "Key": "report.json"}
+[2026-12-11 13:00:52 KST] delete_object {"Bucket": "photo-94acccd18376", "Key": "candidate.json"}
+[2026-12-11 13:00:52 KST] delete_object {"Bucket": "photo-94acccd18376", "Key": "stable.json"}
+[2026-12-11 13:00:52 KST] delete_object {"Bucket": "photo-94acccd18376", "Key": "active"}
+[2026-12-11 13:00:52 KST] delete_object {"Bucket": "photo-94acccd18376", "Key": "gold.json"}
+[2026-12-11 13:00:52 KST] delete_bucket {"Bucket": "photo-94acccd18376"}
+[2026-12-11 13:00:52 KST] head_bucket {"Bucket": "photo-94acccd18376"}
+observed: 404
+CLEAN: fixtures, report, pointer and bucket absent

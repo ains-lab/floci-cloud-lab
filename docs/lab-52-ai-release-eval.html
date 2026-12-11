@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="지원팀 정책을 고쳤더니 API는 계속 성공하지만 한 상품의 반품 기한이 틀립니다. 배포 전에 같은 질문과 정답표로 운영판과 변경안을 비교하고, 실제로 어느 버전을 가리키고 있는지 읽습니다."><title>실습 52 · AI 배포 전 평가: 정상 응답을 내는 잘못된 변경 막기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 52 · AI 배포 전 평가: 정상 응답을 내는 잘못된 변경 막기</p><h1>실습 52 · AI 배포 전 평가: 정상 응답을 내는 잘못된 변경 막기</h1><p class="article-description">지원팀 정책을 고쳤더니 API는 계속 성공하지만 한 상품의 반품 기한이 틀립니다. 배포 전에 같은 질문과 정답표로 운영판과 변경안을 비교하고, 실제로 어느 버전을 가리키고 있는지 읽습니다.</p></header><div class="article-content"><p>지원팀 정책을 고쳤더니 API는 계속 성공하지만 한 상품의 반품 기한이 틀립니다. 배포 전에 같은 질문과 정답표로 운영판과 변경안을 비교하고, 실제로 어느 버전을 가리키고 있는지 읽습니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>흐름:</strong> 고정된 평가셋 → 운영판·변경안의 정책 문서(S3) → 같은 모델과 프롬프트 → 사례별 정확 일치 비교 → 합격한 버전만 선택할 수 있는 배포 포인터.</p>
+<ol>
+<li>세 합성 상품의 정답표를 만듭니다. 운영판과 변경안은 내용 한 줄만 다릅니다. 같은 질문·같은 CPU 모델·같은 출력 형식으로 둘 모두 실행합니다. 정답표는 프롬프트에 넣지 않습니다.</li>
+<li>HTTP 호출이 성공하고 숫자 문법을 통과한 응답이라도 정답표와 다르면 실패입니다. 상품별 예상·관측값과 성공 여부를 기록합니다.</li>
+<li>이 소규모 정책 평가의 승격 조건은 세 건 모두 일치입니다. 오류가 있는 변경안은 거절하고, S3의 현재 포인터와 평가 보고서를 다시 읽습니다. <a href="https://platform.openai.com/docs/guides/evaluation-best-practices">오프라인 평가 원칙</a></li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base-evaluation-prompt-retrieve-generate.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="model">모델 준비</h2>
+<p>실행 환경은 Ubuntu x86-64 CPU입니다. Floci는 저장소만 담당합니다. 생성은 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF">Qwen2.5-0.5B-Instruct Q4_K_M</a>을 <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b8400">llama.cpp b8400</a>으로 직접 실행합니다. 실제 AWS·유료 모델 API나 계정 키가 필요 없습니다. 별도의 빈 폴더에서 한 번만 다운로드하고 두 체크섬을 확인하세요. 다음 명령은 <strong>터미널 C</strong>에서 실행하며, 해당 터미널은 실습 중 열어 둡니다. 모델 서버에는 합성 입력만 넣습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>curl --fail --location --output llama.tar.gz <span style="color:#e6db74">&#39;https://github.com/ggml-org/llama.cpp/releases/download/b8400/llama-b8400-bin-ubuntu-x64.tar.gz&#39;</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> e480a543bcbefb4ba8ad2e9fc732061a8b1ab4378e340b533d82f91f4209dd21 llama.tar.gz | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> tar -xzf llama.tar.gz
+</span></span><span style="display:flex;"><span>curl --fail --location --output model.gguf <span style="color:#e6db74">&#39;https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf&#39;</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db model.gguf | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  ./llama-b8400/llama-server -m model.gguf -a local-ai-lab --host 127.0.0.1 --port <span style="color:#ae81ff">18764</span> -c <span style="color:#ae81ff">2048</span> -t <span style="color:#ae81ff">2</span> -np <span style="color:#ae81ff">1</span> -ngl <span style="color:#ae81ff">0</span> --no-webui
+</span></span></code></pre></div><p>터미널 B에는 <a href="labs/series/ai_local.py">모델 호출 공통 파일</a>도 저장하세요. 실습 후 터미널 C에서 <code>Ctrl+C</code>로 종료합니다. 다운로드한 모델과 실행 파일은 자동으로 삭제되지 않습니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/52-ai-release-eval.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 52-ai-release-eval.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>52-ai-release-eval.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/52-ai-release-eval.py" download="52-ai-release-eval.py">52-ai-release-eval.py 다운로드</a></p>
+<pre tabindex="0" aria-label="52-ai-release-eval.py 전체 코드"><code data-script="series/52-ai-release-eval.py">from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing, clock
+from ai_local import infer
+import json
+name=begin();s=client(&#39;s3&#39;);gold={&#39;lamp&#39;:&#39;23&#39;,&#39;mug&#39;:&#39;41&#39;,&#39;clock&#39;:&#39;62&#39;}
+with ExitStack() as done:
+    call(s.create_bucket,Bucket=name)
+    done.callback(call,s.delete_bucket,Bucket=name)
+    def put(key,data):
+        call(s.put_object,Bucket=name,Key=key,Body=data)
+        done.callback(call,s.delete_object,Bucket=name,Key=key)
+    def get(key):return call(s.get_object,Bucket=name,Key=key)[&#39;Body&#39;].read()
+    put(&#39;gold.json&#39;,json.dumps(gold).encode());put(&#39;active&#39;,b&#39;stable&#39;)
+    for version,mug in [(&#39;stable&#39;,&#39;41&#39;),(&#39;candidate&#39;,&#39;14&#39;)]:
+        put(version&#43;&#39;.json&#39;,json.dumps({&#39;lamp&#39;:&#39;23&#39;,&#39;mug&#39;:mug,&#39;clock&#39;:&#39;62&#39;}).encode())
+    expected=json.loads(get(&#39;gold.json&#39;));report={}
+    for version in (&#39;stable&#39;,&#39;candidate&#39;):
+        doc=json.loads(get(version&#43;&#39;.json&#39;));rows=[]
+        for product,truth in expected.items():
+            pred=infer(f&#39;Policy: {product} can be returned within {doc[product]} days. Question: How many days is the return period for {product}? Answer as a number only.&#39;, &#39;root ::= [0-9]&#43;&#39;, 6)
+            rows.append({&#39;product&#39;:product,&#39;expected&#39;:truth,&#39;got&#39;:pred,&#39;ok&#39;:pred==truth})
+            print(&#39;observed:&#39;,version,product,&#39;expected&#39;,truth,&#39;got&#39;,pred)
+        report[version]=rows
+    def passes(version):return all(row[&#39;ok&#39;] for row in report[version])
+    if passes(&#39;candidate&#39;):put(&#39;active&#39;,b&#39;candidate&#39;)
+    put(&#39;report.json&#39;,json.dumps(report).encode()); saved=json.loads(get(&#39;report.json&#39;))
+    check(saved==report and passes(&#39;stable&#39;) and [r[&#39;product&#39;] for r in saved[&#39;candidate&#39;] if not r[&#39;ok&#39;]]==[&#39;mug&#39;] and get(&#39;active&#39;)==b&#39;stable&#39;,&#39;gate or evidence inconsistent&#39;)
+    print(&#39;RESULT: stable 3/3; candidate 2/3; all six model responses were numeric&#39;)
+    print(&#39;PASS: candidate rejected on mug; stored report matches and active pointer is stable&#39;)
+missing(s.head_bucket,{&#39;404&#39;,&#39;NotFound&#39;,&#39;NoSuchBucket&#39;},Bucket=name)
+print(&#39;CLEAN: fixtures, report, pointer and bucket absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>ai_local.py</strong> · 로컬 모델 호출 전체 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/ai_local.py" download="ai_local.py">ai_local.py 다운로드</a></p>
+<pre tabindex="0" aria-label="ai_local.py 전체 코드"><code data-script="series/ai_local.py">&#34;&#34;&#34;Local inference only. The lesson pins the model file and llama.cpp build.&#34;&#34;&#34;
+import json
+from urllib.request import Request, ProxyHandler, build_opener
+from floci_lab import clock, check
+
+HOST = &#39;http://127.0.0.1:18764&#39;
+http = build_opener(ProxyHandler({}))
+
+def infer(prompt, grammar=None, limit=24):
+    body = {&#39;model&#39;:&#39;local-ai-lab&#39;, &#39;messages&#39;:[{&#39;role&#39;:&#39;user&#39;,&#39;content&#39;:prompt}],
+            &#39;temperature&#39;:0, &#39;seed&#39;:17, &#39;max_tokens&#39;:limit,&#39;stream&#39;:False}
+    if grammar is not None:
+        body[&#39;grammar&#39;] = grammar
+    print(clock(), &#39;POST /v1/chat/completions; local-ai-lab&#39;, flush=True)
+    request = Request(HOST&#43;&#39;/v1/chat/completions&#39;, data=json.dumps(body).encode(),
+                      headers={&#39;Content-Type&#39;:&#39;application/json&#39;})
+    with http.open(request, timeout=60) as res:
+        data = json.load(res)
+    text = data[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;].strip()
+    check(data[&#39;model&#39;]==&#39;local-ai-lab&#39; and data[&#39;usage&#39;][&#39;completion_tokens&#39;]&gt;0 and text,&#39;empty or wrong model&#39;)
+    print(&#39;observed: model output =&#39;, json.dumps(text,ensure_ascii=False), flush=True)
+    return text
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/52-ai-release-eval.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 13:00:51 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: model output = &#34;23&#34;
+</span></span><span style="display:flex;"><span>observed: stable lamp expected 23 got 23
+</span></span><span style="display:flex;"><span>observed: model output = &#34;41&#34;
+</span></span><span style="display:flex;"><span>observed: stable mug expected 41 got 41
+</span></span><span style="display:flex;"><span>observed: model output = &#34;62&#34;
+</span></span><span style="display:flex;"><span>observed: stable clock expected 62 got 62
+</span></span><span style="display:flex;"><span>observed: model output = &#34;23&#34;
+</span></span><span style="display:flex;"><span>observed: candidate lamp expected 23 got 23
+</span></span><span style="display:flex;"><span>observed: model output = &#34;14&#34;
+</span></span><span style="display:flex;"><span>observed: candidate mug expected 41 got 14
+</span></span><span style="display:flex;"><span>observed: model output = &#34;62&#34;
+</span></span><span style="display:flex;"><span>observed: candidate clock expected 62 got 62
+</span></span><span style="display:flex;"><span>RESULT: stable 3/3; candidate 2/3; all six model responses were numeric
+</span></span><span style="display:flex;"><span>PASS: candidate rejected on mug; stored report matches and active pointer is stable
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>CLEAN: fixtures, report, pointer and bucket absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>운영자가 일부러 한 줄을 잘못 바꾼 교육용 회귀입니다. 모델 가중치를 변경한 실험이 아니며, 세 합성 문항은 한국어 품질·모델 전반의 정확도·운영 오류율을 추정할 수 있는 표본이 아닙니다. 포인터는 버전 문자열이며 실제 AWS 트래픽을 전환하지 않습니다.</p>
+<p><strong>이해 확인:</strong> 두 판본의 응답이 전부 숫자였다면 변경안을 통과시켜도 될까요? 출력 규격과 업무 정답은 별개입니다. 변경을 거절한 뒤에는 실제 포인터도 확인해야 합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">s3</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#model">모델 준비</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>
