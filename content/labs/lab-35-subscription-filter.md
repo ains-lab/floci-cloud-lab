@@ -36,9 +36,14 @@ python3 -m venv .venv
 [전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정](labs/series/35-subscription-filter.txt)에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.
 
 ```text
-[2026-12-11 11:48:53 KST] GET /_floci/health
-RESULT: audit 큐에서 수신한 발행 속성=['draft', 'ready']; 본문의 stage=draft
-RESULT: review 큐에서 수신한 발행 속성=['ready']; 본문의 stage=draft
+[2026-12-11 12:08:53 KST] GET /_floci/health
+observed: published MessageId=6651670c-a1ef-4f68-ad10-dee952b0262e stage=draft
+observed: published MessageId=dd5ab817-fd3c-49b5-8b57-db916dfdba31 stage=ready
+observed: audit received SNS MessageId=6651670c-a1ef-4f68-ad10-dee952b0262e
+observed: audit received SNS MessageId=dd5ab817-fd3c-49b5-8b57-db916dfdba31
+RESULT: audit 큐의 MessageId와 일치한 발행=['draft', 'ready']; 본문의 stage=draft
+observed: review received SNS MessageId=dd5ab817-fd3c-49b5-8b57-db916dfdba31
+RESULT: review 큐의 MessageId와 일치한 발행=['ready']; 본문의 stage=draft
 observed: NotFound
 PASS: 같은 본문이라도 review 구독은 ready 속성이 붙은 발행만 받았습니다
 CLEAN: 주제와 두 큐 없음
@@ -46,7 +51,7 @@ CLEAN: 주제와 두 큐 없음
 
 ## 결과 읽기와 정리 {#cleanup}
 
-문자열 속성 하나의 정확한 일치만 다룹니다. 표준 큐의 수신 순서는 판정하지 않습니다. AWS에서는 필터 정책의 추가·변경이 모두 반영되기까지 최대 15분이 걸릴 수 있어 이 로컬 폴링 시간을 그대로 적용할 수 없습니다. 큐 정책이나 IAM 권한을 시험하는 실습도 아닙니다.
+결과의 `draft`와 `ready`는 큐가 돌려준 속성값이 아닙니다. 큐에서 읽은 SNS `MessageId`를 발행 당시의 ID와 대조해 어떤 발행이 도착했는지 표시한 값입니다. 수신 봉투에 `stage` 속성까지 보존됐는지는 검사하지 않았습니다. 표준 큐의 수신 순서는 판정하지 않습니다. AWS에서는 필터 정책의 추가·변경이 모두 반영되기까지 최대 15분이 걸릴 수 있어 이 로컬 폴링 시간을 그대로 적용할 수 없습니다. 큐 정책이나 IAM 권한을 시험하는 실습도 아닙니다.
 
 **이해 확인:** 본문만 보고 필터를 적용했다면 검토 큐에는 몇 건이 올까요? 답: 두 본문의 stage가 모두 draft이므로 0건입니다. 이 실습에서 검토 큐에 와야 하는 1건은 본문이 아니라 발행 속성이 ready인 메시지입니다.
 

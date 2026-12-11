@@ -55,6 +55,7 @@ with ExitStack() as done:
         posted = call(sns.publish, TopicArn=topic, Message=body,
                       MessageAttributes={&#39;stage&#39;: {&#39;DataType&#39;: &#39;String&#39;, &#39;StringValue&#39;: stage}})
         stages[posted[&#39;MessageId&#39;]] = stage
+        print(f&#39;observed: published MessageId={posted[&#34;MessageId&#34;]} stage={stage}&#39;)
     check(len(stages) == 2, &#39;두 발행을 구분할 수 없습니다&#39;)
     for label, expected in [(&#39;audit&#39;, [&#39;draft&#39;, &#39;ready&#39;]), (&#39;review&#39;, [&#39;ready&#39;])]:
         url = queues[label]
@@ -66,10 +67,11 @@ with ExitStack() as done:
             envelope = json.loads(msg[&#39;Body&#39;])
             check(envelope[&#39;TopicArn&#39;] == topic and envelope[&#39;Message&#39;] == body, &#39;주제 또는 본문 불일치&#39;)
             seen.append(stages[envelope[&#39;MessageId&#39;]])
+            print(f&#39;observed: {label} received SNS MessageId={envelope[&#34;MessageId&#34;]}&#39;)
             call(sqs.delete_message, QueueUrl=url, ReceiptHandle=msg[&#39;ReceiptHandle&#39;])
-        check(sorted(seen) == expected, label &#43; &#39;: 예상과 다른 속성이 전달됐습니다&#39;)
+        check(sorted(seen) == expected, label &#43; &#39;: 수신 ID가 예상한 발행과 다릅니다&#39;)
         check(not call(sqs.receive_message, QueueUrl=url, WaitTimeSeconds=1).get(&#39;Messages&#39;), label &#43; &#39;: 초과 전달&#39;)
-        print(f&#39;RESULT: {label} 큐에서 수신한 발행 속성={sorted(seen)}; 본문의 stage=draft&#39;)
+        print(f&#39;RESULT: {label} 큐의 MessageId와 일치한 발행={sorted(seen)}; 본문의 stage=draft&#39;)
 missing(sns.get_topic_attributes, {&#39;NotFound&#39;, &#39;NotFoundException&#39;}, TopicArn=topic)
 check(not call(sqs.list_queues, QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;큐가 남았습니다&#39;)
 print(&#39;PASS: 같은 본문이라도 review 구독은 ready 속성이 붙은 발행만 받았습니다&#39;)
@@ -131,14 +133,19 @@ def missing(method, codes, **kwargs):
 </details>
 <h2 id="result">실제 호출과 결과</h2>
 <p><a href="labs/series/35-subscription-filter.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 11:48:53 KST] GET /_floci/health
-</span></span><span style="display:flex;"><span>RESULT: audit 큐에서 수신한 발행 속성=[&#39;draft&#39;, &#39;ready&#39;]; 본문의 stage=draft
-</span></span><span style="display:flex;"><span>RESULT: review 큐에서 수신한 발행 속성=[&#39;ready&#39;]; 본문의 stage=draft
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 12:08:53 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: published MessageId=6651670c-a1ef-4f68-ad10-dee952b0262e stage=draft
+</span></span><span style="display:flex;"><span>observed: published MessageId=dd5ab817-fd3c-49b5-8b57-db916dfdba31 stage=ready
+</span></span><span style="display:flex;"><span>observed: audit received SNS MessageId=6651670c-a1ef-4f68-ad10-dee952b0262e
+</span></span><span style="display:flex;"><span>observed: audit received SNS MessageId=dd5ab817-fd3c-49b5-8b57-db916dfdba31
+</span></span><span style="display:flex;"><span>RESULT: audit 큐의 MessageId와 일치한 발행=[&#39;draft&#39;, &#39;ready&#39;]; 본문의 stage=draft
+</span></span><span style="display:flex;"><span>observed: review received SNS MessageId=dd5ab817-fd3c-49b5-8b57-db916dfdba31
+</span></span><span style="display:flex;"><span>RESULT: review 큐의 MessageId와 일치한 발행=[&#39;ready&#39;]; 본문의 stage=draft
 </span></span><span style="display:flex;"><span>observed: NotFound
 </span></span><span style="display:flex;"><span>PASS: 같은 본문이라도 review 구독은 ready 속성이 붙은 발행만 받았습니다
 </span></span><span style="display:flex;"><span>CLEAN: 주제와 두 큐 없음
 </span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
-<p>문자열 속성 하나의 정확한 일치만 다룹니다. 표준 큐의 수신 순서는 판정하지 않습니다. AWS에서는 필터 정책의 추가·변경이 모두 반영되기까지 최대 15분이 걸릴 수 있어 이 로컬 폴링 시간을 그대로 적용할 수 없습니다. 큐 정책이나 IAM 권한을 시험하는 실습도 아닙니다.</p>
+<p>결과의 <code>draft</code>와 <code>ready</code>는 큐가 돌려준 속성값이 아닙니다. 큐에서 읽은 SNS <code>MessageId</code>를 발행 당시의 ID와 대조해 어떤 발행이 도착했는지 표시한 값입니다. 수신 봉투에 <code>stage</code> 속성까지 보존됐는지는 검사하지 않았습니다. 표준 큐의 수신 순서는 판정하지 않습니다. AWS에서는 필터 정책의 추가·변경이 모두 반영되기까지 최대 15분이 걸릴 수 있어 이 로컬 폴링 시간을 그대로 적용할 수 없습니다. 큐 정책이나 IAM 권한을 시험하는 실습도 아닙니다.</p>
 <p><strong>이해 확인:</strong> 본문만 보고 필터를 적용했다면 검토 큐에는 몇 건이 올까요? 답: 두 본문의 stage가 모두 draft이므로 0건입니다. 이 실습에서 검토 큐에 와야 하는 1건은 본문이 아니라 발행 속성이 ready인 메시지입니다.</p>
 <p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sns.md">sns</a>, <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">sqs</a></p>
 </div></article>

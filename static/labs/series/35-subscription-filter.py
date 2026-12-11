@@ -28,6 +28,7 @@ with ExitStack() as done:
         posted = call(sns.publish, TopicArn=topic, Message=body,
                       MessageAttributes={'stage': {'DataType': 'String', 'StringValue': stage}})
         stages[posted['MessageId']] = stage
+        print(f'observed: published MessageId={posted["MessageId"]} stage={stage}')
     check(len(stages) == 2, '두 발행을 구분할 수 없습니다')
     for label, expected in [('audit', ['draft', 'ready']), ('review', ['ready'])]:
         url = queues[label]
@@ -39,10 +40,11 @@ with ExitStack() as done:
             envelope = json.loads(msg['Body'])
             check(envelope['TopicArn'] == topic and envelope['Message'] == body, '주제 또는 본문 불일치')
             seen.append(stages[envelope['MessageId']])
+            print(f'observed: {label} received SNS MessageId={envelope["MessageId"]}')
             call(sqs.delete_message, QueueUrl=url, ReceiptHandle=msg['ReceiptHandle'])
-        check(sorted(seen) == expected, label + ': 예상과 다른 속성이 전달됐습니다')
+        check(sorted(seen) == expected, label + ': 수신 ID가 예상한 발행과 다릅니다')
         check(not call(sqs.receive_message, QueueUrl=url, WaitTimeSeconds=1).get('Messages'), label + ': 초과 전달')
-        print(f'RESULT: {label} 큐에서 수신한 발행 속성={sorted(seen)}; 본문의 stage=draft')
+        print(f'RESULT: {label} 큐의 MessageId와 일치한 발행={sorted(seen)}; 본문의 stage=draft')
 missing(sns.get_topic_attributes, {'NotFound', 'NotFoundException'}, TopicArn=topic)
 check(not call(sqs.list_queues, QueueNamePrefix=name).get('QueueUrls'), '큐가 남았습니다')
 print('PASS: 같은 본문이라도 review 구독은 ready 속성이 붙은 발행만 받았습니다')
