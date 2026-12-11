@@ -123,3 +123,4 @@ url: /labs/
 | 4.4 · NAT 없이 S3에 접근할 두 서브넷의 경로 | [59 · NAT 없이 S3에 접근할 두 서브넷의 경로]({{< relref "lab-59-s3-gateway-route.md" >}}) |
 | 4.1 · 오래된 보고서만 저비용 스토리지로 옮기는 규칙 | [60 · 오래된 보고서만 저비용 스토리지로 옮기는 규칙]({{< relref "lab-60-s3-lifecycle-tiers.md" >}}) |
 | 3.3 · 같은 주문 세 건을 Query와 Scan으로 읽기 | [61 · 같은 주문 세 건을 Query와 Scan으로 읽기]({{< relref "lab-61-query-vs-scan.md" >}}) |
+| 1.2 · 주소가 바뀌는 앱만 DB 포트에 허용하기 | [62 · 주소가 바뀌는 앱만 DB 포트에 허용하기]({{< relref "lab-62-tier-security-groups.md" >}}) |

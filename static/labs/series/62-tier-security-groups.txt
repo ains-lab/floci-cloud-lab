@@ -1,0 +1,16 @@
+[2026-12-11 21:55:07 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e343cbf572ce
+[2026-12-11 21:55:08 KST] create_vpc {"CidrBlock": "172.27.0.0/16"}
+[2026-12-11 21:55:08 KST] create_security_group {"GroupName": "photo-e343cbf572ce-app", "Description": "synthetic tier", "VpcId": "vpc-7e82baeb"}
+[2026-12-11 21:55:08 KST] create_security_group {"GroupName": "photo-e343cbf572ce-db", "Description": "synthetic tier", "VpcId": "vpc-7e82baeb"}
+[2026-12-11 21:55:08 KST] describe_security_groups {"GroupIds": ["sg-30cf5d9e384f68554"]}
+[2026-12-11 21:55:08 KST] authorize_security_group_ingress {"GroupId": "sg-30cf5d9e384f68554", "IpPermissions": [{"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "UserIdGroupPairs": [{"GroupId": "sg-8d8d53195f5ab3124"}]}]}
+[2026-12-11 21:55:08 KST] describe_security_groups {"GroupIds": ["sg-30cf5d9e384f68554"]}
+RESULT: DB inbound rules 0 -> 1; TCP 5432 source group sg-8d8d53195f5ab3124 ; no CIDR sources
+PASS: only the application group is named by the database inbound rule
+[2026-12-11 21:55:08 KST] revoke_security_group_ingress {"GroupId": "sg-30cf5d9e384f68554", "IpPermissions": [{"IpProtocol": "tcp", "FromPort": 5432, "ToPort": 5432, "UserIdGroupPairs": [{"GroupId": "sg-8d8d53195f5ab3124"}]}]}
+[2026-12-11 21:55:08 KST] delete_security_group {"GroupId": "sg-30cf5d9e384f68554"}
+[2026-12-11 21:55:08 KST] delete_security_group {"GroupId": "sg-8d8d53195f5ab3124"}
+[2026-12-11 21:55:08 KST] delete_vpc {"VpcId": "vpc-7e82baeb"}
+[2026-12-11 21:55:08 KST] describe_vpcs {"Filters": [{"Name": "vpc-id", "Values": ["vpc-7e82baeb"]}]}
+CLEAN: disposable VPC absent after rule and group removal
