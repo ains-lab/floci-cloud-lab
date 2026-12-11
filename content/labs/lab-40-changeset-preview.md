@@ -9,9 +9,9 @@ url: /lab-40-changeset-preview.html
 
 ## 설계 선택과 호출 흐름 {#flow}
 
-1. `CreateStack`으로 원본 큐 하나를 생성합니다.
+1. `CreateStack`으로 원본 큐를 만든 뒤 합성 메시지를 한 건 보내고, SQS가 반환한 `MessageId`를 기록합니다.
 2. 큐를 하나 추가한 템플릿으로 `CreateChangeSet(UPDATE)` 후 `DescribeChangeSet`을 조회합니다. 예고된 논리 자원은 `Extra`이며 이때 SQS에는 아직 없어야 합니다.
-3. `ExecuteChangeSet` 후 스택 완료를 기다립니다. `GetQueueUrl`에서 두 물리 큐가 확인되어야 변경이 적용된 것입니다.
+3. `ExecuteChangeSet` 후 스택 완료를 기다립니다. `GetQueueUrl`로 두 큐의 주소를 확인합니다. 원본 큐에서 변경 전에 보낸 메시지를 꺼내 ID와 본문까지 대조합니다. 같은 주소가 조회된 것만으로는 대기 중이던 메시지가 남았는지 알 수 없습니다.
 
 [AWS 공식 문서에서 이 설계 살펴보기](https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html)
 
@@ -36,10 +36,11 @@ python3 -m venv .venv
 [전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정](labs/series/40-changeset-preview.txt)에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.
 
 ```text
-[2026-12-11 11:53:19 KST] GET /_floci/health
+[2026-12-11 12:10:11 KST] GET /_floci/health
 observed: AWS.SimpleQueueService.NonExistentQueue
 RESULT: preview reported Add Extra; extra queue not yet present
-PASS: original queue retained and extra queue reachable only after executing change set
+RESULT: before update sent 97c0f4e8-25fb-4b7e-8d29-50be0bdeb821; after update received 97c0f4e8-25fb-4b7e-8d29-50be0bdeb821
+PASS: same MessageId and body in the original queue after the update; extra queue now reachable
 observed: AWS.SimpleQueueService.NonExistentQueue
 observed: AWS.SimpleQueueService.NonExistentQueue
 CLEAN: stack deletion completed and both queues absent

@@ -11,9 +11,9 @@
 <div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 40 · 인프라 변경안을 실제 큐 생성과 구별하기</p><h1>실습 40 · 인프라 변경안을 실제 큐 생성과 구별하기</h1><p class="article-description">기존 큐를 둔 채 두 번째 큐를 추가하는 변경안을 만듭니다. 변경 세트의 예고, 실행 전 실제 목록, 실행 후 실제 목록을 한 번씩 대조합니다.</p></header><div class="article-content"><p>기존 큐를 둔 채 두 번째 큐를 추가하는 변경안을 만듭니다. 변경 세트의 예고, 실행 전 실제 목록, 실행 후 실제 목록을 한 번씩 대조합니다.</p>
 <h2 id="flow">설계 선택과 호출 흐름</h2>
 <ol>
-<li><code>CreateStack</code>으로 원본 큐 하나를 생성합니다.</li>
+<li><code>CreateStack</code>으로 원본 큐를 만든 뒤 합성 메시지를 한 건 보내고, SQS가 반환한 <code>MessageId</code>를 기록합니다.</li>
 <li>큐를 하나 추가한 템플릿으로 <code>CreateChangeSet(UPDATE)</code> 후 <code>DescribeChangeSet</code>을 조회합니다. 예고된 논리 자원은 <code>Extra</code>이며 이때 SQS에는 아직 없어야 합니다.</li>
-<li><code>ExecuteChangeSet</code> 후 스택 완료를 기다립니다. <code>GetQueueUrl</code>에서 두 물리 큐가 확인되어야 변경이 적용된 것입니다.</li>
+<li><code>ExecuteChangeSet</code> 후 스택 완료를 기다립니다. <code>GetQueueUrl</code>로 두 큐의 주소를 확인합니다. 원본 큐에서 변경 전에 보낸 메시지를 꺼내 ID와 본문까지 대조합니다. 같은 주소가 조회된 것만으로는 대기 중이던 메시지가 남았는지 알 수 없습니다.</li>
 </ol>
 <p><a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/using-cfn-updating-stacks-changesets.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
 <h2 id="run">직접 따라 하기</h2>
@@ -37,13 +37,19 @@ def finish(stack):
 with ExitStack() as done:
     stack=call(cf.create_stack,StackName=name,TemplateBody=template(False))[&#39;StackId&#39;];done.callback(finish,stack);wait(&#39;stack_create_complete&#39;,StackName=stack)
     original=call(q.get_queue_url,QueueName=name&#43;&#39;-original&#39;)[&#39;QueueUrl&#39;]
+    marker=name&#43;&#39;-before-update&#39;
+    sent=call(q.send_message,QueueUrl=original,MessageBody=marker)[&#39;MessageId&#39;]
     cs=call(cf.create_change_set,StackName=stack,ChangeSetName=name&#43;&#39;-preview&#39;,ChangeSetType=&#39;UPDATE&#39;,TemplateBody=template(True))[&#39;Id&#39;]
     wait(&#39;change_set_create_complete&#39;,ChangeSetName=cs,StackName=stack);preview=call(cf.describe_change_set,ChangeSetName=cs,StackName=stack)
     changes={(x[&#39;ResourceChange&#39;][&#39;Action&#39;],x[&#39;ResourceChange&#39;][&#39;LogicalResourceId&#39;]) for x in preview[&#39;Changes&#39;]};check(changes=={(&#39;Add&#39;,&#39;Extra&#39;)},&#39;unexpected change preview&#39;)
     missing(q.get_queue_url,absent,QueueName=name&#43;&#39;-extra&#39;);print(&#39;RESULT: preview reported Add Extra; extra queue not yet present&#39;)
     call(cf.execute_change_set,ChangeSetName=cs,StackName=stack);wait(&#39;stack_update_complete&#39;,StackName=stack)
     check(call(q.get_queue_url,QueueName=name&#43;&#39;-original&#39;)[&#39;QueueUrl&#39;]==original and call(q.get_queue_url,QueueName=name&#43;&#39;-extra&#39;)[&#39;QueueUrl&#39;]!=original,&#39;queues not applied&#39;)
-    print(&#39;PASS: original queue retained and extra queue reachable only after executing change set&#39;)
+    received,=call(q.receive_message,QueueUrl=original,WaitTimeSeconds=2)[&#39;Messages&#39;]
+    check((received[&#39;MessageId&#39;],received[&#39;Body&#39;]) == (sent,marker),&#39;pre-update message missing or changed&#39;)
+    call(q.delete_message,QueueUrl=original,ReceiptHandle=received[&#39;ReceiptHandle&#39;])
+    print(f&#39;RESULT: before update sent {sent}; after update received {received[&#34;MessageId&#34;]}&#39;)
+    print(&#39;PASS: same MessageId and body in the original queue after the update; extra queue now reachable&#39;)
 for suffix in (&#39;original&#39;,&#39;extra&#39;):missing(q.get_queue_url,absent,QueueName=name&#43;&#39;-&#39;&#43;suffix)
 print(&#39;CLEAN: stack deletion completed and both queues absent&#39;)
 </code></pre>
@@ -103,10 +109,11 @@ def missing(method, codes, **kwargs):
 </details>
 <h2 id="result">실제 호출과 결과</h2>
 <p><a href="labs/series/40-changeset-preview.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
-<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 11:53:19 KST] GET /_floci/health
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 12:10:11 KST] GET /_floci/health
 </span></span><span style="display:flex;"><span>observed: AWS.SimpleQueueService.NonExistentQueue
 </span></span><span style="display:flex;"><span>RESULT: preview reported Add Extra; extra queue not yet present
-</span></span><span style="display:flex;"><span>PASS: original queue retained and extra queue reachable only after executing change set
+</span></span><span style="display:flex;"><span>RESULT: before update sent 97c0f4e8-25fb-4b7e-8d29-50be0bdeb821; after update received 97c0f4e8-25fb-4b7e-8d29-50be0bdeb821
+</span></span><span style="display:flex;"><span>PASS: same MessageId and body in the original queue after the update; extra queue now reachable
 </span></span><span style="display:flex;"><span>observed: AWS.SimpleQueueService.NonExistentQueue
 </span></span><span style="display:flex;"><span>observed: AWS.SimpleQueueService.NonExistentQueue
 </span></span><span style="display:flex;"><span>CLEAN: stack deletion completed and both queues absent

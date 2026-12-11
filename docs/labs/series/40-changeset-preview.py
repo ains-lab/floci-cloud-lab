@@ -10,12 +10,18 @@ def finish(stack):
 with ExitStack() as done:
     stack=call(cf.create_stack,StackName=name,TemplateBody=template(False))['StackId'];done.callback(finish,stack);wait('stack_create_complete',StackName=stack)
     original=call(q.get_queue_url,QueueName=name+'-original')['QueueUrl']
+    marker=name+'-before-update'
+    sent=call(q.send_message,QueueUrl=original,MessageBody=marker)['MessageId']
     cs=call(cf.create_change_set,StackName=stack,ChangeSetName=name+'-preview',ChangeSetType='UPDATE',TemplateBody=template(True))['Id']
     wait('change_set_create_complete',ChangeSetName=cs,StackName=stack);preview=call(cf.describe_change_set,ChangeSetName=cs,StackName=stack)
     changes={(x['ResourceChange']['Action'],x['ResourceChange']['LogicalResourceId']) for x in preview['Changes']};check(changes=={('Add','Extra')},'unexpected change preview')
     missing(q.get_queue_url,absent,QueueName=name+'-extra');print('RESULT: preview reported Add Extra; extra queue not yet present')
     call(cf.execute_change_set,ChangeSetName=cs,StackName=stack);wait('stack_update_complete',StackName=stack)
     check(call(q.get_queue_url,QueueName=name+'-original')['QueueUrl']==original and call(q.get_queue_url,QueueName=name+'-extra')['QueueUrl']!=original,'queues not applied')
-    print('PASS: original queue retained and extra queue reachable only after executing change set')
+    received,=call(q.receive_message,QueueUrl=original,WaitTimeSeconds=2)['Messages']
+    check((received['MessageId'],received['Body']) == (sent,marker),'pre-update message missing or changed')
+    call(q.delete_message,QueueUrl=original,ReceiptHandle=received['ReceiptHandle'])
+    print(f'RESULT: before update sent {sent}; after update received {received["MessageId"]}')
+    print('PASS: same MessageId and body in the original queue after the update; extra queue now reachable')
 for suffix in ('original','extra'):missing(q.get_queue_url,absent,QueueName=name+'-'+suffix)
 print('CLEAN: stack deletion completed and both queues absent')
