@@ -68,3 +68,56 @@ url: /labs/
 | 여러 시스템을 거친 실패 주문 조사 | [56 · 실패 큐에 들어간 주문의 원문과 사유 찾기]({{< relref "lab-56-order-error-trail.md" >}}) |
 | 원본 삭제를 검색 색인에 반영 | [57 · 삭제한 문서가 벡터 검색에 남지 않게 하기]({{< relref "lab-57-vector-delete.md" >}}) |
 | 외부 처리에 원래 식별자가 필요 없는 경우 | [58 · AI에 넘길 요청에서 고객 식별자 분리하기]({{< relref "lab-58-tokenized-handoff.md" >}}) |
+
+## Solutions Architect 시험형 실습 {#saa}
+
+[AWS Certified Solutions Architect – Associate 공식 가이드](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html)와 [전체 과제 목록(PDF)](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf) 기준입니다. 채점 영역은 보안 30%, 복원력 26%, 성능 24%, 비용 20%입니다. 이는 **시험 점수의 비중**이지 아래 실습의 출제 확률이나 편수 비율이 아닙니다. 실제 시험 문항을 복원하지 않았습니다. Professional(SAP) 과정과 구분합니다.
+
+**이용 순서:** 먼저 조건을 읽고 후보를 고른 뒤, 실습의 결과에서 그 선택과 다른 선택을 가르는 관측값을 찾아보세요. VPC 연결 설정, 데이터 경로에서 읽은 값, 실제 AWS에서만 측정할 수 있는 비용·장애조치는 다른 증거입니다.
+
+### 기존 실습으로 푸는 설계 질문
+
+이 표는 이미 실행해 게시한 실습을 다시 찾는 경로입니다. 이번에 새로 실행한 문제는 아래 표로 구분했습니다. 과제 번호는 학습용 분류이며 AWS가 개별 문제에 붙인 번호가 아닙니다.
+
+| 과제 | 먼저 판단할 조건 | 실습에서 대조할 것 |
+|---|---|---|
+| 1.1 | 조회 담당자에게 삭제 권한까지 필요한가? | [12 · 같은 객체 GET 허용·DELETE 거절 후 원문 재조회]({{< relref "lab-12-iam-readonly.md#result" >}}) |
+| 1.1 | 외부 사용자가 서버를 거치지 않고 한 객체를 업로드하려면? | [17 · URL 발행 직후 객체 없음 → 실제 PUT 후 바이트 일치]({{< relref "lab-17-direct-upload.md#result" >}}) |
+| 1.2 | 후보 시크릿 검증과 운영판 교체를 분리하려면? | [18 · 후보 읽기와 기본 읽기의 버전 차이]({{< relref "lab-18-secret-promotion.md#result" >}}) |
+| 1.3 | 다른 업무 문맥으로 가져간 암호문을 복호화할 수 있는가? | [38 · 같은 암호문을 서로 다른 KMS 암호화 문맥으로 열기]({{< relref "lab-38-context-ciphertext.md#result" >}}) |
+| 1.3 | 특정 객체 버전만 지우지 못하게 하려면? | [39 · 법적 보존 중 삭제 거절 → 명시적 해제 뒤 삭제]({{< relref "lab-39-version-legal-hold.md#result" >}}) |
+| 1.3 | 외부 요청에 고객 원래 식별자가 필요한가? | [58 · 수신 큐의 허용 필드와 내부 매핑 비교]({{< relref "lab-58-tokenized-handoff.md#result" >}}) |
+| 2.1 | 한 주문을 서로 다른 두 소비자가 모두 받아야 한다면? | [5 · 단일 작업 큐 경쟁 대신 SNS 발행 ID를 두 구독 큐에서 확인]({{< relref "lab-05-sns-sqs.md#result" >}}) |
+| 2.1 | 완료 이벤트만 전달하려면? | [6 · 서로 다른 두 이벤트를 넣고 목적지 유형 읽기]({{< relref "lab-06-eventbridge.md#result" >}}) |
+| 2.1 | 같은 업무가 두 번 배달되어도 한 번만 저장하려면? | [13 · 서로 다른 메시지 ID 두 개에 조건부 쓰기 한 번만 성공]({{< relref "lab-13-idempotent-worker.md#result" >}}) |
+| 2.1 | 검수 대상만 다음 큐에 넘기려면? | [14 · 두 실행 모두 성공하지만 검수 분기만 큐에 도착]({{< relref "lab-14-review-workflow.md#result" >}}) |
+| 2.1 | 상태 저장 실패에도 이벤트가 먼저 나가면 안 된다면? | [23 · 트랜잭션 실패 시 이벤트 부재, 성공 후에만 릴레이]({{< relref "lab-23-transactional-outbox.md#result" >}}) |
+| 2.1 | 큰 본문을 여러 작업자가 읽되 큐에는 작은 메시지만 남기려면? | [24 · 큐 포인터로 S3 원본 851968바이트 조회]({{< relref "lab-24-claim-check.md#result" >}}) |
+| 2.1 | 대량 내보내기가 미리보기 작업을 막지 않으려면? | [26 · 다른 작업 큐를 비우기 전 미리보기 처리]({{< relref "lab-26-worker-bulkhead.md#result" >}}) |
+| 2.1 | 같은 앨범의 편집 순서를 보존하되 앨범 간 순서는 필요 없다면? | [33 · FIFO 그룹별 순서와 중복 제거 범위]({{< relref "lab-33-fifo-groups.md#result" >}}) |
+| 2.1 | 한 작업자가 멈춘 뒤 다른 작업자가 메시지를 이어받으려면? | [34 · 가시성 임대 만료 후 같은 작업이 다른 수신 핸들로 도착]({{< relref "lab-34-visibility-lease.md#result" >}}) |
+| 2.1 | 같은 본문을 가진 발행을 속성으로 분배하려면? | [35 · 발행 ID로 전체 구독과 필터 구독의 수신 집합 대조]({{< relref "lab-35-subscription-filter.md#result" >}}) |
+| 2.1 | 병렬 변환이 모두 성공했을 때만 결과를 내보내려면? | [37 · 실패 실행에는 알림 없음, 성공 실행에는 집계 한 건]({{< relref "lab-37-parallel-publish.md#result" >}}) |
+| 2.1 | 워커가 교체될 때마다 소비자 설정을 수정해야 하나? | [42 · 같은 서비스 이름을 조회해 등록·해제 전후의 멤버 비교]({{< relref "lab-42-service-discovery.md#result" >}}) |
+| 2.1 | 동기 요청 시간보다 작업이 오래 걸리면? | [44 · 접수 시점과 같은 작업 ID의 최종 결과 분리]({{< relref "lab-44-async-job.md#result" >}}) |
+| 2.1 | 주문 일부만 실패하면 성공한 다른 주문까지 되돌려야 하나? | [45 · 실패 예약만 보상, 중복 보상은 조건부 거절]({{< relref "lab-45-saga-compensation.md#result" >}}) |
+| 2.2 | 기존 운영 테이블을 덮지 않고 이전 시점 데이터를 꺼내려면? | [20 · 복구 테이블과 원본에서 삭제 전·후 키를 각각 읽기]({{< relref "lab-20-restore-drill.md#result" >}}) |
+| 2.2 | 카나리 전환을 되돌렸다는 근거는 무엇인가? | [22 · Route 53 가중치와 대상·TTL 원복 확인. 트래픽 비율 실측은 아님]({{< relref "lab-22-dns-canary.md#result" >}}) |
+| 2.2 | 버전 관리 버킷에서 실수로 삭제한 파일을 되살리려면? | [29 · 삭제 마커 제거 전후의 기본 읽기와 같은 버전 ID]({{< relref "lab-29-delete-marker.md#result" >}}) |
+| 2.2 | 스택 변경 계획만 보아도 기존 메시지 보존을 보장할 수 있나? | [40 · 변경 전 발행·변경 후 수신한 메시지 ID와 본문 대조]({{< relref "lab-40-changeset-preview.md#result" >}}) |
+| 2.2 | 실패한 주문을 격리한 뒤 원인과 원문은 어디서 찾나? | [56 · DLQ 주문 ID → 오류 행 → S3 원문의 바이트 일치]({{< relref "lab-56-order-error-trail.md#result" >}}) |
+| 3.1 | 대용량 업로드에서 전송 순서와 조립 순서가 다르면? | [28 · 멀티파트 조립 결과와 중단된 키 부재]({{< relref "lab-28-multipart-commit.md#result" >}}) |
+| 3.1 | 대용량 파일 중 필요한 구간만 읽으려면? | [32 · Range 응답 206과 반환된 8바이트 대조]({{< relref "lab-32-byte-range.md#result" >}}) |
+| 3.3 | 동시 편집 중 나중 쓰기가 앞선 변경을 덮으면 안 된다면? | [25 · 오래된 리비전 거절 후 병합해 다시 쓰기]({{< relref "lab-25-optimistic-lock.md#result" >}}) |
+| 3.3 | 전체 테이블 대신 검수 대기 항목만 조회하려면? | [30 · 희소 보조 인덱스에서 빠져도 원본 행은 남음]({{< relref "lab-30-sparse-review-index.md#result" >}}) |
+| 3.3 | 같은 시각의 레코드가 페이지 경계 양쪽에 있으면? | [46 · 시간 단독 커서의 누락과 전체 키로 재개한 결과 비교]({{< relref "lab-46-timeline-cursor.md#result" >}}) |
+| 3.5 | 수집 요청이 성공하면 S3에서 즉시 읽을 수 있나? | [15 · Firehose 접수와 GZIP 객체 도착을 분리해 세 행 대조]({{< relref "lab-15-firehose-archive.md#result" >}}) |
+| 3.5 | 스트림 재시작 때 마지막 처리 기록부터 읽어야 하나, 다음부터인가? | [21 · 체크포인트 직전·이후가 아니라 AT와 AFTER의 실제 첫 기록 비교]({{< relref "lab-21-stream-checkpoint.md#result" >}}) |
+| 3.5 | 오류 한 줄 때문에 정상 자료도 버려야 하나? | [54 · 원본 보존, 정상 2행·오류 1행 분리 후 합계 대조]({{< relref "lab-54-lake-quarantine.md#result" >}}) |
+| 4.1 | 같은 바이트가 다른 이름으로 반복될 때 저장 중복을 피하려면? | [27 · 세 입력 → 내용 해시 키 두 개, 두 원문 재조회. 청구액은 미측정]({{< relref "lab-27-content-addressed.md#result" >}}) |
+
+### 새로 실행한 시험형 문제
+
+| 판단할 문제 | 선택지·해설·코드·실행 기록 |
+|---|---|
+| 4.4 · NAT 없이 S3에 접근할 두 서브넷의 경로 | [59 · NAT 없이 S3에 접근할 두 서브넷의 경로]({{< relref "lab-59-s3-gateway-route.md" >}}) |

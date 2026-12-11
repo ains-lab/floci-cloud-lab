@@ -1,0 +1,17 @@
+[2026-12-11 21:51:44 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-ba1069244c92
+[2026-12-11 21:51:44 KST] create_vpc {"CidrBlock": "172.26.0.0/16", "TagSpecifications": [{"ResourceType": "vpc", "Tags": [{"Key": "Name", "Value": "photo-ba1069244c92"}]}]}
+[2026-12-11 21:51:44 KST] create_route_table {"VpcId": "vpc-12589255"}
+[2026-12-11 21:51:44 KST] create_route_table {"VpcId": "vpc-12589255"}
+[2026-12-11 21:51:44 KST] create_vpc_endpoint {"VpcId": "vpc-12589255", "ServiceName": "com.amazonaws.us-east-1.s3", "VpcEndpointType": "Gateway", "RouteTableIds": ["rtb-bb0cd52e"]}
+[2026-12-11 21:51:44 KST] describe_vpc_endpoints {"VpcEndpointIds": ["vpce-deb59e9464c0f01ec"]}
+[2026-12-11 21:51:44 KST] modify_vpc_endpoint {"VpcEndpointId": "vpce-deb59e9464c0f01ec", "AddRouteTableIds": ["rtb-4165b930"]}
+[2026-12-11 21:51:44 KST] describe_vpc_endpoints {"VpcEndpointIds": ["vpce-deb59e9464c0f01ec"]}
+RESULT: associated route tables before: ['rtb-bb0cd52e'] after: ['rtb-4165b930', 'rtb-bb0cd52e']
+PASS: the second table was absent until explicitly associated with the same S3 gateway endpoint
+[2026-12-11 21:51:44 KST] delete_vpc_endpoints {"VpcEndpointIds": ["vpce-deb59e9464c0f01ec"]}
+[2026-12-11 21:51:44 KST] delete_route_table {"RouteTableId": "rtb-4165b930"}
+[2026-12-11 21:51:44 KST] delete_route_table {"RouteTableId": "rtb-bb0cd52e"}
+[2026-12-11 21:51:44 KST] delete_vpc {"VpcId": "vpc-12589255"}
+[2026-12-11 21:51:44 KST] describe_vpcs {"Filters": [{"Name": "vpc-id", "Values": ["vpc-12589255"]}]}
+CLEAN: disposable VPC absent after endpoint and route table deletion

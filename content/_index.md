@@ -44,6 +44,8 @@ description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원�
 
 [AWS 공식 아키텍처 사례 실습]({{< relref "labs/_index.md#aws-practices" >}})에서 설계 원문과 대조 실험을 확인하세요.
 
+[Solutions Architect 시험형 실습]({{< relref "labs/_index.md#saa" >}})에서 조건을 읽고 아키텍처를 선택해 보세요.
+
 이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.
 
 [AI 아키텍처 선택 안내와 실습]({{< relref "labs/_index.md#ai-patterns" >}})
