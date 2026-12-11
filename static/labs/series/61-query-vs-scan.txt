@@ -1,0 +1,24 @@
+[2026-12-11 21:54:07 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-cc94e564d962
+[2026-12-11 21:54:07 KST] create_table {"TableName": "photo-cc94e564d962", "BillingMode": "PAY_PER_REQUEST", "KeySchema": [{"AttributeName": "tenant", "KeyType": "HASH"}, {"AttributeName": "seq", "KeyType": "RANGE"}], "AttributeDefinitions": [{"AttributeName": "tenant", "AttributeType": "S"}, {"AttributeName": "seq", "AttributeType": "N"}]}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "A"}, "seq": {"N": "1"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "A"}, "seq": {"N": "2"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "A"}, "seq": {"N": "3"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "B"}, "seq": {"N": "1"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "B"}, "seq": {"N": "2"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "B"}, "seq": {"N": "3"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "C"}, "seq": {"N": "1"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "C"}, "seq": {"N": "2"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "C"}, "seq": {"N": "3"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "D"}, "seq": {"N": "1"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "D"}, "seq": {"N": "2"}}}
+[2026-12-11 21:54:07 KST] put_item {"TableName": "photo-cc94e564d962", "Item": {"tenant": {"S": "D"}, "seq": {"N": "3"}}}
+[2026-12-11 21:54:07 KST] scan {"TableName": "photo-cc94e564d962", "ConsistentRead": true, "ExpressionAttributeValues": {":t": {"S": "C"}}, "FilterExpression": "tenant = :t"}
+[2026-12-11 21:54:07 KST] query {"TableName": "photo-cc94e564d962", "ConsistentRead": true, "ExpressionAttributeValues": {":t": {"S": "C"}}, "KeyConditionExpression": "tenant = :t"}
+observed: evaluated rows scan/query: 12 3
+RESULT: same three C rows; evaluated 12 with Scan vs 3 with Query
+PASS: applying the partition key before reading reduced the evaluated set
+[2026-12-11 21:54:07 KST] delete_table {"TableName": "photo-cc94e564d962"}
+[2026-12-11 21:54:07 KST] describe_table {"TableName": "photo-cc94e564d962"}
+observed: ResourceNotFoundException
+CLEAN: table absent

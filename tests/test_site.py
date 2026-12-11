@@ -130,7 +130,7 @@ class PublishedSite(unittest.TestCase):
         group = Page(ROOT / 'labs/index.html')
         published = [urljoin(BASE + 'labs/', u) for u in group.links]
         positions = []
-        for number in range(4, 61):
+        for number in range(4, 62):
             found = list(ROOT.glob(f'lab-{number:02}-*.html'))
             self.assertEqual(len(found), 1, f'missing or duplicate lab {number}')
             page = Page(found[0]); tag = found[0].stem.removeprefix('lab-')
