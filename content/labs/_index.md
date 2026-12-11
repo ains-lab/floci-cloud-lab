@@ -9,4 +9,4 @@ url: /labs/
 
 운영 문제에 맞는 과정을 고르세요. 아래 전체 목록에는 각 실습의 요약과 실행 기록이 있습니다.
 
-- **일관성·격리**: [23 · 사진 상태와 발행할 이벤트를 한 번에 기록하기]({{< relref "lab-23-transactional-outbox.md" >}})
+- **일관성·격리**: [23 · 사진 상태와 발행할 이벤트를 한 번에 기록하기]({{< relref "lab-23-transactional-outbox.md" >}}) / [24 · 큐에는 사진 대신 보관 위치를 보내기]({{< relref "lab-24-claim-check.md" >}})

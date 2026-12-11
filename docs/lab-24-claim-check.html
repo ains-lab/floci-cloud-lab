@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="메시지 크기가 사진 크기에 따라 커지지 않도록 본문은 S3에, 사진을 찾을 표는 SQS에 둡니다. 소비자가 버킷·키·해시로 같은 바이트를 찾는지 검사합니다."><title>실습 24 · 큐에는 사진 대신 보관 위치를 보내기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 24 · 큐에는 사진 대신 보관 위치를 보내기</p><h1>실습 24 · 큐에는 사진 대신 보관 위치를 보내기</h1><p class="article-description">메시지 크기가 사진 크기에 따라 커지지 않도록 본문은 S3에, 사진을 찾을 표는 SQS에 둡니다. 소비자가 버킷·키·해시로 같은 바이트를 찾는지 검사합니다.</p></header><div class="article-content"><p>메시지 크기가 사진 크기에 따라 커지지 않도록 본문은 S3에, 사진을 찾을 표는 SQS에 둡니다. 소비자가 버킷·키·해시로 같은 바이트를 찾는지 검사합니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<ol>
+<li>생산자는 합성 사진 자료를 S3 <code>PutObject</code>로 보낸 뒤 버킷·키·SHA-256만 JSON에 씁니다.</li>
+<li><code>SendMessage</code>와 <code>ReceiveMessage</code> 사이를 지난 작은 표를 해석합니다. 입력과 표의 바이트 수를 각각 잽니다.</li>
+<li>소비자는 표가 가리키는 객체를 <code>GetObject</code>로 읽고 길이와 해시를 확인한 뒤에만 메시지를 지웁니다.</li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-managing-large-messages.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/24-claim-check.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 24-claim-check.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>24-claim-check.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/24-claim-check.py" download="24-claim-check.py">24-claim-check.py 다운로드</a></p>
+<pre tabindex="0" aria-label="24-claim-check.py 전체 코드"><code data-script="series/24-claim-check.py">import hashlib
+import json
+from floci_lab import clock
+from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing
+name = begin()
+s, q = client(&#39;s3&#39;), client(&#39;sqs&#39;)
+body = b&#39;photo-sample:&#39; * 65536
+key = &#39;jobs/cover.bin&#39;
+digest = hashlib.sha256(body).hexdigest()
+with ExitStack() as done:
+    call(s.create_bucket, Bucket=name)
+    done.callback(call, s.delete_bucket, Bucket=name)
+    url = call(q.create_queue, QueueName=name)[&#39;QueueUrl&#39;]
+    done.callback(call, q.delete_queue, QueueUrl=url)
+    print(clock(), &#39;put_object bytes=&#39;,len(body),flush=True)
+    s.put_object(Bucket=name,Key=key,Body=body)
+    done.callback(call,s.delete_object,Bucket=name,Key=key)
+    receipt = json.dumps({&#39;bucket&#39;:name,&#39;key&#39;:key,&#39;sha256&#39;:digest})
+    call(q.send_message,QueueUrl=url,MessageBody=receipt)
+    m, = call(q.receive_message,QueueUrl=url,WaitTimeSeconds=2)[&#39;Messages&#39;]
+    ticket = json.loads(m[&#39;Body&#39;])
+    check(set(ticket)=={&#39;bucket&#39;,&#39;key&#39;,&#39;sha256&#39;} and len(m[&#39;Body&#39;].encode())&lt;256, &#39;unexpected queue payload&#39;)
+    fetched = call(s.get_object,Bucket=ticket[&#39;bucket&#39;],Key=ticket[&#39;key&#39;])[&#39;Body&#39;].read()
+    check(fetched==body and hashlib.sha256(fetched).hexdigest()==ticket[&#39;sha256&#39;], &#39;broken reference&#39;)
+    call(q.delete_message,QueueUrl=url,ReceiptHandle=m[&#39;ReceiptHandle&#39;])
+    check(call(s.head_object,Bucket=name,Key=key)[&#39;ContentLength&#39;]==len(body), &#39;queue delete removed payload&#39;)
+    print(f&#39;RESULT: queue body={len(receipt.encode())} bytes; S3 payload={len(fetched)} bytes&#39;)
+    print(&#39;PASS: pointer resolved to original bytes; payload still exists after queue acknowledgement&#39;)
+missing(s.head_bucket, {&#39;404&#39;,&#39;NoSuchBucket&#39;,&#39;NotFound&#39;}, Bucket=name)
+check(not call(q.list_queues, QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;queue remains&#39;)
+print(&#39;CLEAN: object bucket and queue absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/24-claim-check.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 11:33:04 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: queue body=135 bytes; S3 payload=851968 bytes
+</span></span><span style="display:flex;"><span>PASS: pointer resolved to original bytes; payload still exists after queue acknowledgement
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>CLEAN: object bucket and queue absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>직접 만든 참조 형식을 사용했으며 AWS Extended Client 라이브러리를 실행하지 않았습니다. 정리 시점보다 소비가 늦어지면 참조가 끊길 수 있으므로 운영에서는 객체 보존 기간과 큐 재시도 기간을 함께 정합니다.</p>
+<p><strong>이해 확인:</strong> 큐의 메시지를 지우면 S3 본문도 사라질까요? 두 자원의 수명은 별개입니다. 이 실습에서도 메시지를 확인한 뒤 객체가 남아 있는지 검사합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">s3</a>, <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">sqs</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

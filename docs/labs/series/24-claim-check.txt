@@ -1,0 +1,19 @@
+[2026-12-11 11:33:04 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-ce20897e3821
+[2026-12-11 11:33:04 KST] create_bucket {"Bucket": "photo-ce20897e3821"}
+[2026-12-11 11:33:04 KST] create_queue {"QueueName": "photo-ce20897e3821"}
+[2026-12-11 11:33:04 KST] put_object bytes= 851968
+[2026-12-11 11:33:04 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ce20897e3821", "MessageBody": "{\"bucket\": \"photo-ce20897e3821\", \"key\": \"jobs/cover.bin\", \"sha256\": \"d73a9bfdd4030d61e8cce2a3f8b64c83ac8123d5a17e846b6d0782ee1431fe73\"}"}
+[2026-12-11 11:33:04 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ce20897e3821", "WaitTimeSeconds": 2}
+[2026-12-11 11:33:04 KST] get_object {"Bucket": "photo-ce20897e3821", "Key": "jobs/cover.bin"}
+[2026-12-11 11:33:04 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ce20897e3821", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:33:04 KST] head_object {"Bucket": "photo-ce20897e3821", "Key": "jobs/cover.bin"}
+RESULT: queue body=135 bytes; S3 payload=851968 bytes
+PASS: pointer resolved to original bytes; payload still exists after queue acknowledgement
+[2026-12-11 11:33:04 KST] delete_object {"Bucket": "photo-ce20897e3821", "Key": "jobs/cover.bin"}
+[2026-12-11 11:33:04 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ce20897e3821"}
+[2026-12-11 11:33:04 KST] delete_bucket {"Bucket": "photo-ce20897e3821"}
+[2026-12-11 11:33:04 KST] head_bucket {"Bucket": "photo-ce20897e3821"}
+observed: 404
+[2026-12-11 11:33:04 KST] list_queues {"QueueNamePrefix": "photo-ce20897e3821"}
+CLEAN: object bucket and queue absent
