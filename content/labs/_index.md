@@ -127,3 +127,4 @@ url: /labs/
 | 2.1 · 같은 호스트와 포트에서 경로별로 서비스 나누기 | [63 · 같은 주소에서 교정본 요청만 다른 서버로 보내기]({{< relref "lab-63-alb-path-rule.md" >}}) |
 | 2.2 · 두 AZ 배치 후보와 현재 용량 구분하기 | [64 · 두 AZ에 배포를 준비하되 인스턴스는 아직 띄우지 않기]({{< relref "lab-64-asg-zero-capacity.md" >}}) |
 | 2.2 · RDS 배치 후보가 한 VPC의 두 AZ를 포함하는지 확인하기 | [65 · RDS용 서브넷 두 개가 정말 두 AZ에 걸쳐 있을까?]({{< relref "lab-65-rds-subnet-coverage.md" >}}) |
+| 3.1 · 공유 파일 시스템 하나에 AZ별 진입점 두기 | [66 · 두 AZ의 편집기가 같은 파일을 열 때 필요한 마운트 대상]({{< relref "lab-66-efs-zonal-mount-targets.md" >}}) |

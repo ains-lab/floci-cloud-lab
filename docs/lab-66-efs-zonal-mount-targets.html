@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="파일 시스템 수와 마운트 대상 수는 다릅니다. 하나의 EFS 파일 시스템에 두 번째 마운트 대상을 추가하고, 대상이 놓인 서브넷의 AZ를 확인합니다."><title>실습 66 · 두 AZ의 편집기가 같은 파일을 열 때 필요한 마운트 대상 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 66 · 두 AZ의 편집기가 같은 파일을 열 때 필요한 마운트 대상</p><h1>실습 66 · 두 AZ의 편집기가 같은 파일을 열 때 필요한 마운트 대상</h1><p class="article-description">파일 시스템 수와 마운트 대상 수는 다릅니다. 하나의 EFS 파일 시스템에 두 번째 마운트 대상을 추가하고, 대상이 놓인 서브넷의 AZ를 확인합니다.</p></header><div class="article-content"><p>파일 시스템 수와 마운트 대상 수는 다릅니다. 하나의 EFS 파일 시스템에 두 번째 마운트 대상을 추가하고, 대상이 놓인 서브넷의 AZ를 확인합니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>SAA-C03 영역 3 · 고성능 아키텍처 설계 / 과제 3.1 · 고성능 또는 확장 가능한 스토리지 솔루션 결정</strong></p>
+<p><strong>자체 연습문제 (4개 중 1개 선택).</strong> 자막 편집 작업자가 한 VPC의 두 AZ에서 같은 프로젝트 디렉터리를 쓴다. 복사본을 동기화하는 작업 없이 같은 파일을 NFS로 열어야 하고, 각 AZ의 작업자가 다른 AZ의 마운트 대상을 경유하지 않아야 한다. 어느 구성을 고를까?</p>
+<ul>
+<li>A. AZ마다 Regional EFS 파일 시스템을 따로 만들고 같은 디렉터리 이름을 쓴다.</li>
+<li>B. Regional EFS 파일 시스템 하나에 첫 번째 AZ의 마운트 대상만 두고 양쪽에서 사용한다.</li>
+<li>C. Regional EFS 파일 시스템 하나에 각 AZ의 서브넷을 하나씩 골라 마운트 대상을 하나씩 둔다.</li>
+<li>D. 한 AZ에 EBS 볼륨을 만들고 Multi-Attach로 다른 AZ의 서버에도 연결한다.</li>
+</ul>
+<p><strong>정답: C.</strong> 파일 시스템 ID가 하나여야 같은 파일 공간을 공유하며, 마운트 대상은 그 공간에 접근하는 진입점이다. A는 경로 이름만 같을 뿐 파일 시스템이 다르다. B로도 같은 파일 시스템을 가리킬 수 있지만 둘째 AZ에 로컬 진입점이 없다. D의 Multi-Attach는 같은 AZ 안에서 지원되는 블록 볼륨 기능이지 AZ를 넘는 NFS 공유가 아니다.</p>
+<p><strong>실습 절차와 판정:</strong> EC2에서 같은 VPC의 <code>us-east-1a</code>, <code>us-east-1b</code> 서브넷을 조회하고, AZ를 지정하지 않은 암호화된 EFS 파일 시스템을 하나 만든다. 첫 서브넷에 마운트 대상을 만든 뒤 같은 파일 시스템 ID로 <code>DescribeMountTargets</code>를 호출하고, 두 번째 서브넷에 추가한 뒤 다시 호출한다. 두 응답의 대상 ID와 서브넷 ID를 비교한다. 파일 시스템 ID는 그대로이고 EC2 서브넷 기준 AZ 목록만 <code>[a]</code>에서 <code>[a, b]</code>로 늘어야 한다. 정리할 때 두 대상을 삭제한 뒤 빈 목록을 읽고 파일 시스템을 지운다.</p>
+<p><a href="https://docs.aws.amazon.com/efs/latest/ug/accessing-fs.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/66-efs-zonal-mount-targets.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 66-efs-zonal-mount-targets.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>66-efs-zonal-mount-targets.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/66-efs-zonal-mount-targets.py" download="66-efs-zonal-mount-targets.py">66-efs-zonal-mount-targets.py 다운로드</a></p>
+<pre tabindex="0" aria-label="66-efs-zonal-mount-targets.py 전체 코드"><code data-script="series/66-efs-zonal-mount-targets.py">&#34;&#34;&#34;Count AZ-local mount targets for one EFS file system without mounting it.&#34;&#34;&#34;
+from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing
+
+name = begin()
+ec2, efs = client(&#39;ec2&#39;), client(&#39;efs&#39;)
+subnets = call(ec2.describe_subnets, Filters=[{&#39;Name&#39;: &#39;default-for-az&#39;, &#39;Values&#39;: [&#39;true&#39;]}])[&#39;Subnets&#39;]
+a, b = (next(s for s in subnets if s[&#39;AvailabilityZone&#39;] == az) for az in (&#39;us-east-1a&#39;, &#39;us-east-1b&#39;))
+check(a[&#39;VpcId&#39;] == b[&#39;VpcId&#39;], &#39;need one VPC for both mount targets&#39;)
+zone = {s[&#39;SubnetId&#39;]: s[&#39;AvailabilityZone&#39;] for s in (a, b)}
+with ExitStack() as clean:
+    fs = call(efs.create_file_system, CreationToken=name, Encrypted=True, Tags=[{&#39;Key&#39;: &#39;Name&#39;, &#39;Value&#39;: name}])[&#39;FileSystemId&#39;]
+    clean.callback(call, efs.delete_file_system, FileSystemId=fs)
+    with ExitStack() as targets:
+        expected = {}
+        for subnet in (a, b):
+            sid = subnet[&#39;SubnetId&#39;]
+            mt = call(efs.create_mount_target, FileSystemId=fs, SubnetId=sid)[&#39;MountTargetId&#39;]
+            targets.callback(call, efs.delete_mount_target, MountTargetId=mt)
+            expected[mt] = sid
+            rows = call(efs.describe_mount_targets, FileSystemId=fs)[&#39;MountTargets&#39;]
+            observed = {r[&#39;MountTargetId&#39;]: r[&#39;SubnetId&#39;] for r in rows}
+            check(observed == expected and all(r[&#39;FileSystemId&#39;] == fs for r in rows), &#39;unexpected target membership&#39;)
+            covered = sorted(zone[s] for s in observed.values())
+            print(&#39;RESULT:&#39;, fs, &#39;; mount targets =&#39;, len(rows), &#39;; subnet AZs =&#39;, covered)
+        check(covered == [&#39;us-east-1a&#39;, &#39;us-east-1b&#39;], &#39;second target did not add a distinct AZ&#39;)
+        print(&#39;PASS: the second mount target adds a second AZ without changing the file system ID&#39;)
+    check(not call(efs.describe_mount_targets, FileSystemId=fs)[&#39;MountTargets&#39;], &#39;mount targets remain&#39;)
+missing(efs.describe_file_systems, {&#39;FileSystemNotFound&#39;}, FileSystemId=fs)
+print(&#39;CLEAN: mount target list empty before file system deletion; file system absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/66-efs-zonal-mount-targets.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 22:04:34 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: fs-e184f4d8065a4ddbb ; mount targets = 1 ; subnet AZs = [&#39;us-east-1a&#39;]
+</span></span><span style="display:flex;"><span>RESULT: fs-e184f4d8065a4ddbb ; mount targets = 2 ; subnet AZs = [&#39;us-east-1a&#39;, &#39;us-east-1b&#39;]
+</span></span><span style="display:flex;"><span>PASS: the second mount target adds a second AZ without changing the file system ID
+</span></span><span style="display:flex;"><span>observed: FileSystemNotFound
+</span></span><span style="display:flex;"><span>CLEAN: mount target list empty before file system deletion; file system absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>Floci의 EFS는 메타데이터만 제공한다. NFS를 마운트하거나 파일을 쓰지 않으므로 실제로 양쪽에서 같은 내용을 읽었다는 증거는 아니다. 지연 시간, AZ 간 트래픽·요금, 장애 시 접근 가능 여부도 측정하지 않는다.</p>
+<p><strong>이해 확인:</strong> 같은 AZ에 편집기용 서브넷이 하나 더 생기면 그 서브넷에도 마운트 대상을 만들까요? 같은 VPC와 AZ의 클라이언트는 그 AZ의 대상을 공유합니다. 실제 접속에는 경로와 보안 그룹 설정도 맞아야 합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/efs.md">efs</a>, <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ec2.md">ec2</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

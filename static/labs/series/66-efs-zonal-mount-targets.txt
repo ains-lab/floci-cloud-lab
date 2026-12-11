@@ -1,0 +1,18 @@
+[2026-12-11 22:04:34 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-869d45c58206
+[2026-12-11 22:04:34 KST] describe_subnets {"Filters": [{"Name": "default-for-az", "Values": ["true"]}]}
+[2026-12-11 22:04:34 KST] create_file_system {"CreationToken": "photo-869d45c58206", "Encrypted": true, "Tags": [{"Key": "Name", "Value": "photo-869d45c58206"}]}
+[2026-12-11 22:04:34 KST] create_mount_target {"FileSystemId": "fs-e184f4d8065a4ddbb", "SubnetId": "subnet-07638770525336acb"}
+[2026-12-11 22:04:34 KST] describe_mount_targets {"FileSystemId": "fs-e184f4d8065a4ddbb"}
+RESULT: fs-e184f4d8065a4ddbb ; mount targets = 1 ; subnet AZs = ['us-east-1a']
+[2026-12-11 22:04:34 KST] create_mount_target {"FileSystemId": "fs-e184f4d8065a4ddbb", "SubnetId": "subnet-b12278dba5933d08b"}
+[2026-12-11 22:04:34 KST] describe_mount_targets {"FileSystemId": "fs-e184f4d8065a4ddbb"}
+RESULT: fs-e184f4d8065a4ddbb ; mount targets = 2 ; subnet AZs = ['us-east-1a', 'us-east-1b']
+PASS: the second mount target adds a second AZ without changing the file system ID
+[2026-12-11 22:04:34 KST] delete_mount_target {"MountTargetId": "fsmt-0b25820692ca4fcab"}
+[2026-12-11 22:04:34 KST] delete_mount_target {"MountTargetId": "fsmt-abe2689294c14f50a"}
+[2026-12-11 22:04:34 KST] describe_mount_targets {"FileSystemId": "fs-e184f4d8065a4ddbb"}
+[2026-12-11 22:04:34 KST] delete_file_system {"FileSystemId": "fs-e184f4d8065a4ddbb"}
+[2026-12-11 22:04:34 KST] describe_file_systems {"FileSystemId": "fs-e184f4d8065a4ddbb"}
+observed: FileSystemNotFound
+CLEAN: mount target list empty before file system deletion; file system absent
