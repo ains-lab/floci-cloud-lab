@@ -1,0 +1,26 @@
+[2026-12-11 12:03:48 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-df9968ac1ffc
+[2026-12-11 12:03:48 KST] create_table {"TableName": "photo-df9968ac1ffc", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 12:03:48 KST] create_bucket {"Bucket": "photo-df9968ac1ffc"}
+[2026-12-11 12:03:48 KST] put_object {"Bucket": "photo-df9968ac1ffc", "Key": "photos/keep", "Body": "b'photos/keep'"}
+[2026-12-11 12:03:48 KST] put_object {"Bucket": "photo-df9968ac1ffc", "Key": "photos/new", "Body": "b'photos/new'"}
+[2026-12-11 12:03:48 KST] put_item {"TableName": "photo-df9968ac1ffc", "Item": {"pk": {"S": "photos/keep"}}}
+[2026-12-11 12:03:48 KST] put_item {"TableName": "photo-df9968ac1ffc", "Item": {"pk": {"S": "photos/deleted"}}}
+[2026-12-11 12:03:48 KST] list_objects_v2 {"Bucket": "photo-df9968ac1ffc", "Prefix": "photos/"}
+[2026-12-11 12:03:48 KST] scan {"TableName": "photo-df9968ac1ffc", "ConsistentRead": true}
+[2026-12-11 12:03:48 KST] put_item {"TableName": "photo-df9968ac1ffc", "Item": {"pk": {"S": "photos/new"}}}
+[2026-12-11 12:03:48 KST] delete_item {"TableName": "photo-df9968ac1ffc", "Key": {"pk": {"S": "photos/deleted"}}}
+[2026-12-11 12:03:48 KST] list_objects_v2 {"Bucket": "photo-df9968ac1ffc", "Prefix": "photos/"}
+[2026-12-11 12:03:48 KST] scan {"TableName": "photo-df9968ac1ffc", "ConsistentRead": true}
+[2026-12-11 12:03:48 KST] scan {"TableName": "photo-df9968ac1ffc", "ConsistentRead": true}
+RESULT: first pass added photos/new, removed photos/deleted; second pass performed zero writes
+PASS: final index contains only the two authoritative photo keys
+[2026-12-11 12:03:48 KST] delete_object {"Bucket": "photo-df9968ac1ffc", "Key": "photos/new"}
+[2026-12-11 12:03:48 KST] delete_object {"Bucket": "photo-df9968ac1ffc", "Key": "photos/keep"}
+[2026-12-11 12:03:48 KST] delete_bucket {"Bucket": "photo-df9968ac1ffc"}
+[2026-12-11 12:03:48 KST] delete_table {"TableName": "photo-df9968ac1ffc"}
+[2026-12-11 12:03:48 KST] head_bucket {"Bucket": "photo-df9968ac1ffc"}
+observed: 404
+[2026-12-11 12:03:48 KST] describe_table {"TableName": "photo-df9968ac1ffc"}
+observed: ResourceNotFoundException
+CLEAN: objects, bucket and index table absent
