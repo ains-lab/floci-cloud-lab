@@ -1,0 +1,15 @@
+[2026-12-11 22:06:25 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-3fcc9102b622
+[2026-12-11 22:06:25 KST] create_work_group {"Name": "photo-3fcc9102b622-base", "Configuration": {}}
+[2026-12-11 22:06:25 KST] get_work_group {"WorkGroup": "photo-3fcc9102b622-base"}
+[2026-12-11 22:06:25 KST] create_work_group {"Name": "photo-3fcc9102b622-cap", "Configuration": {"BytesScannedCutoffPerQuery": 20971520}}
+[2026-12-11 22:06:25 KST] get_work_group {"WorkGroup": "photo-3fcc9102b622-cap"}
+RESULT: per-query byte ceilings, baseline vs limited workgroup: [None, 20971520]
+PASS: only the limited workgroup stores a 20 MiB per-query cutoff
+[2026-12-11 22:06:25 KST] delete_work_group {"WorkGroup": "photo-3fcc9102b622-cap"}
+[2026-12-11 22:06:25 KST] delete_work_group {"WorkGroup": "photo-3fcc9102b622-base"}
+[2026-12-11 22:06:25 KST] get_work_group {"WorkGroup": "photo-3fcc9102b622-base"}
+observed: InvalidRequestException
+[2026-12-11 22:06:25 KST] get_work_group {"WorkGroup": "photo-3fcc9102b622-cap"}
+observed: InvalidRequestException
+CLEAN: both workgroups absent
