@@ -134,3 +134,4 @@ url: /labs/
 | 3.1 · 용량을 늘리지 않고 EBS gp3의 성능 설정 바꾸기 | [70 · 용량을 늘리지 않고 EBS gp3의 성능 설정 바꾸기]({{< relref "lab-70-gp3-performance.md" >}}) |
 | 3.4 · CloudFront 캐시 키에서 추적값만 제외하기 | [71 · CloudFront 캐시 키에서 추적값만 제외하기]({{< relref "lab-71-cdn-cache-key.md" >}}) |
 | 4.2 · 중단 가능한 배치만 EC2 Spot으로 분리하기 | [72 · 중단 가능한 배치만 EC2 Spot으로 분리하기]({{< relref "lab-72-spot-launch-template.md" >}}) |
+| 2.2 · 보고서 접두사에만 같은 리전 S3 복제 설정하기 | [73 · 보고서 접두사에만 같은 리전 S3 복제 설정하기]({{< relref "lab-73-s3-replication-scope.md" >}}) |

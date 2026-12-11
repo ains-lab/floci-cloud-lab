@@ -1,0 +1,30 @@
+[2026-12-11 22:11:24 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-1f84879ebd94
+[2026-12-11 22:11:24 KST] create_bucket {"Bucket": "photo-1f84879ebd94-source"}
+[2026-12-11 22:11:24 KST] get_bucket_versioning {"Bucket": "photo-1f84879ebd94-source"}
+[2026-12-11 22:11:24 KST] put_bucket_versioning {"Bucket": "photo-1f84879ebd94-source", "VersioningConfiguration": {"Status": "Enabled"}}
+[2026-12-11 22:11:24 KST] get_bucket_versioning {"Bucket": "photo-1f84879ebd94-source"}
+[2026-12-11 22:11:24 KST] create_bucket {"Bucket": "photo-1f84879ebd94-copy"}
+[2026-12-11 22:11:24 KST] get_bucket_versioning {"Bucket": "photo-1f84879ebd94-copy"}
+[2026-12-11 22:11:24 KST] put_bucket_versioning {"Bucket": "photo-1f84879ebd94-copy", "VersioningConfiguration": {"Status": "Enabled"}}
+[2026-12-11 22:11:24 KST] get_bucket_versioning {"Bucket": "photo-1f84879ebd94-copy"}
+[2026-12-11 22:11:24 KST] create_role {"RoleName": "photo-1f84879ebd94", "AssumeRolePolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"s3.amazonaws.com\"}, \"Action\": \"sts:AssumeRole\"}]}"}
+[2026-12-11 22:11:24 KST] put_role_policy {"RoleName": "photo-1f84879ebd94", "PolicyName": "replicate-reports", "PolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": [\"s3:GetReplicationConfiguration\", \"s3:ListBucket\"], \"Resource\": \"arn:aws:s3:::photo-1f84879ebd94-source\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:GetObjectVersionForReplication\", \"s3:GetObjectVersionAcl\", \"s3:GetObjectVersionTagging\"], \"Resource\": \"arn:aws:s3:::photo-1f84879ebd94-source/reports/*\"}, {\"Effect\": \"Allow\", \"Action\": [\"s3:ReplicateObject\", \"s3:ReplicateTags\"], \"Resource\": \"arn:aws:s3:::photo-1f84879ebd94-copy/reports/*\"}]}"}
+[2026-12-11 22:11:24 KST] get_bucket_replication {"Bucket": "photo-1f84879ebd94-source"}
+observed: ReplicationConfigurationNotFoundError
+[2026-12-11 22:11:24 KST] put_bucket_replication {"Bucket": "photo-1f84879ebd94-source", "ReplicationConfiguration": {"Role": "arn:aws:iam::000000000000:role/photo-1f84879ebd94", "Rules": [{"ID": "reports", "Priority": 1, "Filter": {"Prefix": "reports/"}, "Destination": {"Bucket": "arn:aws:s3:::photo-1f84879ebd94-copy"}, "Status": "Enabled", "DeleteMarkerReplication": {"Status": "Disabled"}}]}}
+[2026-12-11 22:11:24 KST] get_bucket_replication {"Bucket": "photo-1f84879ebd94-source"}
+RESULT: both buckets versioned; saved replication rule reports/ -> photo-1f84879ebd94-copy ; delete-marker replication disabled
+PASS: the source configuration names the intended role, prefix and same-region destination
+[2026-12-11 22:11:24 KST] delete_bucket_replication {"Bucket": "photo-1f84879ebd94-source"}
+[2026-12-11 22:11:24 KST] delete_role_policy {"RoleName": "photo-1f84879ebd94", "PolicyName": "replicate-reports"}
+[2026-12-11 22:11:24 KST] delete_role {"RoleName": "photo-1f84879ebd94"}
+[2026-12-11 22:11:24 KST] delete_bucket {"Bucket": "photo-1f84879ebd94-copy"}
+[2026-12-11 22:11:24 KST] delete_bucket {"Bucket": "photo-1f84879ebd94-source"}
+[2026-12-11 22:11:24 KST] head_bucket {"Bucket": "photo-1f84879ebd94-source"}
+observed: 404
+[2026-12-11 22:11:24 KST] head_bucket {"Bucket": "photo-1f84879ebd94-copy"}
+observed: 404
+[2026-12-11 22:11:24 KST] get_role {"RoleName": "photo-1f84879ebd94"}
+observed: NoSuchEntity
+CLEAN: both buckets and replication role absent
