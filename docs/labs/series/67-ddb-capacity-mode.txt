@@ -1,0 +1,14 @@
+[2026-12-11 22:05:27 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-6b5700bb8647
+[2026-12-11 22:05:27 KST] create_table {"TableName": "photo-6b5700bb8647", "BillingMode": "PROVISIONED", "ProvisionedThroughput": {"ReadCapacityUnits": 5, "WriteCapacityUnits": 5}, "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}]}
+[2026-12-11 22:05:27 KST] put_item {"TableName": "photo-6b5700bb8647", "Item": {"pk": {"S": "proof"}, "value": {"S": "preserved"}}}
+[2026-12-11 22:05:27 KST] describe_table {"TableName": "photo-6b5700bb8647"}
+[2026-12-11 22:05:27 KST] update_table {"TableName": "photo-6b5700bb8647", "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 22:05:27 KST] describe_table {"TableName": "photo-6b5700bb8647"}
+[2026-12-11 22:05:27 KST] get_item {"TableName": "photo-6b5700bb8647", "Key": {"pk": {"S": "proof"}}, "ConsistentRead": true}
+RESULT: initial RCU/WCU=5/5; updated mode= PAY_PER_REQUEST ; original item still readable
+PASS: changed capacity management without replacing the item
+[2026-12-11 22:05:27 KST] delete_table {"TableName": "photo-6b5700bb8647"}
+[2026-12-11 22:05:27 KST] describe_table {"TableName": "photo-6b5700bb8647"}
+observed: ResourceNotFoundException
+CLEAN: table absent
