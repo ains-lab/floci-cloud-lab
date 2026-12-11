@@ -44,3 +44,4 @@ url: /labs/
 |---|---|
 | 지식 근거 | [49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까?]({{< relref "lab-49-grounded-rag.md" >}}) |
 | 실행 제어 | [50 · 읽기 전용 에이전트: 재고와 영업시간 중 어느 도구를 부를까?]({{< relref "lab-50-readonly-agent.md" >}}) |
+| 추론 제공 방식 | [51 · 배치 추론: 밤새 들어온 리뷰와 결과를 요청 ID로 맞추기]({{< relref "lab-51-batch-inference.md" >}}) |

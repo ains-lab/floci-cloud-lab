@@ -1,0 +1,24 @@
+[2026-12-11 12:59:55 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-8961dca37477
+[2026-12-11 12:59:55 KST] create_bucket {"Bucket": "photo-8961dca37477"}
+[2026-12-11 12:59:55 KST] put_object {"Bucket": "photo-8961dca37477", "Key": "input.jsonl", "Body": "b'{\"id\": \"r-7\", \"text\": \"I love this product. It works perfectly!\"}\\n{\"id\": \"r-2\", \"text\": \"I hate it. Terrible quality.\"}\\n{\"id\": \"r-9\", \"text\": \"\"}\\n'"}
+[2026-12-11 12:59:55 KST] head_object {"Bucket": "photo-8961dca37477", "Key": "results.jsonl"}
+observed: 404
+[2026-12-11 12:59:55 KST] get_object {"Bucket": "photo-8961dca37477", "Key": "input.jsonl"}
+[2026-12-11 12:59:55 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "negative"
+[2026-12-11 12:59:55 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "positive"
+[2026-12-11 12:59:55 KST] put_object {"Bucket": "photo-8961dca37477", "Key": "results.jsonl", "Body": "b'{\"id\": \"r-2\", \"label\": \"negative\"}\\n{\"id\": \"r-7\", \"label\": \"positive\"}\\n'"}
+[2026-12-11 12:59:55 KST] put_object {"Bucket": "photo-8961dca37477", "Key": "errors.jsonl", "Body": "b'{\"id\": \"r-9\", \"error\": \"empty_text\"}\\n'"}
+[2026-12-11 12:59:55 KST] get_object {"Bucket": "photo-8961dca37477", "Key": "results.jsonl"}
+[2026-12-11 12:59:55 KST] get_object {"Bucket": "photo-8961dca37477", "Key": "errors.jsonl"}
+RESULT: output order r-2=negative, r-7=positive; r-9=empty_text; model calls=2
+PASS: positional join mislabels both reviews; ID join restores both results
+[2026-12-11 12:59:55 KST] delete_object {"Bucket": "photo-8961dca37477", "Key": "errors.jsonl"}
+[2026-12-11 12:59:55 KST] delete_object {"Bucket": "photo-8961dca37477", "Key": "results.jsonl"}
+[2026-12-11 12:59:55 KST] delete_object {"Bucket": "photo-8961dca37477", "Key": "input.jsonl"}
+[2026-12-11 12:59:55 KST] delete_bucket {"Bucket": "photo-8961dca37477"}
+[2026-12-11 12:59:55 KST] head_bucket {"Bucket": "photo-8961dca37477"}
+observed: 404
+CLEAN: batch inputs, outputs and bucket removed
