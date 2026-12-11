@@ -1,0 +1,22 @@
+[2026-12-11 12:02:40 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-340df8c29ca4
+[2026-12-11 12:02:40 KST] create_table {"TableName": "photo-340df8c29ca4", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 12:02:40 KST] put_item {"TableName": "photo-340df8c29ca4", "Item": {"pk": {"S": "stock"}, "qty": {"N": "3"}}}
+[2026-12-11 12:02:40 KST] put_item {"TableName": "photo-340df8c29ca4", "Item": {"pk": {"S": "approved"}, "state": {"S": "new"}}}
+[2026-12-11 12:02:40 KST] transact_write_items {"TransactItems": [{"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "stock"}}, "UpdateExpression": "ADD qty :n", "ExpressionAttributeValues": {":n": {"N": "-1"}, ":one": {"N": "1"}}, "ConditionExpression": "qty >= :one"}}, {"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "approved"}}, "UpdateExpression": "SET #s=:after", "ConditionExpression": "#s=:prior", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":prior": {"S": "new"}, ":after": {"S": "reserved"}}}}]}
+[2026-12-11 12:02:40 KST] put_item {"TableName": "photo-340df8c29ca4", "Item": {"pk": {"S": "rejected"}, "state": {"S": "new"}}}
+[2026-12-11 12:02:40 KST] transact_write_items {"TransactItems": [{"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "stock"}}, "UpdateExpression": "ADD qty :n", "ExpressionAttributeValues": {":n": {"N": "-1"}, ":one": {"N": "1"}}, "ConditionExpression": "qty >= :one"}}, {"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "rejected"}}, "UpdateExpression": "SET #s=:after", "ConditionExpression": "#s=:prior", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":prior": {"S": "new"}, ":after": {"S": "reserved"}}}}]}
+[2026-12-11 12:02:40 KST] get_item {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "stock"}}, "ConsistentRead": true}
+[2026-12-11 12:02:40 KST] update_item {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "approved"}}, "UpdateExpression": "SET #s=:v", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":v": {"S": "shipped"}}}
+[2026-12-11 12:02:40 KST] transact_write_items {"TransactItems": [{"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "stock"}}, "UpdateExpression": "ADD qty :n", "ExpressionAttributeValues": {":n": {"N": "1"}}}}, {"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "rejected"}}, "UpdateExpression": "SET #s=:after", "ConditionExpression": "#s=:prior", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":prior": {"S": "reserved"}, ":after": {"S": "compensated"}}}}]}
+[2026-12-11 12:02:40 KST] transact_write_items {"TransactItems": [{"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "stock"}}, "UpdateExpression": "ADD qty :n", "ExpressionAttributeValues": {":n": {"N": "1"}}}}, {"Update": {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "rejected"}}, "UpdateExpression": "SET #s=:after", "ConditionExpression": "#s=:prior", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":prior": {"S": "reserved"}, ":after": {"S": "compensated"}}}}]}
+observed: TransactionCanceledException
+[2026-12-11 12:02:40 KST] get_item {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "stock"}}, "ConsistentRead": true}
+[2026-12-11 12:02:40 KST] get_item {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "approved"}}, "ConsistentRead": true}
+[2026-12-11 12:02:40 KST] get_item {"TableName": "photo-340df8c29ca4", "Key": {"pk": {"S": "rejected"}}, "ConsistentRead": true}
+RESULT: stock 3 -> 1 after reservations -> 2 after one release; duplicate release rejected
+PASS: shipped order retained its unit; only rejected reservation restored
+[2026-12-11 12:02:40 KST] delete_table {"TableName": "photo-340df8c29ca4"}
+[2026-12-11 12:02:40 KST] describe_table {"TableName": "photo-340df8c29ca4"}
+observed: ResourceNotFoundException
+CLEAN: inventory and orders table absent
