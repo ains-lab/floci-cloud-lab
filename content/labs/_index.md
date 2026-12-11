@@ -7,6 +7,8 @@ url: /labs/
 
 ## 아키텍처 패턴 바로가기 {#architecture-patterns}
 
-운영 문제에 맞는 과정을 고르세요. 아래 전체 목록에는 각 실습의 요약과 실행 기록이 있습니다.
+운영 문제에 맞는 과정을 고르세요. 이 페이지의 번호순 목록에는 각 실습의 요약과 실행 기록이 있습니다.
 
 - **일관성·격리**: [23 · 사진 상태와 발행할 이벤트를 한 번에 기록하기]({{< relref "lab-23-transactional-outbox.md" >}}) / [24 · 큐에는 사진 대신 보관 위치를 보내기]({{< relref "lab-24-claim-check.md" >}}) / [25 · 두 편집자가 같은 사진을 수정할 때 덮어쓰기 막기]({{< relref "lab-25-optimistic-lock.md" >}}) / [26 · 미리보기 작업을 일괄 내보내기 적체에서 분리하기]({{< relref "lab-26-worker-bulkhead.md" >}}) / [27 · 같은 사진 바이트를 해시 주소 하나로 보관하기]({{< relref "lab-27-content-addressed.md" >}})
+
+- **저장·조회**: [28 · 나눠 올린 사진은 언제 한 객체가 될까?]({{< relref "lab-28-multipart-commit.md" >}})

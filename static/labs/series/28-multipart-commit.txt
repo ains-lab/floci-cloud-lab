@@ -1,0 +1,25 @@
+[2026-12-11 11:37:41 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-2e9b1dcb128b
+[2026-12-11 11:37:42 KST] create_bucket {"Bucket": "photo-2e9b1dcb128b"}
+[2026-12-11 11:37:42 KST] create_multipart_upload {"Bucket": "photo-2e9b1dcb128b", "Key": "finished"}
+[2026-12-11 11:37:42 KST] upload_part finished PartNumber= 2 bytes= 9
+[2026-12-11 11:37:42 KST] upload_part finished PartNumber= 1 bytes= 5242880
+[2026-12-11 11:37:42 KST] head_object {"Bucket": "photo-2e9b1dcb128b", "Key": "finished"}
+observed: 404
+[2026-12-11 11:37:42 KST] complete_multipart_upload {"Bucket": "photo-2e9b1dcb128b", "Key": "finished", "UploadId": "01a262f4-cc74-8a2c-af71-bb85a9d31fa7", "MultipartUpload": {"Parts": [{"PartNumber": 1, "ETag": "\"b8fc857a25e7958868c2f003d5e0952d\""}, {"PartNumber": 2, "ETag": "\"f1289efb9cea85b7f7dd324d1ded4a90\""}]}}
+[2026-12-11 11:37:42 KST] get_object {"Bucket": "photo-2e9b1dcb128b", "Key": "finished"}
+[2026-12-11 11:37:42 KST] create_multipart_upload {"Bucket": "photo-2e9b1dcb128b", "Key": "cancelled"}
+[2026-12-11 11:37:42 KST] upload_part cancelled PartNumber= 1 bytes= 11
+[2026-12-11 11:37:42 KST] abort_multipart_upload {"Bucket": "photo-2e9b1dcb128b", "Key": "cancelled", "UploadId": "01a262f4-cd35-855b-afef-6d7e0507ca19"}
+[2026-12-11 11:37:42 KST] head_object {"Bucket": "photo-2e9b1dcb128b", "Key": "cancelled"}
+observed: 404
+[2026-12-11 11:37:42 KST] list_multipart_uploads {"Bucket": "photo-2e9b1dcb128b"}
+RESULT: reverse upload order; completed object equals part 1 + part 2, bytes= 5242889
+PASS: committed object readable; aborted key absent and no pending upload
+[2026-12-11 11:37:42 KST] list_multipart_uploads {"Bucket": "photo-2e9b1dcb128b"}
+[2026-12-11 11:37:42 KST] list_objects_v2 {"Bucket": "photo-2e9b1dcb128b"}
+[2026-12-11 11:37:42 KST] delete_object {"Bucket": "photo-2e9b1dcb128b", "Key": "finished"}
+[2026-12-11 11:37:42 KST] delete_bucket {"Bucket": "photo-2e9b1dcb128b"}
+[2026-12-11 11:37:42 KST] head_bucket {"Bucket": "photo-2e9b1dcb128b"}
+observed: 404
+CLEAN: multipart sessions, object and bucket absent
