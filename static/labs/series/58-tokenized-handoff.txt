@@ -1,0 +1,18 @@
+[2026-12-11 21:37:29 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e1919fa30010
+[2026-12-11 21:37:29 KST] create_table {"TableName": "photo-e1919fa30010", "KeySchema": [{"AttributeName": "ref", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "ref", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 21:37:29 KST] create_queue {"QueueName": "photo-e1919fa30010"}
+[2026-12-11 21:37:29 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e1919fa30010", "WaitTimeSeconds": 1}
+[2026-12-11 21:37:30 KST] put_item (mapping values omitted)
+[2026-12-11 21:37:30 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e1919fa30010", "MessageBody": "{\"ref\": \"396e524748804d8c902a3d2e0354838d\", \"task\": \"refund\"}"}
+[2026-12-11 21:37:30 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e1919fa30010", "WaitTimeSeconds": 2}
+[2026-12-11 21:37:30 KST] get_item {"TableName": "photo-e1919fa30010", "Key": {"ref": {"S": "396e524748804d8c902a3d2e0354838d"}}, "ConsistentRead": true}
+RESULT: 2 rejected inputs; recipient read only ref and task=refund; original subject absent
+PASS: token from the received body resolves to the submitted synthetic subject in the local table
+[2026-12-11 21:37:30 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e1919fa30010", "ReceiptHandle": "<handle>"}
+[2026-12-11 21:37:30 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e1919fa30010"}
+[2026-12-11 21:37:30 KST] delete_table {"TableName": "photo-e1919fa30010"}
+[2026-12-11 21:37:30 KST] describe_table {"TableName": "photo-e1919fa30010"}
+observed: ResourceNotFoundException
+[2026-12-11 21:37:30 KST] list_queues {"QueueNamePrefix": "photo-e1919fa30010"}
+CLEAN: synthetic mapping table and receiver queue absent
