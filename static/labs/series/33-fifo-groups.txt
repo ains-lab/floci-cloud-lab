@@ -1,0 +1,22 @@
+[2026-12-11 11:46:55 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-ecabc861a27f
+[2026-12-11 11:46:55 KST] create_queue {"QueueName": "photo-ecabc861a27f.fifo", "Attributes": {"FifoQueue": "true", "DeduplicationScope": "messageGroup", "FifoThroughputLimit": "perMessageGroupId"}}
+[2026-12-11 11:46:55 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "MessageGroupId": "A", "MessageDeduplicationId": "1", "MessageBody": "A/edit-1"}
+[2026-12-11 11:46:55 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "MessageGroupId": "B", "MessageDeduplicationId": "1", "MessageBody": "B/edit-1"}
+[2026-12-11 11:46:55 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "MessageGroupId": "A", "MessageDeduplicationId": "1", "MessageBody": "A/edit-1"}
+[2026-12-11 11:46:55 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "MessageGroupId": "B", "MessageDeduplicationId": "2", "MessageBody": "B/edit-2"}
+[2026-12-11 11:46:55 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "MessageGroupId": "A", "MessageDeduplicationId": "2", "MessageBody": "A/edit-2"}
+[2026-12-11 11:46:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "WaitTimeSeconds": 2, "MessageSystemAttributeNames": ["MessageGroupId"]}
+[2026-12-11 11:46:55 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:46:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "WaitTimeSeconds": 2, "MessageSystemAttributeNames": ["MessageGroupId"]}
+[2026-12-11 11:46:55 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:46:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "WaitTimeSeconds": 2, "MessageSystemAttributeNames": ["MessageGroupId"]}
+[2026-12-11 11:46:55 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:46:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "WaitTimeSeconds": 2, "MessageSystemAttributeNames": ["MessageGroupId"]}
+[2026-12-11 11:46:55 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:46:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo", "WaitTimeSeconds": 1}
+RESULT: 전송 5건; 앨범별 수신 {'A': ['A/edit-1', 'A/edit-2'], 'B': ['B/edit-1', 'B/edit-2']}
+[2026-12-11 11:46:56 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-ecabc861a27f.fifo"}
+[2026-12-11 11:46:56 KST] list_queues {"QueueNamePrefix": "photo-ecabc861a27f"}
+PASS: A의 재전송만 빠지고 B의 같은 번호는 남았습니다
+CLEAN: FIFO 큐 없음
