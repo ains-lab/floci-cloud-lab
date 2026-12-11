@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="원본 파일만 지운 직후와 삭제 알림을 처리한 직후에 같은 벡터 검색을 실행합니다. 지운 문서의 두 조각이 사라지고 이웃 문서는 남는지 확인합니다."><title>실습 57 · 삭제한 문서가 벡터 검색에 남지 않게 하기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 57 · 삭제한 문서가 벡터 검색에 남지 않게 하기</p><h1>실습 57 · 삭제한 문서가 벡터 검색에 남지 않게 하기</h1><p class="article-description">원본 파일만 지운 직후와 삭제 알림을 처리한 직후에 같은 벡터 검색을 실행합니다. 지운 문서의 두 조각이 사라지고 이웃 문서는 남는지 확인합니다.</p></header><div class="article-content"><p>원본 파일만 지운 직후와 삭제 알림을 처리한 직후에 같은 벡터 검색을 실행합니다. 지운 문서의 두 조각이 사라지고 이웃 문서는 남는지 확인합니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>AWS 사례:</strong> <a href="https://aws.amazon.com/blogs/storage/build-cost-effective-semantic-search-for-documents-stored-in-amazon-s3/">문서 업로드부터 삭제까지 색인을 동기화하는 구성, AWS Storage Blog · 2026-11-20</a>. AWS 예제는 S3 삭제 알림을 SQS로 받고 작업 함수가 해당 문서의 모든 벡터를 정리합니다. 여기서는 삭제 경로만 재현합니다.</p>
+<ol>
+<li>두 문서에서 조각 세 개를 색인합니다. 각 문서의 조각 키 목록은 별도 S3 객체에 보관합니다. 질의를 고정해 검색 결과가 달라지는 원인을 분리합니다.</li>
+<li>첫 문서를 삭제합니다. 원본은 이미 없지만 삭제 알림을 처리하기 전에는 그 문서의 두 조각이 검색됩니다.</li>
+<li>SQS에서 받은 실제 S3 이벤트의 종류·버킷·키를 확인합니다. 해당 문서의 목록을 읽어 <code>DeleteVectors</code>로 지운 뒤 같은 검색을 반복합니다. 다른 문서와 그 원본은 그대로여야 합니다.</li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/AmazonS3/latest/API/API_S3VectorBuckets_DeleteVectors.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/57-vector-delete.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 57-vector-delete.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>57-vector-delete.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/57-vector-delete.py" download="57-vector-delete.py">57-vector-delete.py 다운로드</a></p>
+<pre tabindex="0" aria-label="57-vector-delete.py 전체 코드"><code data-script="series/57-vector-delete.py">&#34;&#34;&#34;Follow one S3 deletion notification through to the vector search results.&#34;&#34;&#34;
+import json
+from contextlib import ExitStack
+from urllib.parse import unquote_plus
+from floci_lab import begin, call, check, client, missing
+
+name = begin()
+s3, vec, sqs = client(&#39;s3&#39;), client(&#39;s3vectors&#39;), client(&#39;sqs&#39;)
+index = {&#39;vectorBucketName&#39;:name, &#39;indexName&#39;:&#39;articles&#39;}
+
+def search():
+    response = call(vec.query_vectors, **index, queryVector={&#39;float32&#39;:[1., 0.]}, topK=3)
+    hits = sorted(v[&#39;key&#39;] for v in response[&#39;vectors&#39;])
+    print(&#39;observed: vector keys&#39;, hits)
+    return hits
+
+with ExitStack() as clean:
+    q = call(sqs.create_queue, QueueName=name)[&#39;QueueUrl&#39;]
+    clean.callback(call, sqs.delete_queue, QueueUrl=q)
+    arn = call(sqs.get_queue_attributes, QueueUrl=q, AttributeNames=[&#39;QueueArn&#39;])[&#39;Attributes&#39;][&#39;QueueArn&#39;]
+    call(s3.create_bucket, Bucket=name)
+    clean.callback(call, s3.delete_bucket, Bucket=name)
+    call(vec.create_vector_bucket, vectorBucketName=name)
+    clean.callback(call, vec.delete_vector_bucket, vectorBucketName=name)
+    call(vec.create_index, **index, dataType=&#39;float32&#39;, dimension=2, distanceMetric=&#39;cosine&#39;)
+    clean.callback(call, vec.delete_index, **index)
+    call(s3.put_bucket_notification_configuration, Bucket=name, NotificationConfiguration={&#39;QueueConfigurations&#39;:[{
+        &#39;QueueArn&#39;:arn, &#39;Events&#39;:[&#39;s3:ObjectRemoved:Delete&#39;], &#39;Filter&#39;:{&#39;Key&#39;:{&#39;FilterRules&#39;:[{&#39;Name&#39;:&#39;prefix&#39;,&#39;Value&#39;:&#39;docs/&#39;}]}}}]})
+    for key, body, coords in [(&#39;docs/a&#39;,b&#39;first\nsecond&#39;,[[1.,0.],[0.9,0.1]]), (&#39;docs/b&#39;,b&#39;keep&#39;,[[0.,1.]])]:
+        call(s3.put_object, Bucket=name, Key=key, Body=body)
+        clean.callback(call, s3.delete_object, Bucket=name, Key=key)
+        chunk_keys = [f&#39;{key}#{i}&#39; for i in range(len(body.splitlines()))]
+        check(len(chunk_keys) == len(coords), &#39;one vector required per line&#39;)
+        call(vec.put_vectors, **index, vectors=[{&#39;key&#39;:k,&#39;data&#39;:{&#39;float32&#39;:v}} for k,v in zip(chunk_keys,coords)])
+        manifest = &#39;manifest/&#39;&#43;key
+        call(s3.put_object, Bucket=name, Key=manifest, Body=json.dumps(chunk_keys).encode())
+        clean.callback(call, s3.delete_object, Bucket=name, Key=manifest)
+    call(s3.delete_object, Bucket=name, Key=&#39;docs/a&#39;)
+    missing(s3.head_object, {&#39;404&#39;,&#39;NoSuchKey&#39;}, Bucket=name, Key=&#39;docs/a&#39;)
+    check(search() == [&#39;docs/a#0&#39;,&#39;docs/a#1&#39;,&#39;docs/b#0&#39;], &#39;expected two stale chunks and the control&#39;)
+    for _ in range(5):
+        batch = call(sqs.receive_message, QueueUrl=q, MaxNumberOfMessages=10, WaitTimeSeconds=2).get(&#39;Messages&#39;, [])
+        selected = None
+        for msg in batch:
+            payload = json.loads(msg[&#39;Body&#39;])
+            if payload.get(&#39;Event&#39;) == &#39;s3:TestEvent&#39;:
+                call(sqs.delete_message, QueueUrl=q, ReceiptHandle=msg[&#39;ReceiptHandle&#39;])
+                continue
+            rec, = payload[&#39;Records&#39;]
+            key = unquote_plus(rec[&#39;s3&#39;][&#39;object&#39;][&#39;key&#39;])
+            check((rec[&#39;eventSource&#39;],rec[&#39;eventName&#39;],rec[&#39;s3&#39;][&#39;bucket&#39;][&#39;name&#39;],key) ==
+                  (&#39;aws:s3&#39;,&#39;ObjectRemoved:Delete&#39;,name,&#39;docs/a&#39;), &#39;unexpected deletion event&#39;)
+            selected = msg
+            break
+        if selected:
+            break
+    check(selected is not None, &#39;no matching notification&#39;)
+    with call(s3.get_object, Bucket=name, Key=&#39;manifest/&#39;&#43;key)[&#39;Body&#39;] as stream:
+        keys = json.load(stream)
+    check(keys == [&#39;docs/a#0&#39;,&#39;docs/a#1&#39;], &#39;wrong document manifest&#39;)
+    call(vec.delete_vectors, **index, keys=keys)
+    check(search() == [&#39;docs/b#0&#39;], &#39;stale or missing search result&#39;)
+    with call(s3.get_object, Bucket=name, Key=&#39;docs/b&#39;)[&#39;Body&#39;] as stream:
+        check(stream.read() == b&#39;keep&#39;, &#39;control object changed&#39;)
+    call(sqs.delete_message, QueueUrl=q, ReceiptHandle=selected[&#39;ReceiptHandle&#39;])
+    print(&#39;RESULT: source a absent; before consumer: a#0,a#1,b#0; after consumer: b#0&#39;)
+    print(&#39;PASS: delete event removed both chunks; unrelated source and vector survived&#39;)
+missing(vec.get_vector_bucket, {&#39;NotFoundException&#39;}, vectorBucketName=name)
+missing(s3.head_bucket, {&#39;404&#39;,&#39;NoSuchBucket&#39;}, Bucket=name)
+check(not call(sqs.list_queues, QueueNamePrefix=name).get(&#39;QueueUrls&#39;), &#39;queue remains&#39;)
+print(&#39;CLEAN: queue, source bucket and vector bucket absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/57-vector-delete.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 21:36:35 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>observed: vector keys [&#39;docs/a#0&#39;, &#39;docs/a#1&#39;, &#39;docs/b#0&#39;]
+</span></span><span style="display:flex;"><span>observed: vector keys [&#39;docs/b#0&#39;]
+</span></span><span style="display:flex;"><span>RESULT: source a absent; before consumer: a#0,a#1,b#0; after consumer: b#0
+</span></span><span style="display:flex;"><span>PASS: delete event removed both chunks; unrelated source and vector survived
+</span></span><span style="display:flex;"><span>observed: NotFoundException
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>CLEAN: queue, source bucket and vector bucket absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>일반 S3 버킷과 S3 Vectors는 별도 저장소입니다. 고정된 2차원 시험 벡터를 사용했으므로 텍스트 임베딩의 정확도·지연은 측정하지 않았습니다. 작업자는 Lambda 대신 한 번 실행하는 Python 코드입니다. 실제 AWS에서는 큐 정책으로 해당 버킷의 알림 전송을 허용하고 작업자 역할에는 필요한 읽기·삭제 권한만 부여해야 합니다. 이 실습은 그 권한을 검증하지 않습니다. 이 예는 같은 키의 동시 재업로드를 다루지 않으므로 운영에서는 버전이나 이벤트 순서를 검사해야 합니다.</p>
+<p><strong>이해 확인:</strong> 문서 삭제 요청의 성공 응답을 검색에서도 즉시 사라졌다는 뜻으로 써도 될까요? 아니요. 검색 차단이 즉시 필요하면 비동기 삭제가 끝나기 전의 조회도 제어해야 합니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">s3</a>, <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3vectors.md">s3vectors</a>, <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/sqs.md">sqs</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

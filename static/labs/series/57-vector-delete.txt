@@ -1,0 +1,43 @@
+[2026-12-11 21:36:35 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-4a874e7c2d12
+[2026-12-11 21:36:35 KST] create_queue {"QueueName": "photo-4a874e7c2d12"}
+[2026-12-11 21:36:35 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-4a874e7c2d12", "AttributeNames": ["QueueArn"]}
+[2026-12-11 21:36:35 KST] create_bucket {"Bucket": "photo-4a874e7c2d12"}
+[2026-12-11 21:36:35 KST] create_vector_bucket {"vectorBucketName": "photo-4a874e7c2d12"}
+[2026-12-11 21:36:35 KST] create_index {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles", "dataType": "float32", "dimension": 2, "distanceMetric": "cosine"}
+[2026-12-11 21:36:35 KST] put_bucket_notification_configuration {"Bucket": "photo-4a874e7c2d12", "NotificationConfiguration": {"QueueConfigurations": [{"QueueArn": "arn:aws:sqs:us-east-1:000000000000:photo-4a874e7c2d12", "Events": ["s3:ObjectRemoved:Delete"], "Filter": {"Key": {"FilterRules": [{"Name": "prefix", "Value": "docs/"}]}}}]}}
+[2026-12-11 21:36:35 KST] put_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/a", "Body": "b'first\\nsecond'"}
+[2026-12-11 21:36:35 KST] put_vectors {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles", "vectors": [{"key": "docs/a#0", "data": {"float32": [1.0, 0.0]}}, {"key": "docs/a#1", "data": {"float32": [0.9, 0.1]}}]}
+[2026-12-11 21:36:35 KST] put_object {"Bucket": "photo-4a874e7c2d12", "Key": "manifest/docs/a", "Body": "b'[\"docs/a#0\", \"docs/a#1\"]'"}
+[2026-12-11 21:36:35 KST] put_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/b", "Body": "b'keep'"}
+[2026-12-11 21:36:35 KST] put_vectors {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles", "vectors": [{"key": "docs/b#0", "data": {"float32": [0.0, 1.0]}}]}
+[2026-12-11 21:36:35 KST] put_object {"Bucket": "photo-4a874e7c2d12", "Key": "manifest/docs/b", "Body": "b'[\"docs/b#0\"]'"}
+[2026-12-11 21:36:35 KST] delete_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/a"}
+[2026-12-11 21:36:35 KST] head_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/a"}
+observed: 404
+[2026-12-11 21:36:35 KST] query_vectors {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles", "queryVector": {"float32": [1.0, 0.0]}, "topK": 3}
+observed: vector keys ['docs/a#0', 'docs/a#1', 'docs/b#0']
+[2026-12-11 21:36:35 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-4a874e7c2d12", "MaxNumberOfMessages": 10, "WaitTimeSeconds": 2}
+[2026-12-11 21:36:35 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-4a874e7c2d12", "ReceiptHandle": "<handle>"}
+[2026-12-11 21:36:35 KST] get_object {"Bucket": "photo-4a874e7c2d12", "Key": "manifest/docs/a"}
+[2026-12-11 21:36:35 KST] delete_vectors {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles", "keys": ["docs/a#0", "docs/a#1"]}
+[2026-12-11 21:36:35 KST] query_vectors {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles", "queryVector": {"float32": [1.0, 0.0]}, "topK": 3}
+observed: vector keys ['docs/b#0']
+[2026-12-11 21:36:35 KST] get_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/b"}
+[2026-12-11 21:36:35 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-4a874e7c2d12", "ReceiptHandle": "<handle>"}
+RESULT: source a absent; before consumer: a#0,a#1,b#0; after consumer: b#0
+PASS: delete event removed both chunks; unrelated source and vector survived
+[2026-12-11 21:36:35 KST] delete_object {"Bucket": "photo-4a874e7c2d12", "Key": "manifest/docs/b"}
+[2026-12-11 21:36:35 KST] delete_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/b"}
+[2026-12-11 21:36:35 KST] delete_object {"Bucket": "photo-4a874e7c2d12", "Key": "manifest/docs/a"}
+[2026-12-11 21:36:35 KST] delete_object {"Bucket": "photo-4a874e7c2d12", "Key": "docs/a"}
+[2026-12-11 21:36:35 KST] delete_index {"vectorBucketName": "photo-4a874e7c2d12", "indexName": "articles"}
+[2026-12-11 21:36:35 KST] delete_vector_bucket {"vectorBucketName": "photo-4a874e7c2d12"}
+[2026-12-11 21:36:35 KST] delete_bucket {"Bucket": "photo-4a874e7c2d12"}
+[2026-12-11 21:36:35 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-4a874e7c2d12"}
+[2026-12-11 21:36:35 KST] get_vector_bucket {"vectorBucketName": "photo-4a874e7c2d12"}
+observed: NotFoundException
+[2026-12-11 21:36:35 KST] head_bucket {"Bucket": "photo-4a874e7c2d12"}
+observed: 404
+[2026-12-11 21:36:35 KST] list_queues {"QueueNamePrefix": "photo-4a874e7c2d12"}
+CLEAN: queue, source bucket and vector bucket absent
