@@ -1,0 +1,22 @@
+[2026-12-11 12:01:13 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-54df0b1c1ae3
+[2026-12-11 12:01:13 KST] create_queue {"QueueName": "photo-54df0b1c1ae3-requests"}
+[2026-12-11 12:01:13 KST] create_queue {"QueueName": "photo-54df0b1c1ae3-replies"}
+[2026-12-11 12:01:13 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests", "MessageBody": "{\"correlationId\": \"r1\", \"photo\": \"cover\"}"}
+[2026-12-11 12:01:13 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests", "MessageBody": "{\"correlationId\": \"r2\", \"photo\": \"portrait\"}"}
+[2026-12-11 12:01:13 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests", "WaitTimeSeconds": 2}
+[2026-12-11 12:01:13 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests", "WaitTimeSeconds": 2}
+[2026-12-11 12:01:13 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies", "MessageBody": "{\"correlationId\": \"r2\", \"thumbnail\": \"portrait.png\"}"}
+[2026-12-11 12:01:13 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests", "ReceiptHandle": "<handle>"}
+[2026-12-11 12:01:13 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies", "WaitTimeSeconds": 2}
+[2026-12-11 12:01:13 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies", "ReceiptHandle": "<handle>"}
+[2026-12-11 12:01:13 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies", "MessageBody": "{\"correlationId\": \"r1\", \"thumbnail\": \"cover.png\"}"}
+[2026-12-11 12:01:13 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests", "ReceiptHandle": "<handle>"}
+[2026-12-11 12:01:13 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies", "WaitTimeSeconds": 2}
+[2026-12-11 12:01:13 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies", "ReceiptHandle": "<handle>"}
+RESULT: request order=r1,r2; reply order=r2,r1
+PASS: r1 maps to cover.png and r2 maps to portrait.png despite reversed completion
+[2026-12-11 12:01:13 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-replies"}
+[2026-12-11 12:01:13 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54df0b1c1ae3-requests"}
+[2026-12-11 12:01:13 KST] list_queues {"QueueNamePrefix": "photo-54df0b1c1ae3"}
+CLEAN: request queue and reply queue absent

@@ -16,3 +16,5 @@ url: /labs/
 - **메시지·워크플로**: [33 · 앨범별 FIFO: 같은 편집 번호를 다시 보내면?]({{< relref "lab-33-fifo-groups.md" >}}) / [34 · 작업자가 멈추면 같은 사진을 누가 이어받을까?]({{< relref "lab-34-visibility-lease.md" >}}) / [35 · 본문은 같은데 검토 큐에는 왜 한 건만 올까?]({{< relref "lab-35-subscription-filter.md" >}}) / [36 · 이벤트 원본을 바꾸지 않고 작업 큐의 스키마 바꾸기]({{< relref "lab-36-event-schema-adapter.md" >}}) / [37 · 색인과 미리보기 결과가 모두 준비된 뒤 알림 한 건 보내기]({{< relref "lab-37-parallel-publish.md" >}})
 
 - **보호·운영**: [38 · 암호문을 만든 앨범에서만 복호화하기]({{< relref "lab-38-context-ciphertext.md" >}}) / [39 · 원본 버전에 보존 표시를 걸어 영구 삭제 막기]({{< relref "lab-39-version-legal-hold.md" >}}) / [40 · 인프라 변경안을 실제 큐 생성과 구별하기]({{< relref "lab-40-changeset-preview.md" >}}) / [41 · 오류와 지연이 함께 발생할 때만 경보 올리기]({{< relref "lab-41-composite-alarm.md" >}}) / [42 · 고정 주소 대신 이름으로 사진 작업자 찾기]({{< relref "lab-42-service-discovery.md" >}})
+
+- **비동기 애플리케이션**: [43 · 먼저 도착한 응답을 올바른 요청에 연결하기]({{< relref "lab-43-correlated-replies.md" >}})
