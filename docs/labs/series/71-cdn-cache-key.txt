@@ -1,0 +1,17 @@
+[2026-12-11 22:09:31 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-2e0dc37bfb84
+[2026-12-11 22:09:31 KST] create_cache_policy {"CachePolicyConfig": {"Name": "photo-2e0dc37bfb84-broad", "MinTTL": 0, "DefaultTTL": 120, "MaxTTL": 300, "ParametersInCacheKeyAndForwardedToOrigin": {"EnableAcceptEncodingGzip": false, "EnableAcceptEncodingBrotli": false, "HeadersConfig": {"HeaderBehavior": "none"}, "CookiesConfig": {"CookieBehavior": "none"}, "QueryStringsConfig": {"QueryStringBehavior": "all"}}}}
+[2026-12-11 22:09:31 KST] get_cache_policy {"Id": "894809b0-9a35-4318-9bc7-9c06440f09d9"}
+observed: stored query key selector {'QueryStringBehavior': 'all'}
+[2026-12-11 22:09:31 KST] create_cache_policy {"CachePolicyConfig": {"Name": "photo-2e0dc37bfb84-languages", "MinTTL": 0, "DefaultTTL": 120, "MaxTTL": 300, "ParametersInCacheKeyAndForwardedToOrigin": {"EnableAcceptEncodingGzip": false, "EnableAcceptEncodingBrotli": false, "HeadersConfig": {"HeaderBehavior": "none"}, "CookiesConfig": {"CookieBehavior": "none"}, "QueryStringsConfig": {"QueryStringBehavior": "whitelist", "QueryStrings": {"Quantity": 1, "Items": ["lang"]}}}}}
+[2026-12-11 22:09:31 KST] get_cache_policy {"Id": "b24e52e2-ae7f-4300-a2c5-978266eb7f21"}
+observed: stored query key selector {'QueryStringBehavior': 'whitelist', 'QueryStrings': {'Quantity': 1, 'Items': ['lang']}}
+RESULT: all query parameters versus lang only, with unchanged default TTL 120
+PASS: the second policy includes language but does not name campaign IDs in the cache key
+[2026-12-11 22:09:31 KST] delete_cache_policy {"Id": "b24e52e2-ae7f-4300-a2c5-978266eb7f21", "IfMatch": "1b782efa-acc2-4f79-b307-5ef154f4c572"}
+[2026-12-11 22:09:31 KST] delete_cache_policy {"Id": "894809b0-9a35-4318-9bc7-9c06440f09d9", "IfMatch": "1270b234-dee9-49b6-9cf4-ea5db4ff6a59"}
+[2026-12-11 22:09:31 KST] get_cache_policy {"Id": "894809b0-9a35-4318-9bc7-9c06440f09d9"}
+observed: NoSuchCachePolicy
+[2026-12-11 22:09:31 KST] get_cache_policy {"Id": "b24e52e2-ae7f-4300-a2c5-978266eb7f21"}
+observed: NoSuchCachePolicy
+CLEAN: both custom cache policies absent

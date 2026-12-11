@@ -132,3 +132,4 @@ url: /labs/
 | 4.3 · Athena 쿼리 한 건의 스캔 상한 설정하기 | [68 · Athena 쿼리 한 건의 스캔 상한 설정하기]({{< relref "lab-68-athena-scan-cap.md" >}}) |
 | 4.1 · 객체 목록에 보이지 않는 미완료 업로드 정리 | [69 · 객체 목록에 보이지 않는 미완료 업로드 정리]({{< relref "lab-69-unfinished-parts.md" >}}) |
 | 3.1 · 용량을 늘리지 않고 EBS gp3의 성능 설정 바꾸기 | [70 · 용량을 늘리지 않고 EBS gp3의 성능 설정 바꾸기]({{< relref "lab-70-gp3-performance.md" >}}) |
+| 3.4 · CloudFront 캐시 키에서 추적값만 제외하기 | [71 · CloudFront 캐시 키에서 추적값만 제외하기]({{< relref "lab-71-cdn-cache-key.md" >}}) |
