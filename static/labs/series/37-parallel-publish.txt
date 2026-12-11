@@ -1,0 +1,38 @@
+[2026-12-11 11:50:50 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e5e48aaf18bd
+[2026-12-11 11:50:50 KST] create_queue {"QueueName": "photo-e5e48aaf18bd"}
+[2026-12-11 11:50:50 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd", "AttributeNames": ["QueueArn"]}
+[2026-12-11 11:50:50 KST] create_topic {"Name": "photo-e5e48aaf18bd"}
+[2026-12-11 11:50:50 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"sns.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-e5e48aaf18bd\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:sns:us-east-1:000000000000:photo-e5e48aaf18bd\"}}}]}"}}
+[2026-12-11 11:50:50 KST] subscribe {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-e5e48aaf18bd", "Protocol": "sqs", "Endpoint": "arn:aws:sqs:us-east-1:000000000000:photo-e5e48aaf18bd"}
+[2026-12-11 11:50:50 KST] create_role {"RoleName": "photo-e5e48aaf18bd", "AssumeRolePolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"sts:AssumeRole\", \"Principal\": {\"Service\": \"states.amazonaws.com\"}}]}"}
+[2026-12-11 11:50:50 KST] put_role_policy {"RoleName": "photo-e5e48aaf18bd", "PolicyName": "notify", "PolicyDocument": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Action\": \"sns:Publish\", \"Resource\": \"arn:aws:sns:us-east-1:000000000000:photo-e5e48aaf18bd\"}]}"}
+[2026-12-11 11:50:50 KST] create_state_machine {"name": "photo-e5e48aaf18bd", "definition": "{\"StartAt\": \"Fork\", \"TimeoutSeconds\": 12, \"States\": {\"Fork\": {\"Type\": \"Parallel\", \"Branches\": [{\"StartAt\": \"Index\", \"States\": {\"Index\": {\"Type\": \"Pass\", \"End\": true, \"Parameters\": {\"photoId.$\": \"$.photoId\", \"album.$\": \"$.album\"}}}}, {\"StartAt\": \"Size\", \"States\": {\"Size\": {\"Type\": \"Choice\", \"Choices\": [{\"Variable\": \"$.width\", \"NumericGreaterThan\": 0, \"Next\": \"Preview\"}], \"Default\": \"BadWidth\"}, \"BadWidth\": {\"Type\": \"Fail\", \"Error\": \"InvalidWidth\"}, \"Preview\": {\"Type\": \"Pass\", \"Parameters\": {\"width.$\": \"$.width\"}, \"End\": true}}}], \"Next\": \"Publish\"}, \"Publish\": {\"Type\": \"Task\", \"Resource\": \"arn:aws:states:::sns:publish\", \"End\": true, \"Parameters\": {\"TopicArn\": \"arn:aws:sns:us-east-1:000000000000:photo-e5e48aaf18bd\", \"Message\": {\"parts.$\": \"$\"}}}}}", "roleArn": "arn:aws:iam::000000000000:role/photo-e5e48aaf18bd"}
+[2026-12-11 11:50:50 KST] start_execution {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-e5e48aaf18bd", "name": "width-0", "input": "{\"photoId\": \"photo-e5e48aaf18bd\", \"album\": \"demo\", \"width\": 0}"}
+[2026-12-11 11:50:50 KST] describe_execution {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-e5e48aaf18bd:width-0"}
+[2026-12-11 11:50:50 KST] get_execution_history {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-e5e48aaf18bd:width-0", "maxResults": 100, "includeExecutionData": false}
+[2026-12-11 11:50:50 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd", "WaitTimeSeconds": 2}
+RESULT: 너비=0; 실행=FAILED; 구독 큐 수신=0
+[2026-12-11 11:50:52 KST] start_execution {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-e5e48aaf18bd", "name": "width-320", "input": "{\"photoId\": \"photo-e5e48aaf18bd\", \"album\": \"demo\", \"width\": 320}"}
+[2026-12-11 11:50:52 KST] describe_execution {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-e5e48aaf18bd:width-320"}
+[2026-12-11 11:50:52 KST] describe_execution {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-e5e48aaf18bd:width-320"}
+[2026-12-11 11:50:52 KST] get_execution_history {"executionArn": "arn:aws:states:us-east-1:000000000000:execution:photo-e5e48aaf18bd:width-320", "maxResults": 100, "includeExecutionData": false}
+[2026-12-11 11:50:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd", "WaitTimeSeconds": 2}
+[2026-12-11 11:50:52 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:50:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd", "WaitTimeSeconds": 1}
+RESULT: 수신한 집계 = {'parts': [{'photoId': 'photo-e5e48aaf18bd', 'album': 'demo'}, {'width': 320}]}
+RESULT: 너비=320; 실행=SUCCEEDED; 구독 큐 수신=1
+[2026-12-11 11:50:53 KST] delete_state_machine {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-e5e48aaf18bd"}
+[2026-12-11 11:50:53 KST] delete_role_policy {"RoleName": "photo-e5e48aaf18bd", "PolicyName": "notify"}
+[2026-12-11 11:50:53 KST] delete_role {"RoleName": "photo-e5e48aaf18bd"}
+[2026-12-11 11:50:53 KST] delete_topic {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-e5e48aaf18bd"}
+[2026-12-11 11:50:53 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-e5e48aaf18bd"}
+[2026-12-11 11:50:53 KST] describe_state_machine {"stateMachineArn": "arn:aws:states:us-east-1:000000000000:stateMachine:photo-e5e48aaf18bd"}
+observed: StateMachineDoesNotExist
+[2026-12-11 11:50:53 KST] get_role {"RoleName": "photo-e5e48aaf18bd"}
+observed: NoSuchEntity
+[2026-12-11 11:50:53 KST] get_topic_attributes {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-e5e48aaf18bd"}
+observed: NotFound
+[2026-12-11 11:50:53 KST] list_queues {"QueueNamePrefix": "photo-e5e48aaf18bd"}
+PASS: 실패한 실행은 발행하지 않았고 성공한 실행만 두 결과를 함께 보냈습니다
+CLEAN: 상태 머신, 실행 역할, 주제와 큐 없음
