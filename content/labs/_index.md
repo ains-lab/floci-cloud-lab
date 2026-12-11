@@ -4,3 +4,9 @@ description: Floci에서 직접 실행한 실습을 순서대로 모았습니다
 weight: 6
 url: /labs/
 ---
+
+## 아키텍처 패턴 바로가기 {#architecture-patterns}
+
+운영 문제에 맞는 과정을 고르세요. 아래 전체 목록에는 각 실습의 요약과 실행 기록이 있습니다.
+
+- **일관성·격리**: [23 · 사진 상태와 발행할 이벤트를 한 번에 기록하기]({{< relref "lab-23-transactional-outbox.md" >}})

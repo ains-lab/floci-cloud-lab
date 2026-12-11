@@ -1,0 +1,27 @@
+[2026-12-11 11:31:51 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-1d81631a33e5
+[2026-12-11 11:31:52 KST] create_table {"TableName": "photo-1d81631a33e5", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 11:31:52 KST] create_queue {"QueueName": "photo-1d81631a33e5"}
+[2026-12-11 11:31:52 KST] put_item {"TableName": "photo-1d81631a33e5", "Item": {"pk": {"S": "existing"}}}
+[2026-12-11 11:31:52 KST] transact_write_items {"TransactItems": [{"Put": {"TableName": "photo-1d81631a33e5", "Item": {"pk": {"S": "event:existing"}, "photo": {"S": "existing"}, "state": {"S": "pending"}}, "ConditionExpression": "attribute_not_exists(pk)"}}, {"Put": {"TableName": "photo-1d81631a33e5", "Item": {"pk": {"S": "existing"}, "state": {"S": "approved"}}, "ConditionExpression": "attribute_not_exists(pk)"}}]}
+observed: TransactionCanceledException
+[2026-12-11 11:31:52 KST] get_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "event:existing"}}, "ConsistentRead": true}
+[2026-12-11 11:31:52 KST] get_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "existing"}}, "ConsistentRead": true}
+[2026-12-11 11:31:52 KST] transact_write_items {"TransactItems": [{"Put": {"TableName": "photo-1d81631a33e5", "Item": {"pk": {"S": "event:cover"}, "photo": {"S": "cover"}, "state": {"S": "pending"}}, "ConditionExpression": "attribute_not_exists(pk)"}}, {"Put": {"TableName": "photo-1d81631a33e5", "Item": {"pk": {"S": "cover"}, "state": {"S": "approved"}}, "ConditionExpression": "attribute_not_exists(pk)"}}]}
+[2026-12-11 11:31:52 KST] get_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "event:cover"}}, "ConsistentRead": true}
+[2026-12-11 11:31:52 KST] get_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+[2026-12-11 11:31:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-1d81631a33e5", "WaitTimeSeconds": 1}
+RESULT: rejected transaction left no event; approved photo has pending event but no queue message
+[2026-12-11 11:31:53 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-1d81631a33e5", "MessageBody": "cover"}
+[2026-12-11 11:31:53 KST] update_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "event:cover"}}, "UpdateExpression": "SET #s=:sent", "ExpressionAttributeNames": {"#s": "state"}, "ExpressionAttributeValues": {":sent": {"S": "sent"}}}
+[2026-12-11 11:31:53 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-1d81631a33e5", "WaitTimeSeconds": 2}
+[2026-12-11 11:31:53 KST] get_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+[2026-12-11 11:31:53 KST] get_item {"TableName": "photo-1d81631a33e5", "Key": {"pk": {"S": "event:cover"}}, "ConsistentRead": true}
+[2026-12-11 11:31:53 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-1d81631a33e5", "ReceiptHandle": "<handle>"}
+PASS: relay delivered matching photo ID from committed outbox row
+[2026-12-11 11:31:53 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-1d81631a33e5"}
+[2026-12-11 11:31:53 KST] delete_table {"TableName": "photo-1d81631a33e5"}
+[2026-12-11 11:31:53 KST] describe_table {"TableName": "photo-1d81631a33e5"}
+observed: ResourceNotFoundException
+[2026-12-11 11:31:53 KST] list_queues {"QueueNamePrefix": "photo-1d81631a33e5"}
+CLEAN: table and queue absent
