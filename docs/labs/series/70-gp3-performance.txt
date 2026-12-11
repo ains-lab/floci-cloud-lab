@@ -1,0 +1,12 @@
+[2026-12-11 22:08:31 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-ce756a2fed75
+[2026-12-11 22:08:32 KST] create_volume {"AvailabilityZone": "us-east-1a", "VolumeType": "gp3", "Size": 32, "Iops": 3000, "Throughput": 125, "TagSpecifications": [{"ResourceType": "volume", "Tags": [{"Key": "Name", "Value": "photo-ce756a2fed75"}]}]}
+[2026-12-11 22:08:32 KST] describe_volumes {"VolumeIds": ["vol-236373f0dc5534c0f"]}
+[2026-12-11 22:08:32 KST] create_volume {"AvailabilityZone": "us-east-1a", "VolumeType": "gp3", "Size": 32, "Iops": 6000, "Throughput": 250, "TagSpecifications": [{"ResourceType": "volume", "Tags": [{"Key": "Name", "Value": "photo-ce756a2fed75"}]}]}
+[2026-12-11 22:08:32 KST] describe_volumes {"VolumeIds": ["vol-f28a0ae4a1ef67703"]}
+RESULT: volume type, GiB, configured IOPS and MiB/s: [('gp3', 32, 3000, 125), ('gp3', 32, 6000, 250)]
+PASS: higher configured performance without changing storage size
+[2026-12-11 22:08:32 KST] delete_volume {"VolumeId": "vol-f28a0ae4a1ef67703"}
+[2026-12-11 22:08:32 KST] delete_volume {"VolumeId": "vol-236373f0dc5534c0f"}
+[2026-12-11 22:08:32 KST] describe_volumes {"Filters": [{"Name": "volume-id", "Values": ["vol-236373f0dc5534c0f", "vol-f28a0ae4a1ef67703"]}]}
+CLEAN: both volumes absent
