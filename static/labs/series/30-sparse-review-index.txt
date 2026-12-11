@@ -1,0 +1,16 @@
+[2026-12-11 11:39:45 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-2936700164d8
+[2026-12-11 11:39:45 KST] create_table {"TableName": "photo-2936700164d8", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}, {"AttributeName": "reviewLane", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST", "GlobalSecondaryIndexes": [{"IndexName": "Review", "KeySchema": [{"AttributeName": "reviewLane", "KeyType": "HASH"}], "Projection": {"ProjectionType": "KEYS_ONLY"}}]}
+[2026-12-11 11:39:45 KST] put_item {"TableName": "photo-2936700164d8", "Item": {"pk": {"S": "cover"}, "reviewLane": {"S": "review"}}}
+[2026-12-11 11:39:45 KST] put_item {"TableName": "photo-2936700164d8", "Item": {"pk": {"S": "portrait"}, "reviewLane": {"S": "review"}}}
+[2026-12-11 11:39:45 KST] put_item {"TableName": "photo-2936700164d8", "Item": {"pk": {"S": "already-public"}}}
+[2026-12-11 11:39:45 KST] query {"TableName": "photo-2936700164d8", "IndexName": "Review", "KeyConditionExpression": "reviewLane=:lane", "ExpressionAttributeValues": {":lane": {"S": "review"}}}
+[2026-12-11 11:39:45 KST] update_item {"TableName": "photo-2936700164d8", "Key": {"pk": {"S": "cover"}}, "UpdateExpression": "REMOVE reviewLane"}
+[2026-12-11 11:39:45 KST] query {"TableName": "photo-2936700164d8", "IndexName": "Review", "KeyConditionExpression": "reviewLane=:lane", "ExpressionAttributeValues": {":lane": {"S": "review"}}}
+[2026-12-11 11:39:45 KST] get_item {"TableName": "photo-2936700164d8", "Key": {"pk": {"S": "cover"}}, "ConsistentRead": true}
+RESULT: review index {cover,portrait} -> {portrait}; already-public absent in both
+PASS: completed photo left review index but remained in base table
+[2026-12-11 11:39:45 KST] delete_table {"TableName": "photo-2936700164d8"}
+[2026-12-11 11:39:45 KST] describe_table {"TableName": "photo-2936700164d8"}
+observed: ResourceNotFoundException
+CLEAN: table and its review index absent
