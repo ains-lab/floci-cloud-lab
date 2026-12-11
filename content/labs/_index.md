@@ -11,4 +11,4 @@ url: /labs/
 
 - **일관성·격리**: [23 · 사진 상태와 발행할 이벤트를 한 번에 기록하기]({{< relref "lab-23-transactional-outbox.md" >}}) / [24 · 큐에는 사진 대신 보관 위치를 보내기]({{< relref "lab-24-claim-check.md" >}}) / [25 · 두 편집자가 같은 사진을 수정할 때 덮어쓰기 막기]({{< relref "lab-25-optimistic-lock.md" >}}) / [26 · 미리보기 작업을 일괄 내보내기 적체에서 분리하기]({{< relref "lab-26-worker-bulkhead.md" >}}) / [27 · 같은 사진 바이트를 해시 주소 하나로 보관하기]({{< relref "lab-27-content-addressed.md" >}})
 
-- **저장·조회**: [28 · 나눠 올린 사진은 언제 한 객체가 될까?]({{< relref "lab-28-multipart-commit.md" >}})
+- **저장·조회**: [28 · 나눠 올린 사진은 언제 한 객체가 될까?]({{< relref "lab-28-multipart-commit.md" >}}) / [29 · 삭제된 사진을 재업로드 없이 복구하기]({{< relref "lab-29-delete-marker.md" >}})

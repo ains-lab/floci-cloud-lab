@@ -1,0 +1,20 @@
+[2026-12-11 11:38:25 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-00b06969eb69
+[2026-12-11 11:38:25 KST] create_bucket {"Bucket": "photo-00b06969eb69"}
+[2026-12-11 11:38:25 KST] put_bucket_versioning {"Bucket": "photo-00b06969eb69", "VersioningConfiguration": {"Status": "Enabled"}}
+[2026-12-11 11:38:25 KST] put_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover", "Body": "b'original-cover'"}
+[2026-12-11 11:38:25 KST] delete_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover"}
+[2026-12-11 11:38:25 KST] head_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover"}
+observed: 404
+[2026-12-11 11:38:25 KST] get_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover", "VersionId": "880b4dc9-dd05-43e8-9f91-c5c8643752f9"}
+[2026-12-11 11:38:25 KST] list_object_versions {"Bucket": "photo-00b06969eb69"}
+[2026-12-11 11:38:25 KST] delete_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover", "VersionId": "9d555a89-bb13-4f16-b805-bd14f87ac876"}
+[2026-12-11 11:38:25 KST] get_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover"}
+RESULT: default read absent while old version readable; removing latest marker exposed original
+PASS: original VersionId and bytes restored without a second upload
+[2026-12-11 11:38:25 KST] list_object_versions {"Bucket": "photo-00b06969eb69"}
+[2026-12-11 11:38:25 KST] delete_object {"Bucket": "photo-00b06969eb69", "Key": "photos/cover", "VersionId": "880b4dc9-dd05-43e8-9f91-c5c8643752f9"}
+[2026-12-11 11:38:25 KST] delete_bucket {"Bucket": "photo-00b06969eb69"}
+[2026-12-11 11:38:25 KST] head_bucket {"Bucket": "photo-00b06969eb69"}
+observed: 404
+CLEAN: version, marker and bucket absent
