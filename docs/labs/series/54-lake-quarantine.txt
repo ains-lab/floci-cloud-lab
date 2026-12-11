@@ -1,0 +1,20 @@
+[2026-12-11 13:21:15 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-fe6bbfe854db
+[2026-12-11 13:21:15 KST] create_bucket {"Bucket": "photo-fe6bbfe854db"}
+[2026-12-11 13:21:15 KST] put_object {"Bucket": "photo-fe6bbfe854db", "Key": "raw/orders.jsonl", "Body": "b'{\"id\":\"a\",\"qty\":2}\\n{\"id\":\"b\",\"qty\":-7}\\n{\"id\":\"c\",\"qty\":3}\\n'"}
+[2026-12-11 13:21:15 KST] get_object {"Bucket": "photo-fe6bbfe854db", "Key": "raw/orders.jsonl"}
+[2026-12-11 13:21:15 KST] put_object {"Bucket": "photo-fe6bbfe854db", "Key": "validated/orders.jsonl", "Body": "b'{\"id\": \"a\", \"qty\": 2}\\n{\"id\": \"c\", \"qty\": 3}\\n'"}
+[2026-12-11 13:21:15 KST] put_object {"Bucket": "photo-fe6bbfe854db", "Key": "quarantine/orders.jsonl", "Body": "b'{\"row\": {\"id\": \"b\", \"qty\": -7}, \"reason\": \"qty_not_positive_integer\", \"source\": \"raw/orders.jsonl\", \"line\": 2}\\n'"}
+[2026-12-11 13:21:15 KST] get_object {"Bucket": "photo-fe6bbfe854db", "Key": "raw/orders.jsonl"}
+[2026-12-11 13:21:15 KST] get_object {"Bucket": "photo-fe6bbfe854db", "Key": "validated/orders.jsonl"}
+[2026-12-11 13:21:15 KST] get_object {"Bucket": "photo-fe6bbfe854db", "Key": "quarantine/orders.jsonl"}
+observed: raw SHA256 0de2d38849df1bbdc960af8e67a53c79d4a8f4a4929358276d7606dfb92860ef rejected {"line": 2, "reason": "qty_not_positive_integer", "row": {"id": "b", "qty": -7}, "source": "raw/orders.jsonl"}
+RESULT: raw sum=-2; validated sum=5; accepted=a,c; quarantine=b, raw line 2
+PASS: original bytes intact; rejected row and reason read back separately from accepted rows
+[2026-12-11 13:21:15 KST] delete_object {"Bucket": "photo-fe6bbfe854db", "Key": "quarantine/orders.jsonl"}
+[2026-12-11 13:21:15 KST] delete_object {"Bucket": "photo-fe6bbfe854db", "Key": "validated/orders.jsonl"}
+[2026-12-11 13:21:15 KST] delete_object {"Bucket": "photo-fe6bbfe854db", "Key": "raw/orders.jsonl"}
+[2026-12-11 13:21:15 KST] delete_bucket {"Bucket": "photo-fe6bbfe854db"}
+[2026-12-11 13:21:15 KST] head_bucket {"Bucket": "photo-fe6bbfe854db"}
+observed: 404
+CLEAN: disposable bucket and its three objects removed

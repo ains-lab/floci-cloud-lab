@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="주문 수량 2, -7, 3을 그대로 합산한 결과와 검증을 통과한 행만 합산한 결과를 비교합니다. 거절한 행은 원본 줄 번호와 사유를 붙여 별도로 보관합니다."><title>실습 54 · 데이터 품질: 잘못된 주문 한 줄 때문에 전부 버려야 할까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 54 · 데이터 품질: 잘못된 주문 한 줄 때문에 전부 버려야 할까?</p><h1>실습 54 · 데이터 품질: 잘못된 주문 한 줄 때문에 전부 버려야 할까?</h1><p class="article-description">주문 수량 2, -7, 3을 그대로 합산한 결과와 검증을 통과한 행만 합산한 결과를 비교합니다. 거절한 행은 원본 줄 번호와 사유를 붙여 별도로 보관합니다.</p></header><div class="article-content"><p>주문 수량 2, -7, 3을 그대로 합산한 결과와 검증을 통과한 행만 합산한 결과를 비교합니다. 거절한 행은 원본 줄 번호와 사유를 붙여 별도로 보관합니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>선택 기준:</strong> 일부 누락을 허용하는 집계라면 정상 행부터 전달하고 오류 행은 조사할 수 있게 분리합니다. 모든 행이 맞아야 하는 일일 결산이라면 부분 집계를 확정하지 말고 배치 전체를 보류하는 편이 낫습니다.</p>
+<ol>
+<li>원본 JSONL을 S3의 <code>raw/</code>에 보관합니다. Python 작업자가 다시 내려받아 ‘수량은 양의 정수’라는 규칙을 적용합니다.</li>
+<li>정상 행은 <code>validated/</code>로, 거절 행은 <code>quarantine/</code>으로 씁니다. 거절 사유와 원본 키·줄 번호를 함께 남깁니다.</li>
+<li>세 객체를 다시 읽습니다. 원본 바이트가 그대로인지, 정상 두 행만 집계에 들어갔는지, 격리된 한 행이 실제 원본 두 번째 줄과 같은지 확인합니다.</li>
+</ol>
+<p><strong>질문의 출처:</strong> <a href="https://www.reddit.com/r/dataengineering/comments/kh3vid/what_do_you_do_to_invalid_data_in_your_pipeline/">r/dataengineering의 ‘파이프라인에서 유효하지 않은 데이터를 어떻게 처리하나?’</a>는 공개 임베드로 질문 제목을 확인했습니다. 댓글 전체나 커뮤니티 합의는 근거로 쓰지 않았습니다. <a href="https://learn.microsoft.com/en-us/azure/databricks/lakehouse/medallion">Azure Databricks의 원본·검증 계층</a>과 AWS Glue의 불량 레코드 식별·격리 설명을 비교해 실습을 설계했습니다.</p>
+<p><a href="https://docs.aws.amazon.com/glue/latest/dg/glue-data-quality.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/54-lake-quarantine.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 54-lake-quarantine.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>54-lake-quarantine.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/54-lake-quarantine.py" download="54-lake-quarantine.py">54-lake-quarantine.py 다운로드</a></p>
+<pre tabindex="0" aria-label="54-lake-quarantine.py 전체 코드"><code data-script="series/54-lake-quarantine.py">&#34;&#34;&#34;Keep original order rows and quarantine individual quantity failures.&#34;&#34;&#34;
+import json
+from contextlib import ExitStack
+from hashlib import sha256
+from floci_lab import begin, call, check, client, missing
+
+
+def main():
+    bucket, s3 = begin(), client(&#39;s3&#39;)
+    raw_key, good_key, bad_key = (&#39;raw/orders.jsonl&#39;, &#39;validated/orders.jsonl&#39;, &#39;quarantine/orders.jsonl&#39;)
+    original = b&#39;{&#34;id&#34;:&#34;a&#34;,&#34;qty&#34;:2}\n{&#34;id&#34;:&#34;b&#34;,&#34;qty&#34;:-7}\n{&#34;id&#34;:&#34;c&#34;,&#34;qty&#34;:3}\n&#39;
+
+    def read(key):
+        with call(s3.get_object, Bucket=bucket, Key=key)[&#39;Body&#39;] as body:
+            return body.read()
+
+    def rows(data):
+        return [json.loads(line) for line in data.splitlines()]
+
+    def encode(items):
+        return b&#39;&#39;.join(json.dumps(item).encode() &#43; b&#39;\n&#39; for item in items)
+
+    with ExitStack() as cleanup:
+        call(s3.create_bucket, Bucket=bucket)
+        cleanup.callback(call, s3.delete_bucket, Bucket=bucket)
+        for key in (raw_key, good_key, bad_key):
+            cleanup.callback(call, s3.delete_object, Bucket=bucket, Key=key)
+        call(s3.put_object, Bucket=bucket, Key=raw_key, Body=original)
+        incoming = rows(read(raw_key))
+        good, bad = [], []
+        for line, row in enumerate(incoming, start=1):
+            if type(row.get(&#39;qty&#39;)) is int and row[&#39;qty&#39;] &gt; 0:
+                good.append(row)
+            else:
+                bad.append({&#39;row&#39;: row, &#39;reason&#39;: &#39;qty_not_positive_integer&#39;, &#39;source&#39;: raw_key, &#39;line&#39;: line})
+        for key, output in ((good_key, good), (bad_key, bad)):
+            call(s3.put_object, Bucket=bucket, Key=key, Body=encode(output))
+        raw, accepted, rejected = read(raw_key), rows(read(good_key)), rows(read(bad_key))
+        check(raw == original, &#39;raw bytes changed&#39;)
+        check(accepted == [{&#39;id&#39;: &#39;a&#39;, &#39;qty&#39;: 2}, {&#39;id&#39;: &#39;c&#39;, &#39;qty&#39;: 3}], &#39;unexpected accepted rows&#39;)
+        check(len(rejected) == 1 and rejected[0] == {&#39;row&#39;: {&#39;id&#39;: &#39;b&#39;, &#39;qty&#39;: -7}, &#39;reason&#39;: &#39;qty_not_positive_integer&#39;, &#39;source&#39;: raw_key, &#39;line&#39;: 2}, &#39;wrong quarantine record&#39;)
+        entry = rejected[0]
+        check(rows(raw)[entry[&#39;line&#39;] - 1] == entry[&#39;row&#39;], &#39;quarantine points to the wrong raw row&#39;)
+        before, after = (sum(row[&#39;qty&#39;] for row in data) for data in (rows(raw), accepted))
+        check((before, after) == (-2, 5), &#39;unexpected aggregate&#39;)
+        print(&#39;observed: raw SHA256&#39;, sha256(raw).hexdigest(), &#39;rejected&#39;, json.dumps(entry, sort_keys=True))
+        print(f&#39;RESULT: raw sum={before}; validated sum={after}; accepted=a,c; quarantine=b, raw line 2&#39;)
+        print(&#39;PASS: original bytes intact; rejected row and reason read back separately from accepted rows&#39;)
+    missing(s3.head_bucket, {&#39;404&#39;, &#39;NoSuchBucket&#39;}, Bucket=bucket)
+    print(&#39;CLEAN: disposable bucket and its three objects removed&#39;)
+
+
+if __name__ == &#39;__main__&#39;:
+    main()
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/54-lake-quarantine.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 13:21:15 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: raw SHA256 0de2d38849df1bbdc960af8e67a53c79d4a8f4a4929358276d7606dfb92860ef rejected {&#34;line&#34;: 2, &#34;reason&#34;: &#34;qty_not_positive_integer&#34;, &#34;row&#34;: {&#34;id&#34;: &#34;b&#34;, &#34;qty&#34;: -7}, &#34;source&#34;: &#34;raw/orders.jsonl&#34;}
+</span></span><span style="display:flex;"><span>RESULT: raw sum=-2; validated sum=5; accepted=a,c; quarantine=b, raw line 2
+</span></span><span style="display:flex;"><span>PASS: original bytes intact; rejected row and reason read back separately from accepted rows
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>CLEAN: disposable bucket and its three objects removed
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>수량 필드의 업무 규칙만 시험했습니다. JSON 파싱 실패나 파일 일부 유실은 다루지 않습니다. 같은 스크립트가 S3를 다시 읽었고, Glue·Spark 작업이나 Delta Lake를 띄우지 않았습니다. 세 객체가 원자적으로 동시에 게시되는 것도 아닙니다.</p>
+<p><strong>이해 확인:</strong> 정상 행 합계 5는 주문 전체의 확정 수량일까요? 아닙니다. 거절된 주문 b의 실제 수량을 고치기 전까지 5는 검증된 부분합입니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">s3</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

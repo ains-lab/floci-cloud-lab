@@ -27,6 +27,7 @@ url: /labs/
 |---|---|
 | 웹 서비스 | [48 · 웹 3계층: 화면의 주문이 데이터베이스에 남기까지]({{< relref "lab-48-web-three-tier.md" >}}) |
 | 제조 IoT | [53 · IoT 섀도: 서버에서 바꾼 수집 주기를 장치도 적용했을까?]({{< relref "lab-53-iot-shadow.md" >}}) |
+| 데이터 플랫폼 | [54 · 데이터 품질: 잘못된 주문 한 줄 때문에 전부 버려야 할까?]({{< relref "lab-54-lake-quarantine.md" >}}) |
 
 ## AI 아키텍처 선택 안내 {#ai-patterns}
 
@@ -55,3 +56,4 @@ url: /labs/
 | 판단할 문제 | 실습 |
 |---|---|
 | 장치의 상태 동기화 | [53 · IoT 섀도: 서버에서 바꾼 수집 주기를 장치도 적용했을까?]({{< relref "lab-53-iot-shadow.md" >}}) |
+| 데이터 품질 격리 | [54 · 데이터 품질: 잘못된 주문 한 줄 때문에 전부 버려야 할까?]({{< relref "lab-54-lake-quarantine.md" >}}) |
