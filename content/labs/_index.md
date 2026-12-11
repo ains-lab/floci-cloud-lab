@@ -130,3 +130,4 @@ url: /labs/
 | 3.1 · 공유 파일 시스템 하나에 AZ별 진입점 두기 | [66 · 두 AZ의 편집기가 같은 파일을 열 때 필요한 마운트 대상]({{< relref "lab-66-efs-zonal-mount-targets.md" >}}) |
 | 4.3 · 들쑥날쑥한 주문량에 맞춰 DynamoDB 처리 모드 바꾸기 | [67 · 들쑥날쑥한 주문량에 맞춰 DynamoDB 처리 모드 바꾸기]({{< relref "lab-67-ddb-capacity-mode.md" >}}) |
 | 4.3 · Athena 쿼리 한 건의 스캔 상한 설정하기 | [68 · Athena 쿼리 한 건의 스캔 상한 설정하기]({{< relref "lab-68-athena-scan-cap.md" >}}) |
+| 4.1 · 객체 목록에 보이지 않는 미완료 업로드 정리 | [69 · 객체 목록에 보이지 않는 미완료 업로드 정리]({{< relref "lab-69-unfinished-parts.md" >}}) |

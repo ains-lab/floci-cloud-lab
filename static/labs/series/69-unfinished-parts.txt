@@ -1,0 +1,19 @@
+[2026-12-11 22:07:14 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-6d1026d0eb80
+[2026-12-11 22:07:14 KST] create_bucket {"Bucket": "photo-6d1026d0eb80"}
+[2026-12-11 22:07:14 KST] put_object {"Bucket": "photo-6d1026d0eb80", "Key": "archive/done", "Body": "b'keep'"}
+[2026-12-11 22:07:14 KST] create_multipart_upload {"Bucket": "photo-6d1026d0eb80", "Key": "archive/unfinished"}
+[2026-12-11 22:07:14 KST] upload_part {"Bucket": "photo-6d1026d0eb80", "Key": "archive/unfinished", "UploadId": "01a26535-21f6-877c-98a1-5543d755b3c8", "PartNumber": 1, "Body": "b'not-yet-published'"}
+[2026-12-11 22:07:14 KST] list_parts {"Bucket": "photo-6d1026d0eb80", "Key": "archive/unfinished", "UploadId": "01a26535-21f6-877c-98a1-5543d755b3c8"}
+[2026-12-11 22:07:14 KST] list_multipart_uploads {"Bucket": "photo-6d1026d0eb80"}
+[2026-12-11 22:07:14 KST] list_objects_v2 {"Bucket": "photo-6d1026d0eb80"}
+[2026-12-11 22:07:14 KST] abort_multipart_upload {"Bucket": "photo-6d1026d0eb80", "Key": "archive/unfinished", "UploadId": "01a26535-21f6-877c-98a1-5543d755b3c8"}
+[2026-12-11 22:07:14 KST] list_multipart_uploads {"Bucket": "photo-6d1026d0eb80"}
+[2026-12-11 22:07:14 KST] get_object {"Bucket": "photo-6d1026d0eb80", "Key": "archive/done"}
+RESULT: object listing showed done only; unfinished part size 17 bytes; pending uploads 1 -> 0
+PASS: abort removed the upload; previously published bytes remained unchanged
+[2026-12-11 22:07:14 KST] delete_object {"Bucket": "photo-6d1026d0eb80", "Key": "archive/done"}
+[2026-12-11 22:07:14 KST] delete_bucket {"Bucket": "photo-6d1026d0eb80"}
+[2026-12-11 22:07:14 KST] head_bucket {"Bucket": "photo-6d1026d0eb80"}
+observed: 404
+CLEAN: object removed and bucket absent
