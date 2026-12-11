@@ -1,0 +1,31 @@
+[2026-12-11 11:48:53 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-bd76eaa50ab9
+[2026-12-11 11:48:53 KST] create_queue {"QueueName": "photo-bd76eaa50ab9-audit"}
+[2026-12-11 11:48:54 KST] create_queue {"QueueName": "photo-bd76eaa50ab9-review"}
+[2026-12-11 11:48:54 KST] create_topic {"Name": "photo-bd76eaa50ab9"}
+[2026-12-11 11:48:54 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "AttributeNames": ["QueueArn"]}
+[2026-12-11 11:48:54 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"sns.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-bd76eaa50ab9-audit\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9\"}}}]}"}}
+[2026-12-11 11:48:54 KST] subscribe {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9", "Protocol": "sqs", "Endpoint": "arn:aws:sqs:us-east-1:000000000000:photo-bd76eaa50ab9-audit", "Attributes": {}}
+[2026-12-11 11:48:54 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-review", "AttributeNames": ["QueueArn"]}
+[2026-12-11 11:48:54 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-review", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"sns.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-bd76eaa50ab9-review\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9\"}}}]}"}}
+[2026-12-11 11:48:54 KST] subscribe {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9", "Protocol": "sqs", "Endpoint": "arn:aws:sqs:us-east-1:000000000000:photo-bd76eaa50ab9-review", "Attributes": {"FilterPolicyScope": "MessageAttributes", "FilterPolicy": "{\"stage\": [\"ready\"]}"}}
+[2026-12-11 11:48:54 KST] publish {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9", "Message": "{\"photoId\": \"photo-bd76eaa50ab9\", \"stage\": \"draft\"}", "MessageAttributes": {"stage": {"DataType": "String", "StringValue": "draft"}}}
+[2026-12-11 11:48:54 KST] publish {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9", "Message": "{\"photoId\": \"photo-bd76eaa50ab9\", \"stage\": \"draft\"}", "MessageAttributes": {"stage": {"DataType": "String", "StringValue": "ready"}}}
+[2026-12-11 11:48:54 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "WaitTimeSeconds": 2}
+[2026-12-11 11:48:54 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:48:54 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "WaitTimeSeconds": 2}
+[2026-12-11 11:48:54 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:48:54 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit", "WaitTimeSeconds": 1}
+RESULT: audit 큐에서 수신한 발행 속성=['draft', 'ready']; 본문의 stage=draft
+[2026-12-11 11:48:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-review", "WaitTimeSeconds": 2}
+[2026-12-11 11:48:55 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-review", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:48:55 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-review", "WaitTimeSeconds": 1}
+RESULT: review 큐에서 수신한 발행 속성=['ready']; 본문의 stage=draft
+[2026-12-11 11:48:56 KST] delete_topic {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9"}
+[2026-12-11 11:48:56 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-review"}
+[2026-12-11 11:48:56 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-bd76eaa50ab9-audit"}
+[2026-12-11 11:48:56 KST] get_topic_attributes {"TopicArn": "arn:aws:sns:us-east-1:000000000000:photo-bd76eaa50ab9"}
+observed: NotFound
+[2026-12-11 11:48:56 KST] list_queues {"QueueNamePrefix": "photo-bd76eaa50ab9"}
+PASS: 같은 본문이라도 review 구독은 ready 속성이 붙은 발행만 받았습니다
+CLEAN: 주제와 두 큐 없음

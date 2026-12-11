@@ -13,4 +13,4 @@ url: /labs/
 
 - **저장·조회**: [28 · 나눠 올린 사진은 언제 한 객체가 될까?]({{< relref "lab-28-multipart-commit.md" >}}) / [29 · 삭제된 사진을 재업로드 없이 복구하기]({{< relref "lab-29-delete-marker.md" >}}) / [30 · 검수 대기 사진만 보이는 희소 인덱스 만들기]({{< relref "lab-30-sparse-review-index.md" >}}) / [31 · 앨범의 쓰기 기록과 조회용 집계 분리하기]({{< relref "lab-31-cqrs-projection.md" >}}) / [32 · 번들에서 원하는 사진 바이트만 읽기]({{< relref "lab-32-byte-range.md" >}})
 
-- **메시지·워크플로**: [33 · 앨범별 FIFO: 같은 편집 번호를 다시 보내면?]({{< relref "lab-33-fifo-groups.md" >}}) / [34 · 작업자가 멈추면 같은 사진을 누가 이어받을까?]({{< relref "lab-34-visibility-lease.md" >}})
+- **메시지·워크플로**: [33 · 앨범별 FIFO: 같은 편집 번호를 다시 보내면?]({{< relref "lab-33-fifo-groups.md" >}}) / [34 · 작업자가 멈추면 같은 사진을 누가 이어받을까?]({{< relref "lab-34-visibility-lease.md" >}}) / [35 · 본문은 같은데 검토 큐에는 왜 한 건만 올까?]({{< relref "lab-35-subscription-filter.md" >}})
