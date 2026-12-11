@@ -1,0 +1,30 @@
+[2026-12-11 11:49:51 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-54464897d452
+[2026-12-11 11:49:51 KST] create_queue {"QueueName": "photo-54464897d452-audit"}
+[2026-12-11 11:49:51 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-audit", "AttributeNames": ["QueueArn"]}
+[2026-12-11 11:49:51 KST] create_queue {"QueueName": "photo-54464897d452-resize"}
+[2026-12-11 11:49:51 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-resize", "AttributeNames": ["QueueArn"]}
+[2026-12-11 11:49:51 KST] create_event_bus {"Name": "photo-54464897d452"}
+[2026-12-11 11:49:51 KST] put_rule {"EventBusName": "photo-54464897d452", "Name": "photo-54464897d452", "EventPattern": "{\"source\": [\"photo.lab\"], \"detail-type\": [\"PhotoReady\"]}"}
+[2026-12-11 11:49:51 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-audit", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"events.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-54464897d452-audit\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:events:us-east-1:000000000000:rule/photo-54464897d452/photo-54464897d452\"}}}]}"}}
+[2026-12-11 11:49:51 KST] set_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-resize", "Attributes": {"Policy": "{\"Version\": \"2012-10-17\", \"Statement\": [{\"Effect\": \"Allow\", \"Principal\": {\"Service\": \"events.amazonaws.com\"}, \"Action\": \"sqs:SendMessage\", \"Resource\": \"arn:aws:sqs:us-east-1:000000000000:photo-54464897d452-resize\", \"Condition\": {\"ArnEquals\": {\"aws:SourceArn\": \"arn:aws:events:us-east-1:000000000000:rule/photo-54464897d452/photo-54464897d452\"}}}]}"}}
+[2026-12-11 11:49:51 KST] put_targets {"EventBusName": "photo-54464897d452", "Rule": "photo-54464897d452", "Targets": [{"Id": "audit", "Arn": "arn:aws:sqs:us-east-1:000000000000:photo-54464897d452-audit"}, {"Id": "resize", "Arn": "arn:aws:sqs:us-east-1:000000000000:photo-54464897d452-resize", "InputTransformer": {"InputPathsMap": {"id": "$.detail.photoId", "width": "$.detail.previewWidth"}, "InputTemplate": "{\"schema\":\"resize.v1\",\"asset\":<id>,\"width\":<width>}"}}]}
+[2026-12-11 11:49:51 KST] put_events {"Entries": [{"EventBusName": "photo-54464897d452", "Source": "photo.lab", "DetailType": "PhotoReady", "Detail": "{\"photoId\": \"photo-54464897d452\", \"previewWidth\": 320, \"album\": \"demo\"}"}]}
+[2026-12-11 11:49:51 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-audit", "WaitTimeSeconds": 2}
+[2026-12-11 11:49:51 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-audit", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:49:51 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-audit", "WaitTimeSeconds": 1}
+[2026-12-11 11:49:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-resize", "WaitTimeSeconds": 2}
+[2026-12-11 11:49:52 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-resize", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:49:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-resize", "WaitTimeSeconds": 1}
+RESULT: audit.detail={'photoId': 'photo-54464897d452', 'previewWidth': 320, 'album': 'demo'}; resize={'schema': 'resize.v1', 'asset': 'photo-54464897d452', 'width': 320}
+[2026-12-11 11:49:53 KST] remove_targets {"EventBusName": "photo-54464897d452", "Rule": "photo-54464897d452", "Ids": ["audit", "resize"]}
+[2026-12-11 11:49:53 KST] list_targets_by_rule {"EventBusName": "photo-54464897d452", "Rule": "photo-54464897d452"}
+[2026-12-11 11:49:53 KST] delete_rule {"EventBusName": "photo-54464897d452", "Name": "photo-54464897d452"}
+[2026-12-11 11:49:53 KST] delete_event_bus {"Name": "photo-54464897d452"}
+[2026-12-11 11:49:53 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-resize"}
+[2026-12-11 11:49:53 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-54464897d452-audit"}
+[2026-12-11 11:49:53 KST] describe_event_bus {"Name": "photo-54464897d452"}
+observed: ResourceNotFoundException
+[2026-12-11 11:49:53 KST] list_queues {"QueueNamePrefix": "photo-54464897d452"}
+PASS: 같은 사진의 원본과 세 필드짜리 작업 메시지를 서로 다른 큐에서 확인했습니다
+CLEAN: 타깃 해제, 전용 버스와 두 큐 없음
