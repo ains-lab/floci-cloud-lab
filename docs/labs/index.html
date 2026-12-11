@@ -288,6 +288,11 @@
       <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-55-s3-conditional-write.html">실습 55 · S3 조건부 쓰기: 공유 파일에서 다른 편집자의 변경 지키기</a></h2><p>두 편집자가 같은 파일을 읽고 서로 다른 내용을 덧붙입니다. 아무 조건 없이 저장하는 경우와 마지막으로 본 ETag가 일치할 때만 저장하는 경우를 비교합니다.</p></div>
       <a class="entry-arrow" href="/floci-cloud-lab/lab-55-s3-conditional-write.html" aria-label="실습 55 · S3 조건부 쓰기: 공유 파일에서 다른 편집자의 변경 지키기 열기">↗</a>
     </li>
+    <li class="entry">
+      <div class="entry-meta" aria-hidden="true"><span class="mono">56</span></div>
+      <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-56-order-error-trail.html">실습 56 · 실패 큐에 들어간 주문의 원문과 사유 찾기</a></h2><p>정상 주문과 수량이 0인 주문을 같은 경로로 보냅니다. 실패 큐에서 받은 주문 번호 하나로 오류 사유와 보관한 원문을 찾아봅니다.</p></div>
+      <a class="entry-arrow" href="/floci-cloud-lab/lab-56-order-error-trail.html" aria-label="실습 56 · 실패 큐에 들어간 주문의 원문과 사유 찾기 열기">↗</a>
+    </li>
   </ol><section id="pattern-directory" class="prose"><h2 id="architecture-patterns">아키텍처 패턴 바로가기</h2>
 <p>운영 문제에 맞는 과정을 고르세요. 이 페이지의 번호순 목록에는 각 실습의 요약과 실행 기록이 있습니다.</p>
 <ul>
@@ -412,6 +417,22 @@
       <tr>
           <td>공유 파일 갱신</td>
           <td><a href="/floci-cloud-lab/lab-55-s3-conditional-write.html">55 · S3 조건부 쓰기: 공유 파일에서 다른 편집자의 변경 지키기</a></td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="aws-practices">AWS 공식 아키텍처 사례 실습</h2>
+<p>2026-12-11 기준, <a href="https://aws.amazon.com/blogs/architecture/announcing-updates-to-the-aws-well-architected-framework-3/">AWS Well-Architected 개정 안내</a>가 구분하는 조직 기반(Cloud Foundations)과 개별 워크로드(Cloud Workloads) 중 후자를 다룹니다. 각 편은 최근 AWS 기술 블로그에서 특정 설계 결정을 골라 검증합니다. 원문 게시일과 축소한 범위는 본문에 표시했습니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>판단할 문제</th>
+          <th>실습</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>여러 시스템을 거친 실패 주문 조사</td>
+          <td><a href="/floci-cloud-lab/lab-56-order-error-trail.html">56 · 실패 큐에 들어간 주문의 원문과 사유 찾기</a></td>
       </tr>
   </tbody>
 </table>

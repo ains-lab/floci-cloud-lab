@@ -1,0 +1,33 @@
+[2026-12-11 21:35:28 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-7b9f62bbcbb6
+[2026-12-11 21:35:29 KST] create_queue {"QueueName": "photo-7b9f62bbcbb6-dead"}
+[2026-12-11 21:35:29 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6-dead", "AttributeNames": ["QueueArn"]}
+[2026-12-11 21:35:29 KST] create_queue {"QueueName": "photo-7b9f62bbcbb6", "Attributes": {"RedrivePolicy": "{\"deadLetterTargetArn\": \"arn:aws:sqs:us-east-1:000000000000:photo-7b9f62bbcbb6-dead\", \"maxReceiveCount\": 1}"}}
+[2026-12-11 21:35:29 KST] create_table {"TableName": "photo-7b9f62bbcbb6", "KeySchema": [{"AttributeName": "trace", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "trace", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 21:35:29 KST] create_bucket {"Bucket": "photo-7b9f62bbcbb6"}
+[2026-12-11 21:35:29 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "MessageBody": "{\"trace\": \"order-a\", \"qty\": 2}"}
+[2026-12-11 21:35:29 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "WaitTimeSeconds": 2}
+[2026-12-11 21:35:29 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "ReceiptHandle": "<handle>"}
+[2026-12-11 21:35:29 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "MessageBody": "{\"trace\": \"order-b\", \"qty\": 0}"}
+[2026-12-11 21:35:29 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "WaitTimeSeconds": 2}
+[2026-12-11 21:35:29 KST] put_object {"Bucket": "photo-7b9f62bbcbb6", "Key": "failed/order-b.json", "Body": "b'{\"trace\": \"order-b\", \"qty\": 0}'"}
+[2026-12-11 21:35:29 KST] put_item {"TableName": "photo-7b9f62bbcbb6", "Item": {"trace": {"S": "order-b"}, "reason": {"S": "nonpositive_quantity"}, "key": {"S": "failed/order-b.json"}, "digest": {"S": "55b68c24c66e5d0ec348fcc7a8d117e54218fd96d266cad4f4642df2fc65e88a"}}}
+[2026-12-11 21:35:29 KST] change_message_visibility {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "ReceiptHandle": "<handle>", "VisibilityTimeout": 0}
+[2026-12-11 21:35:29 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6", "WaitTimeSeconds": 1, "VisibilityTimeout": 0}
+[2026-12-11 21:35:30 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6-dead", "WaitTimeSeconds": 1}
+[2026-12-11 21:35:30 KST] get_item {"TableName": "photo-7b9f62bbcbb6", "Key": {"trace": {"S": "order-a"}}, "ConsistentRead": true}
+[2026-12-11 21:35:30 KST] get_item {"TableName": "photo-7b9f62bbcbb6", "Key": {"trace": {"S": "order-b"}}, "ConsistentRead": true}
+[2026-12-11 21:35:30 KST] get_object {"Bucket": "photo-7b9f62bbcbb6", "Key": "failed/order-b.json"}
+RESULT: order-a acknowledged, no error row; DLQ -> order-b -> nonpositive_quantity -> failed/order-b.json
+PASS: archived bytes match both the submitted order and the DLQ body; SHA256 55b68c24c66e5d0ec348fcc7a8d117e54218fd96d266cad4f4642df2fc65e88a
+[2026-12-11 21:35:30 KST] delete_object {"Bucket": "photo-7b9f62bbcbb6", "Key": "failed/order-b.json"}
+[2026-12-11 21:35:30 KST] delete_bucket {"Bucket": "photo-7b9f62bbcbb6"}
+[2026-12-11 21:35:30 KST] delete_table {"TableName": "photo-7b9f62bbcbb6"}
+[2026-12-11 21:35:30 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6"}
+[2026-12-11 21:35:30 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-7b9f62bbcbb6-dead"}
+[2026-12-11 21:35:30 KST] describe_table {"TableName": "photo-7b9f62bbcbb6"}
+observed: ResourceNotFoundException
+[2026-12-11 21:35:30 KST] head_bucket {"Bucket": "photo-7b9f62bbcbb6"}
+observed: 404
+[2026-12-11 21:35:30 KST] list_queues {"QueueNamePrefix": "photo-7b9f62bbcbb6"}
+CLEAN: both queues, table and bucket absent
