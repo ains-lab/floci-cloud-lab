@@ -1,0 +1,21 @@
+[2026-12-11 11:54:30 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-ffc8fa1e25f6
+[2026-12-11 11:54:30 KST] put_metric_alarm {"AlarmName": "photo-ffc8fa1e25f6-errors", "Namespace": "Lab/photo-ffc8fa1e25f6", "MetricName": "photo-ffc8fa1e25f6-errors", "Period": 60, "EvaluationPeriods": 1, "Statistic": "Sum", "Threshold": 1, "ComparisonOperator": "GreaterThanOrEqualToThreshold", "TreatMissingData": "ignore", "ActionsEnabled": false}
+[2026-12-11 11:54:30 KST] set_alarm_state {"AlarmName": "photo-ffc8fa1e25f6-errors", "StateValue": "OK", "StateReason": "controlled composite rule test"}
+[2026-12-11 11:54:30 KST] put_metric_alarm {"AlarmName": "photo-ffc8fa1e25f6-latency", "Namespace": "Lab/photo-ffc8fa1e25f6", "MetricName": "photo-ffc8fa1e25f6-latency", "Period": 60, "EvaluationPeriods": 1, "Statistic": "Sum", "Threshold": 1, "ComparisonOperator": "GreaterThanOrEqualToThreshold", "TreatMissingData": "ignore", "ActionsEnabled": false}
+[2026-12-11 11:54:30 KST] set_alarm_state {"AlarmName": "photo-ffc8fa1e25f6-latency", "StateValue": "OK", "StateReason": "controlled composite rule test"}
+[2026-12-11 11:54:30 KST] put_composite_alarm {"AlarmName": "photo-ffc8fa1e25f6-impact", "AlarmRule": "ALARM(\"photo-ffc8fa1e25f6-errors\") AND ALARM(\"photo-ffc8fa1e25f6-latency\")", "ActionsEnabled": false}
+[2026-12-11 11:54:30 KST] describe_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-impact"], "AlarmTypes": ["CompositeAlarm"]}
+[2026-12-11 11:54:30 KST] set_alarm_state {"AlarmName": "photo-ffc8fa1e25f6-errors", "StateValue": "ALARM", "StateReason": "controlled composite rule test"}
+[2026-12-11 11:54:30 KST] describe_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-impact"], "AlarmTypes": ["CompositeAlarm"]}
+[2026-12-11 11:54:30 KST] set_alarm_state {"AlarmName": "photo-ffc8fa1e25f6-latency", "StateValue": "ALARM", "StateReason": "controlled composite rule test"}
+[2026-12-11 11:54:30 KST] describe_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-impact"], "AlarmTypes": ["CompositeAlarm"]}
+[2026-12-11 11:54:30 KST] set_alarm_state {"AlarmName": "photo-ffc8fa1e25f6-errors", "StateValue": "OK", "StateReason": "controlled composite rule test"}
+[2026-12-11 11:54:30 KST] describe_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-impact"], "AlarmTypes": ["CompositeAlarm"]}
+RESULT: errors only=OK; errors and latency=ALARM; latency only=OK
+PASS: composite followed both child states without setting parent directly
+[2026-12-11 11:54:30 KST] delete_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-impact"]}
+[2026-12-11 11:54:30 KST] delete_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-latency"]}
+[2026-12-11 11:54:30 KST] delete_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-errors"]}
+[2026-12-11 11:54:30 KST] describe_alarms {"AlarmNames": ["photo-ffc8fa1e25f6-impact", "photo-ffc8fa1e25f6-errors", "photo-ffc8fa1e25f6-latency"], "AlarmTypes": ["CompositeAlarm", "MetricAlarm"]}
+CLEAN: composite and both child alarms absent
