@@ -1,0 +1,21 @@
+[2026-12-11 22:01:40 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-e24063ff82ba
+[2026-12-11 22:01:40 KST] describe_subnets {"Filters": [{"Name": "default-for-az", "Values": ["true"]}]}
+[2026-12-11 22:01:40 KST] create_target_group {"Name": "photo-e24063ff82ba-web", "VpcId": "vpc-fb39587624bc3ffaa", "TargetType": "ip", "Protocol": "HTTP", "Port": 8080}
+[2026-12-11 22:01:40 KST] create_target_group {"Name": "photo-e24063ff82ba-proof", "VpcId": "vpc-fb39587624bc3ffaa", "TargetType": "ip", "Protocol": "HTTP", "Port": 8080}
+[2026-12-11 22:01:40 KST] create_load_balancer {"Name": "photo-e24063ff82ba", "Type": "application", "Scheme": "internal", "Subnets": ["subnet-07638770525336acb", "subnet-b12278dba5933d08b"]}
+[2026-12-11 22:01:40 KST] create_listener {"LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:loadbalancer/app/photo-e24063ff82ba/17f233c6a3cc4f85", "Protocol": "HTTP", "Port": 18063, "DefaultActions": [{"Type": "forward", "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/photo-e24063ff82ba-web/84b49fc5761244db"}]}
+[2026-12-11 22:01:40 KST] describe_rules {"ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/photo-e24063ff82ba/17f233c6a3cc4f85/85f5674e47c849a8"}
+[2026-12-11 22:01:40 KST] create_rule {"ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/photo-e24063ff82ba/17f233c6a3cc4f85/85f5674e47c849a8", "Priority": 10, "Conditions": [{"Field": "path-pattern", "Values": ["/proof/*"]}], "Actions": [{"Type": "forward", "TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/photo-e24063ff82ba-proof/ca5460ef6dbb4059"}]}
+[2026-12-11 22:01:40 KST] describe_rules {"ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/photo-e24063ff82ba/17f233c6a3cc4f85/85f5674e47c849a8"}
+RESULT: priority 10 /proof/* -> arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/photo-e24063ff82ba-proof/ca5460ef6dbb4059 ; default -> arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/photo-e24063ff82ba-web/84b49fc5761244db
+PASS: the new path rule and the unchanged default name different target groups
+[2026-12-11 22:01:40 KST] delete_rule {"RuleArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener-rule/app/photo-e24063ff82ba/17f233c6a3cc4f85/85f5674e47c849a8/a61de61b565243ce"}
+[2026-12-11 22:01:40 KST] describe_rules {"ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/photo-e24063ff82ba/17f233c6a3cc4f85/85f5674e47c849a8"}
+[2026-12-11 22:01:40 KST] delete_listener {"ListenerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:listener/app/photo-e24063ff82ba/17f233c6a3cc4f85/85f5674e47c849a8"}
+[2026-12-11 22:01:40 KST] delete_load_balancer {"LoadBalancerArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:loadbalancer/app/photo-e24063ff82ba/17f233c6a3cc4f85"}
+[2026-12-11 22:01:40 KST] delete_target_group {"TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/photo-e24063ff82ba-proof/ca5460ef6dbb4059"}
+[2026-12-11 22:01:40 KST] delete_target_group {"TargetGroupArn": "arn:aws:elasticloadbalancing:us-east-1:000000000000:targetgroup/photo-e24063ff82ba-web/84b49fc5761244db"}
+[2026-12-11 22:01:40 KST] describe_load_balancers {}
+[2026-12-11 22:01:40 KST] describe_target_groups {}
+CLEAN: custom rule absent before listener removal; ALB and both target groups absent

@@ -124,3 +124,4 @@ url: /labs/
 | 4.1 · 오래된 보고서만 저비용 스토리지로 옮기는 규칙 | [60 · 오래된 보고서만 저비용 스토리지로 옮기는 규칙]({{< relref "lab-60-s3-lifecycle-tiers.md" >}}) |
 | 3.3 · 같은 주문 세 건을 Query와 Scan으로 읽기 | [61 · 같은 주문 세 건을 Query와 Scan으로 읽기]({{< relref "lab-61-query-vs-scan.md" >}}) |
 | 1.2 · 주소가 바뀌는 앱만 DB 포트에 허용하기 | [62 · 주소가 바뀌는 앱만 DB 포트에 허용하기]({{< relref "lab-62-tier-security-groups.md" >}}) |
+| 2.1 · 같은 호스트와 포트에서 경로별로 서비스 나누기 | [63 · 같은 주소에서 교정본 요청만 다른 서버로 보내기]({{< relref "lab-63-alb-path-rule.md" >}}) |
