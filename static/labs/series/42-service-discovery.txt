@@ -1,0 +1,25 @@
+[2026-12-11 12:00:22 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-8c0ce721a195
+[2026-12-11 12:00:22 KST] create_http_namespace {"Name": "photo-8c0ce721a195"}
+[2026-12-11 12:00:22 KST] get_operation {"OperationId": "dm17yw4dyp7zrt6e6e31jxh93mvx82ne-uw7sctqz"}
+[2026-12-11 12:00:22 KST] create_service {"Name": "thumbnail", "NamespaceId": "ns-mljd2mf8y0r5r2xyfok3"}
+[2026-12-11 12:00:22 KST] register_instance {"ServiceId": "srv-37vl32c4hy5pzfk7njae", "InstanceId": "worker-a", "Attributes": {"pool": "small"}}
+[2026-12-11 12:00:22 KST] get_operation {"OperationId": "lvy4jc5e30ccypuvhaly7qhualkq5p9l-mqvxlj9f"}
+[2026-12-11 12:00:22 KST] register_instance {"ServiceId": "srv-37vl32c4hy5pzfk7njae", "InstanceId": "worker-b", "Attributes": {"pool": "large"}}
+[2026-12-11 12:00:22 KST] get_operation {"OperationId": "z5yj5mu6tz7nlexy2wxeui9ymd7625ft-19uwmpxs"}
+[2026-12-11 12:00:22 KST] discover_instances {"NamespaceName": "photo-8c0ce721a195", "ServiceName": "thumbnail", "HealthStatus": "ALL"}
+[2026-12-11 12:00:22 KST] deregister_instance {"ServiceId": "srv-37vl32c4hy5pzfk7njae", "InstanceId": "worker-b"}
+[2026-12-11 12:00:22 KST] get_operation {"OperationId": "0xk7sarshzlsfjczo1zylg5l3kmr6nyv-iiiteidx"}
+[2026-12-11 12:00:22 KST] discover_instances {"NamespaceName": "photo-8c0ce721a195", "ServiceName": "thumbnail", "HealthStatus": "ALL"}
+RESULT: both worker attributes discovered; after deregistration only worker-a remains
+PASS: unchanged service name resolved to the updated instance set
+[2026-12-11 12:00:22 KST] deregister_instance {"ServiceId": "srv-37vl32c4hy5pzfk7njae", "InstanceId": "worker-a"}
+[2026-12-11 12:00:22 KST] get_operation {"OperationId": "k7djqzmkjhg2c3smlmfl3ic7qwj59yn4-5fcewl50"}
+[2026-12-11 12:00:22 KST] delete_service {"Id": "srv-37vl32c4hy5pzfk7njae"}
+[2026-12-11 12:00:22 KST] delete_namespace {"Id": "ns-mljd2mf8y0r5r2xyfok3"}
+[2026-12-11 12:00:22 KST] get_operation {"OperationId": "hfcdlxnt8tn7vnxolgl1rl7ht8dr1s38-ijdpo0gx"}
+[2026-12-11 12:00:22 KST] get_service {"Id": "srv-37vl32c4hy5pzfk7njae"}
+observed: ServiceNotFound
+[2026-12-11 12:00:22 KST] get_namespace {"Id": "ns-mljd2mf8y0r5r2xyfok3"}
+observed: NamespaceNotFound
+CLEAN: registered instances removed, service and HTTP namespace absent
