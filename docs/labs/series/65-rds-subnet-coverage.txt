@@ -1,0 +1,21 @@
+[2026-12-11 22:03:35 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-c7de69727579
+[2026-12-11 22:03:35 KST] create_vpc {"CidrBlock": "172.26.0.0/16"}
+[2026-12-11 22:03:35 KST] create_subnet {"VpcId": "vpc-b6043a3b", "AvailabilityZone": "us-east-1a", "CidrBlock": "172.26.0.0/24"}
+[2026-12-11 22:03:35 KST] create_subnet {"VpcId": "vpc-b6043a3b", "AvailabilityZone": "us-east-1a", "CidrBlock": "172.26.1.0/24"}
+[2026-12-11 22:03:35 KST] create_subnet {"VpcId": "vpc-b6043a3b", "AvailabilityZone": "us-east-1b", "CidrBlock": "172.26.2.0/24"}
+[2026-12-11 22:03:35 KST] describe_subnets {"SubnetIds": ["subnet-bce216d8", "subnet-37bf0bc1", "subnet-25fdfec5"]}
+[2026-12-11 22:03:35 KST] create_db_subnet_group {"DBSubnetGroupName": "photo-c7de69727579", "DBSubnetGroupDescription": "Synthetic placement only", "SubnetIds": ["subnet-bce216d8", "subnet-25fdfec5"]}
+[2026-12-11 22:03:35 KST] describe_db_subnet_groups {"DBSubnetGroupName": "photo-c7de69727579"}
+RESULT: candidate pair AZs = ['us-east-1a'] ; RDS member AZs via EC2 = ['us-east-1a', 'us-east-1b']
+PASS: both pairs contain two subnets in one VPC; only the saved pair covers two AZs
+[2026-12-11 22:03:35 KST] delete_db_subnet_group {"DBSubnetGroupName": "photo-c7de69727579"}
+[2026-12-11 22:03:35 KST] delete_subnet {"SubnetId": "subnet-25fdfec5"}
+[2026-12-11 22:03:35 KST] delete_subnet {"SubnetId": "subnet-37bf0bc1"}
+[2026-12-11 22:03:35 KST] delete_subnet {"SubnetId": "subnet-bce216d8"}
+[2026-12-11 22:03:35 KST] delete_vpc {"VpcId": "vpc-b6043a3b"}
+[2026-12-11 22:03:35 KST] describe_db_subnet_groups {"DBSubnetGroupName": "photo-c7de69727579"}
+observed: DBSubnetGroupNotFoundFault
+[2026-12-11 22:03:35 KST] describe_subnets {"Filters": [{"Name": "vpc-id", "Values": ["vpc-b6043a3b"]}]}
+[2026-12-11 22:03:35 KST] describe_vpcs {"Filters": [{"Name": "vpc-id", "Values": ["vpc-b6043a3b"]}]}
+CLEAN: DB subnet group, three subnets and VPC absent
