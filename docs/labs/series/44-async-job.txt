@@ -1,0 +1,21 @@
+[2026-12-11 12:01:44 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-eaa6bc3e00cd
+[2026-12-11 12:01:44 KST] create_table {"TableName": "photo-eaa6bc3e00cd", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 12:01:44 KST] create_queue {"QueueName": "photo-eaa6bc3e00cd"}
+[2026-12-11 12:01:44 KST] put_item {"TableName": "photo-eaa6bc3e00cd", "Item": {"pk": {"S": "photo-eaa6bc3e00cd-job"}, "state": {"S": "queued"}}}
+[2026-12-11 12:01:44 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-eaa6bc3e00cd", "MessageBody": "{\"id\": \"photo-eaa6bc3e00cd-job\", \"photo\": \"synthetic-photo\"}"}
+[2026-12-11 12:01:44 KST] get_item {"TableName": "photo-eaa6bc3e00cd", "Key": {"pk": {"S": "photo-eaa6bc3e00cd-job"}}, "ConsistentRead": true}
+[2026-12-11 12:01:44 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-eaa6bc3e00cd", "WaitTimeSeconds": 2}
+[2026-12-11 12:01:44 KST] put_item {"TableName": "photo-eaa6bc3e00cd", "Item": {"pk": {"S": "photo-eaa6bc3e00cd-job"}, "state": {"S": "running"}}}
+[2026-12-11 12:01:44 KST] get_item {"TableName": "photo-eaa6bc3e00cd", "Key": {"pk": {"S": "photo-eaa6bc3e00cd-job"}}, "ConsistentRead": true}
+[2026-12-11 12:01:44 KST] put_item {"TableName": "photo-eaa6bc3e00cd", "Item": {"pk": {"S": "photo-eaa6bc3e00cd-job"}, "state": {"S": "done"}, "size": {"N": "15"}}}
+[2026-12-11 12:01:45 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-eaa6bc3e00cd", "ReceiptHandle": "<handle>"}
+[2026-12-11 12:01:45 KST] get_item {"TableName": "photo-eaa6bc3e00cd", "Key": {"pk": {"S": "photo-eaa6bc3e00cd-job"}}, "ConsistentRead": true}
+RESULT: accepted job had no result; observed queued, running, done
+PASS: final result for the same job ID matches the submitted payload size
+[2026-12-11 12:01:45 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-eaa6bc3e00cd"}
+[2026-12-11 12:01:45 KST] delete_table {"TableName": "photo-eaa6bc3e00cd"}
+[2026-12-11 12:01:45 KST] describe_table {"TableName": "photo-eaa6bc3e00cd"}
+observed: ResourceNotFoundException
+[2026-12-11 12:01:45 KST] list_queues {"QueueNamePrefix": "photo-eaa6bc3e00cd"}
+CLEAN: jobs table and worker queue absent

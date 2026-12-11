@@ -17,4 +17,4 @@ url: /labs/
 
 - **보호·운영**: [38 · 암호문을 만든 앨범에서만 복호화하기]({{< relref "lab-38-context-ciphertext.md" >}}) / [39 · 원본 버전에 보존 표시를 걸어 영구 삭제 막기]({{< relref "lab-39-version-legal-hold.md" >}}) / [40 · 인프라 변경안을 실제 큐 생성과 구별하기]({{< relref "lab-40-changeset-preview.md" >}}) / [41 · 오류와 지연이 함께 발생할 때만 경보 올리기]({{< relref "lab-41-composite-alarm.md" >}}) / [42 · 고정 주소 대신 이름으로 사진 작업자 찾기]({{< relref "lab-42-service-discovery.md" >}})
 
-- **비동기 애플리케이션**: [43 · 먼저 도착한 응답을 올바른 요청에 연결하기]({{< relref "lab-43-correlated-replies.md" >}})
+- **비동기 애플리케이션**: [43 · 먼저 도착한 응답을 올바른 요청에 연결하기]({{< relref "lab-43-correlated-replies.md" >}}) / [44 · 처리 접수와 완료를 작업 ID로 분리하기]({{< relref "lab-44-async-job.md" >}})
