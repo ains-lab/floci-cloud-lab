@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="매장 고객이 반품 기한을 물었습니다. 외운 지식으로 답하지 않고 최신 정책을 검색해 작은 언어 모델에 넣습니다. 같은 질문을 그대로 두고 문서만 바꿔 봅니다."><title>실습 49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까?</p><h1>실습 49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까?</h1><p class="article-description">매장 고객이 반품 기한을 물었습니다. 외운 지식으로 답하지 않고 최신 정책을 검색해 작은 언어 모델에 넣습니다. 같은 질문을 그대로 두고 문서만 바꿔 봅니다.</p></header><div class="article-content"><p>매장 고객이 반품 기한을 물었습니다. 외운 지식으로 답하지 않고 최신 정책을 검색해 작은 언어 모델에 넣습니다. 같은 질문을 그대로 두고 문서만 바꿔 봅니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>흐름:</strong> 정책 작성자 → S3 문서 → 단어 일치 검색 → 질문과 근거를 담은 프롬프트 → 로컬 언어 모델 → 앱이 근거 키와 해시를 붙인 응답.</p>
+<ol>
+<li>검색기가 반품·배송 문서 두 개를 읽습니다. 질문의 업무 단어와 겹치는 문서가 없으면 모델을 호출하지 않습니다.</li>
+<li>반품 기한이 17일인 버전과 43일로 바꾼 버전에 똑같은 질문을 합니다. 정답 후보 목록 없이 모델이 생성한 숫자를 검사합니다.</li>
+<li>응답의 출처 키로 문서를 다시 내려받습니다. 답에 붙은 해시가 원문과 일치해야 합니다. 문서를 바꾸기 전과 후의 해시는 달라야 합니다. <a href="https://learn.microsoft.com/en-us/azure/databricks/generative-ai/retrieval-augmented-generation">검색·증강·생성의 구분</a></li>
+</ol>
+<p><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-retrieval.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="model">모델 준비</h2>
+<p>실행 환경은 Ubuntu x86-64 CPU입니다. Floci는 저장소만 담당합니다. 생성은 <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF">Qwen2.5-0.5B-Instruct Q4_K_M</a>을 <a href="https://github.com/ggml-org/llama.cpp/releases/tag/b8400">llama.cpp b8400</a>으로 직접 실행합니다. 실제 AWS·유료 모델 API나 계정 키가 필요 없습니다. 별도의 빈 폴더에서 한 번만 다운로드하고 두 체크섬을 확인하세요. 다음 명령은 <strong>터미널 C</strong>에서 실행하며, 해당 터미널은 실습 중 열어 둡니다. 모델 서버에는 합성 입력만 넣습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>curl --fail --location --output llama.tar.gz <span style="color:#e6db74">&#39;https://github.com/ggml-org/llama.cpp/releases/download/b8400/llama-b8400-bin-ubuntu-x64.tar.gz&#39;</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> e480a543bcbefb4ba8ad2e9fc732061a8b1ab4378e340b533d82f91f4209dd21 llama.tar.gz | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> tar -xzf llama.tar.gz
+</span></span><span style="display:flex;"><span>curl --fail --location --output model.gguf <span style="color:#e6db74">&#39;https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct-GGUF/resolve/9217f5db79a29953eb74d5343926648285ec7e67/qwen2.5-0.5b-instruct-q4_k_m.gguf&#39;</span> <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  printf <span style="color:#e6db74">&#39;%s  %s\n&#39;</span> 74a4da8c9fdbcd15bd1f6d01d621410d31c6fc00986f5eb687824e7b93d7a9db model.gguf | sha256sum -c - <span style="color:#f92672">&amp;&amp;</span> <span style="color:#ae81ff">\
+</span></span></span><span style="display:flex;"><span><span style="color:#ae81ff"></span>  ./llama-b8400/llama-server -m model.gguf -a local-ai-lab --host 127.0.0.1 --port <span style="color:#ae81ff">18764</span> -c <span style="color:#ae81ff">2048</span> -t <span style="color:#ae81ff">2</span> -np <span style="color:#ae81ff">1</span> -ngl <span style="color:#ae81ff">0</span> --no-webui
+</span></span></code></pre></div><p>터미널 B에는 <a href="labs/series/ai_local.py">모델 호출 공통 파일</a>도 저장하세요. 실습 후 터미널 C에서 <code>Ctrl+C</code>로 종료합니다. 다운로드한 모델과 실행 파일은 자동으로 삭제되지 않습니다.</p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/49-grounded-rag.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 49-grounded-rag.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>49-grounded-rag.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/49-grounded-rag.py" download="49-grounded-rag.py">49-grounded-rag.py 다운로드</a></p>
+<pre tabindex="0" aria-label="49-grounded-rag.py 전체 코드"><code data-script="series/49-grounded-rag.py">from contextlib import ExitStack
+from floci_lab import begin, call, check, client, missing, clock
+from ai_local import infer
+import hashlib, re
+name=begin(); s=client(&#39;s3&#39;); vocabulary={&#39;return&#39;,&#39;shipping&#39;,&#39;warranty&#39;}
+def terms(text):return set(re.findall(&#39;[a-z]&#43;&#39;,text.lower())) &amp; vocabulary
+def digest(b):return hashlib.sha256(b).hexdigest()
+with ExitStack() as done:
+    call(s.create_bucket,Bucket=name)
+    done.callback(call,s.delete_bucket,Bucket=name)
+    def put(key,data):
+        call(s.put_object,Bucket=name,Key=key,Body=data)
+        done.callback(call,s.delete_object,Bucket=name,Key=key)
+    def get(key):return call(s.get_object,Bucket=name,Key=key)[&#39;Body&#39;].read()
+    put(&#39;policies/shipping.txt&#39;,b&#39;Shipping takes 5 days.&#39;)
+    question=&#39;How many days is the return window?&#39;
+    calls=[]
+    def answer(query):
+        keys=call(s.list_objects_v2,Bucket=name,Prefix=&#39;policies/&#39;)[&#39;Contents&#39;]
+        docs=[(row[&#39;Key&#39;],get(row[&#39;Key&#39;])) for row in keys]
+        ranked=sorted(((len(terms(query)&amp;terms(b.decode())),k,b) for k,b in docs),reverse=True)
+        score,k,b=ranked[0]
+        if score==0:return None
+        calls.append(k)
+        text=infer(&#39;Answer with only the number of days, using this policy.\nPolicy: &#39;&#43;b.decode()&#43;&#39;\nQuestion: &#39;&#43;query,grammar=&#39;root ::= [0-9]&#43;&#39;,limit=6)
+        return {&#39;text&#39;:text,&#39;key&#39;:k,&#39;sha256&#39;:digest(b)}
+    hashes=[]
+    for days in (17,43):
+        key=&#39;policies/return.txt&#39;; put(key,f&#39;The return window is {days} days.&#39;.encode())
+        result=answer(question);check(result[&#39;key&#39;]==key and result[&#39;text&#39;]==str(days) and result[&#39;sha256&#39;]==digest(get(key)),&#39;answer or source mismatch&#39;)
+        print(&#39;observed: answer =&#39;,result[&#39;text&#39;],&#39;source =&#39;,key,&#39;sha256 =&#39;,result[&#39;sha256&#39;]);hashes.append(result[&#39;sha256&#39;])
+    check(hashes[0]!=hashes[1] and answer(&#39;What is the warranty period?&#39;) is None and len(calls)==2,&#39;missing-evidence path called inference&#39;)
+    print(&#39;RESULT: same question -&gt; 17 then 43; source digest changed&#39;)
+    print(&#39;PASS: warranty -&gt; no evidence, no model call; both cited documents matched at read-back&#39;)
+missing(s.head_bucket,{&#39;404&#39;,&#39;NotFound&#39;,&#39;NoSuchBucket&#39;},Bucket=name)
+print(&#39;CLEAN: policy bucket absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>ai_local.py</strong> · 로컬 모델 호출 전체 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/ai_local.py" download="ai_local.py">ai_local.py 다운로드</a></p>
+<pre tabindex="0" aria-label="ai_local.py 전체 코드"><code data-script="series/ai_local.py">&#34;&#34;&#34;Local inference only. The lesson pins the model file and llama.cpp build.&#34;&#34;&#34;
+import json
+from urllib.request import Request, ProxyHandler, build_opener
+from floci_lab import clock, check
+
+HOST = &#39;http://127.0.0.1:18764&#39;
+http = build_opener(ProxyHandler({}))
+
+def infer(prompt, grammar=None, limit=24):
+    body = {&#39;model&#39;:&#39;local-ai-lab&#39;, &#39;messages&#39;:[{&#39;role&#39;:&#39;user&#39;,&#39;content&#39;:prompt}],
+            &#39;temperature&#39;:0, &#39;seed&#39;:17, &#39;max_tokens&#39;:limit,&#39;stream&#39;:False}
+    if grammar is not None:
+        body[&#39;grammar&#39;] = grammar
+    print(clock(), &#39;POST /v1/chat/completions; local-ai-lab&#39;, flush=True)
+    request = Request(HOST&#43;&#39;/v1/chat/completions&#39;, data=json.dumps(body).encode(),
+                      headers={&#39;Content-Type&#39;:&#39;application/json&#39;})
+    with http.open(request, timeout=60) as res:
+        data = json.load(res)
+    text = data[&#39;choices&#39;][0][&#39;message&#39;][&#39;content&#39;].strip()
+    check(data[&#39;model&#39;]==&#39;local-ai-lab&#39; and data[&#39;usage&#39;][&#39;completion_tokens&#39;]&gt;0 and text,&#39;empty or wrong model&#39;)
+    print(&#39;observed: model output =&#39;, json.dumps(text,ensure_ascii=False), flush=True)
+    return text
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/49-grounded-rag.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 12:55:15 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>observed: model output = &#34;17&#34;
+</span></span><span style="display:flex;"><span>observed: answer = 17 source = policies/return.txt sha256 = a1381f8b9b6439f989c94aa05510c02e145abd4cdf58e2327844634b269619e3
+</span></span><span style="display:flex;"><span>observed: model output = &#34;43&#34;
+</span></span><span style="display:flex;"><span>observed: answer = 43 source = policies/return.txt sha256 = d33676c5229a098c2e460707842fa3696c5944651d5801550e3de06337d64fab
+</span></span><span style="display:flex;"><span>RESULT: same question -&gt; 17 then 43; source digest changed
+</span></span><span style="display:flex;"><span>PASS: warranty -&gt; no evidence, no model call; both cited documents matched at read-back
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>CLEAN: policy bucket absent
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>검색은 두 합성 문서에 대한 어휘 일치입니다. 벡터 검색·권한 필터·실제 Bedrock Knowledge Base가 아닙니다. 출처는 모델이 지어낸 링크가 아니라 앱이 검색 결과에 붙인 것입니다. 이 비교는 이 질문에서의 근거 사용을 보여 주며 일반적인 환각 방지를 보장하지 않습니다.</p>
+<p><strong>이해 확인:</strong> 모든 질문에 무조건 가장 가까운 문서를 주면 어떻게 될까요? 관련 문서가 없는 질문까지 정책 답변처럼 보일 수 있습니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/s3.md">s3</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#model">모델 준비</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

@@ -253,6 +253,11 @@
       <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-48-web-three-tier.html">실습 48 · 웹 3계층: 화면의 주문이 데이터베이스에 남기까지</a></h2><p>사진 인화 주문을 받는 웹 계층, 수량을 판정하는 애플리케이션 계층, 주문을 보관하는 데이터 계층을 나눕니다. 화면의 성공 문구와 실제 저장 행을 따로 확인합니다.</p></div>
       <a class="entry-arrow" href="/floci-cloud-lab/lab-48-web-three-tier.html" aria-label="실습 48 · 웹 3계층: 화면의 주문이 데이터베이스에 남기까지 열기">↗</a>
     </li>
+    <li class="entry">
+      <div class="entry-meta" aria-hidden="true"><span class="mono">49</span></div>
+      <div class="entry-body"><h2><a href="/floci-cloud-lab/lab-49-grounded-rag.html">실습 49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까?</a></h2><p>매장 고객이 반품 기한을 물었습니다. 외운 지식으로 답하지 않고 최신 정책을 검색해 작은 언어 모델에 넣습니다. 같은 질문을 그대로 두고 문서만 바꿔 봅니다.</p></div>
+      <a class="entry-arrow" href="/floci-cloud-lab/lab-49-grounded-rag.html" aria-label="실습 49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까? 열기">↗</a>
+    </li>
   </ol><section id="pattern-directory" class="prose"><h2 id="architecture-patterns">아키텍처 패턴 바로가기</h2>
 <p>운영 문제에 맞는 과정을 고르세요. 이 페이지의 번호순 목록에는 각 실습의 요약과 실행 기록이 있습니다.</p>
 <ul>
@@ -285,6 +290,54 @@
       <tr>
           <td>웹 서비스</td>
           <td><a href="/floci-cloud-lab/lab-48-web-three-tier.html">48 · 웹 3계층: 화면의 주문이 데이터베이스에 남기까지</a></td>
+      </tr>
+  </tbody>
+</table>
+<h2 id="ai-patterns">AI 아키텍처 선택 안내</h2>
+<p>어떤 제품을 쓸지보다 <strong>무엇을 결정해야 하는지</strong> 먼저 봅니다. 아래 네 가지는 경쟁 제품이나 상호 배타적인 분류가 아닙니다. 예를 들어 문서를 검색하는 에이전트를 배치로 실행하고, 배포 전 같은 평가셋으로 비교할 수 있습니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>결정할 일</th>
+          <th>이 구성이 맞는 경우</th>
+          <th>더 단순한 선택</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>답변의 근거: RAG</td>
+          <td>자주 바뀌는 문서에서 근거를 찾아 답하고 출처를 보여 준다. 검색 결과와 최종 응답은 따로 검사한다.</td>
+          <td>이미 주문 번호와 필드가 정해졌다면 DB 조회만으로 충분하다. <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-retrieval.html">AWS: Retrieve와 RetrieveAndGenerate</a></td>
+      </tr>
+      <tr>
+          <td>다음 행동: 고정 워크플로 또는 도구 사용 에이전트</td>
+          <td>단계가 정해졌으면 코드가 호출 순서를 정한다. 질문과 직전 도구 결과에 따라 경로가 달라지면 모델이 다음 행동을 제안하고 앱이 허용 범위와 종료를 통제한다.</td>
+          <td>상담 버튼 두 개로 모든 요청을 처리할 수 있다면 에이전트를 둘 이유가 없다. <a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic: Building effective agents</a> · <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html">AWS: 도구 실행 주체</a></td>
+      </tr>
+      <tr>
+          <td>결과 전달: 온라인 또는 배치 추론</td>
+          <td>지금 답을 기다리는 요청은 온라인, 밤새 들어온 문의처럼 나중에 받아도 되는 독립 레코드는 배치가 맞다. 행 번호가 아니라 요청 ID로 결과를 연결한다.</td>
+          <td>몇 건의 대화형 요청을 위해 야간 배치를 추가하지 않는다. <a href="https://docs.aws.amazon.com/sagemaker/latest/dg/batch-transform.html">SageMaker Batch Transform</a> · <a href="https://platform.openai.com/docs/guides/batch">OpenAI Batch API</a></td>
+      </tr>
+      <tr>
+          <td>변경 승인: 오프라인 회귀 평가</td>
+          <td>모델·문서·프롬프트 변경이 기존 업무 사례를 망가뜨리지 않았는지 같은 정답셋에서 비교한다. 이는 요청 처리 방식이 아니라 위 세 방식에 공통인 배포 판단이다.</td>
+          <td>HTTP 200 또는 JSON 규격 통과만으로 업무 정답까지 맞았다고 보지 않는다. <a href="https://platform.openai.com/docs/guides/evaluation-best-practices">OpenAI: Evaluation best practices</a> · <a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic: 결과 상태를 평가하는 법</a></td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>동향을 읽은 범위:</strong> 공급사 지침뿐 아니라 <a href="https://www.anthropic.com/engineering/multi-agent-research-system">Anthropic의 실제 다중 에이전트 리서치 시스템 사례</a>도 대조했습니다. 해당 팀은 병렬로 나눌 수 있는 열린 조사 문제에서 다중 에이전트를 사용했고, 토큰 비용과 조정 부담을 함께 보고했습니다. 이를 모든 상담에 필요한 기본 구성으로 해석하지 않았습니다. 이 목록은 공개 설계 문서·운영 사례를 기준으로 고른 교육용 분류이지 시장 점유율이나 도입 순위가 아닙니다. 확인일: 2026-12-11.</p>
+<table>
+  <thead>
+      <tr>
+          <th>판단 기준</th>
+          <th>실습</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>지식 근거</td>
+          <td><a href="/floci-cloud-lab/lab-49-grounded-rag.html">49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까?</a></td>
       </tr>
   </tbody>
 </table>

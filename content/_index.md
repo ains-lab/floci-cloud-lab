@@ -41,3 +41,5 @@ description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원�
 [플랫폼·산업별 실습]({{< relref "labs/_index.md#domains" >}})에서 웹 3계층부터 분야별 실습을 찾아보세요.
 
 이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.
+
+[AI 아키텍처 선택 안내와 실습]({{< relref "labs/_index.md#ai-patterns" >}})

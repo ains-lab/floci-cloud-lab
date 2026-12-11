@@ -1,0 +1,32 @@
+[2026-12-11 12:55:15 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-0f3edbbbad91
+[2026-12-11 12:55:15 KST] create_bucket {"Bucket": "photo-0f3edbbbad91"}
+[2026-12-11 12:55:15 KST] put_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/shipping.txt", "Body": "b'Shipping takes 5 days.'"}
+[2026-12-11 12:55:15 KST] put_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt", "Body": "b'The return window is 17 days.'"}
+[2026-12-11 12:55:15 KST] list_objects_v2 {"Bucket": "photo-0f3edbbbad91", "Prefix": "policies/"}
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/shipping.txt"}
+[2026-12-11 12:55:15 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "17"
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+observed: answer = 17 source = policies/return.txt sha256 = a1381f8b9b6439f989c94aa05510c02e145abd4cdf58e2327844634b269619e3
+[2026-12-11 12:55:15 KST] put_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt", "Body": "b'The return window is 43 days.'"}
+[2026-12-11 12:55:15 KST] list_objects_v2 {"Bucket": "photo-0f3edbbbad91", "Prefix": "policies/"}
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/shipping.txt"}
+[2026-12-11 12:55:15 KST] POST /v1/chat/completions; local-ai-lab
+observed: model output = "43"
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+observed: answer = 43 source = policies/return.txt sha256 = d33676c5229a098c2e460707842fa3696c5944651d5801550e3de06337d64fab
+[2026-12-11 12:55:15 KST] list_objects_v2 {"Bucket": "photo-0f3edbbbad91", "Prefix": "policies/"}
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+[2026-12-11 12:55:15 KST] get_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/shipping.txt"}
+RESULT: same question -> 17 then 43; source digest changed
+PASS: warranty -> no evidence, no model call; both cited documents matched at read-back
+[2026-12-11 12:55:15 KST] delete_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+[2026-12-11 12:55:15 KST] delete_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/return.txt"}
+[2026-12-11 12:55:15 KST] delete_object {"Bucket": "photo-0f3edbbbad91", "Key": "policies/shipping.txt"}
+[2026-12-11 12:55:15 KST] delete_bucket {"Bucket": "photo-0f3edbbbad91"}
+[2026-12-11 12:55:15 KST] head_bucket {"Bucket": "photo-0f3edbbbad91"}
+observed: 404
+CLEAN: policy bucket absent

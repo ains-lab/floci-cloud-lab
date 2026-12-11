@@ -26,3 +26,20 @@ url: /labs/
 | 분야 | 실습 |
 |---|---|
 | 웹 서비스 | [48 · 웹 3계층: 화면의 주문이 데이터베이스에 남기까지]({{< relref "lab-48-web-three-tier.md" >}}) |
+
+## AI 아키텍처 선택 안내 {#ai-patterns}
+
+어떤 제품을 쓸지보다 **무엇을 결정해야 하는지** 먼저 봅니다. 아래 네 가지는 경쟁 제품이나 상호 배타적인 분류가 아닙니다. 예를 들어 문서를 검색하는 에이전트를 배치로 실행하고, 배포 전 같은 평가셋으로 비교할 수 있습니다.
+
+| 결정할 일 | 이 구성이 맞는 경우 | 더 단순한 선택 |
+|---|---|---|
+| 답변의 근거: RAG | 자주 바뀌는 문서에서 근거를 찾아 답하고 출처를 보여 준다. 검색 결과와 최종 응답은 따로 검사한다. | 이미 주문 번호와 필드가 정해졌다면 DB 조회만으로 충분하다. [AWS: Retrieve와 RetrieveAndGenerate](https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-retrieval.html) |
+| 다음 행동: 고정 워크플로 또는 도구 사용 에이전트 | 단계가 정해졌으면 코드가 호출 순서를 정한다. 질문과 직전 도구 결과에 따라 경로가 달라지면 모델이 다음 행동을 제안하고 앱이 허용 범위와 종료를 통제한다. | 상담 버튼 두 개로 모든 요청을 처리할 수 있다면 에이전트를 둘 이유가 없다. [Anthropic: Building effective agents](https://www.anthropic.com/engineering/building-effective-agents) · [AWS: 도구 실행 주체](https://docs.aws.amazon.com/bedrock/latest/userguide/tool-use.html) |
+| 결과 전달: 온라인 또는 배치 추론 | 지금 답을 기다리는 요청은 온라인, 밤새 들어온 문의처럼 나중에 받아도 되는 독립 레코드는 배치가 맞다. 행 번호가 아니라 요청 ID로 결과를 연결한다. | 몇 건의 대화형 요청을 위해 야간 배치를 추가하지 않는다. [SageMaker Batch Transform](https://docs.aws.amazon.com/sagemaker/latest/dg/batch-transform.html) · [OpenAI Batch API](https://platform.openai.com/docs/guides/batch) |
+| 변경 승인: 오프라인 회귀 평가 | 모델·문서·프롬프트 변경이 기존 업무 사례를 망가뜨리지 않았는지 같은 정답셋에서 비교한다. 이는 요청 처리 방식이 아니라 위 세 방식에 공통인 배포 판단이다. | HTTP 200 또는 JSON 규격 통과만으로 업무 정답까지 맞았다고 보지 않는다. [OpenAI: Evaluation best practices](https://platform.openai.com/docs/guides/evaluation-best-practices) · [Anthropic: 결과 상태를 평가하는 법](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) |
+
+**동향을 읽은 범위:** 공급사 지침뿐 아니라 [Anthropic의 실제 다중 에이전트 리서치 시스템 사례](https://www.anthropic.com/engineering/multi-agent-research-system)도 대조했습니다. 해당 팀은 병렬로 나눌 수 있는 열린 조사 문제에서 다중 에이전트를 사용했고, 토큰 비용과 조정 부담을 함께 보고했습니다. 이를 모든 상담에 필요한 기본 구성으로 해석하지 않았습니다. 이 목록은 공개 설계 문서·운영 사례를 기준으로 고른 교육용 분류이지 시장 점유율이나 도입 순위가 아닙니다. 확인일: 2026-12-11.
+
+| 판단 기준 | 실습 |
+|---|---|
+| 지식 근거 | [49 · RAG: 정책 문서가 바뀌면 답과 출처도 바뀔까?]({{< relref "lab-49-grounded-rag.md" >}}) |
