@@ -1,0 +1,16 @@
+[2026-12-11 12:47:04 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-3aab09e33221
+[2026-12-11 12:47:05 KST] create_table {"TableName": "photo-3aab09e33221", "KeySchema": [{"AttributeName": "pk", "KeyType": "HASH"}], "AttributeDefinitions": [{"AttributeName": "pk", "AttributeType": "S"}], "BillingMode": "PAY_PER_REQUEST"}
+[2026-12-11 12:47:05 KST] HTTP POST http://127.0.0.1:37929/checkout application/x-www-form-urlencoded
+[2026-12-11 12:47:05 KST] HTTP POST http://127.0.0.1:34281/orders application/json
+[2026-12-11 12:47:05 KST] get_item {"TableName": "photo-3aab09e33221", "Key": {"pk": {"S": "photo-3aab09e33221"}}, "ConsistentRead": true}
+[2026-12-11 12:47:05 KST] HTTP POST http://127.0.0.1:37929/checkout application/x-www-form-urlencoded
+[2026-12-11 12:47:05 KST] HTTP POST http://127.0.0.1:34281/orders application/json
+[2026-12-11 12:47:05 KST] put_item {"TableName": "photo-3aab09e33221", "Item": {"pk": {"S": "photo-3aab09e33221"}, "qty": {"N": "2"}}, "ConditionExpression": "attribute_not_exists(pk)"}
+[2026-12-11 12:47:05 KST] get_item {"TableName": "photo-3aab09e33221", "Key": {"pk": {"S": "photo-3aab09e33221"}}, "ConsistentRead": true}
+RESULT: qty=0 -> HTTP 422, no row; qty=2 -> HTTP 201, stored qty=2
+PASS: HTML receipt and independent database read match for photo-3aab09e33221
+[2026-12-11 12:47:06 KST] delete_table {"TableName": "photo-3aab09e33221"}
+[2026-12-11 12:47:06 KST] describe_table {"TableName": "photo-3aab09e33221"}
+observed: ResourceNotFoundException
+CLEAN: both HTTP listeners closed and order table absent
