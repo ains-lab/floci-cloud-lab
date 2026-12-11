@@ -1,0 +1,16 @@
+[2026-12-11 11:41:45 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-6832960aa210
+[2026-12-11 11:41:45 KST] create_bucket {"Bucket": "photo-6832960aa210"}
+[2026-12-11 11:41:45 KST] put_object {"Bucket": "photo-6832960aa210", "Key": "bundle.bin", "Body": "b'cover-bytesportraitposter-preview'"}
+[2026-12-11 11:41:45 KST] put_object {"Bucket": "photo-6832960aa210", "Key": "offsets.json", "Body": "b'{\"cover\": [0, 11], \"portrait\": [11, 8], \"poster\": [19, 14]}'"}
+[2026-12-11 11:41:45 KST] get_object {"Bucket": "photo-6832960aa210", "Key": "offsets.json"}
+[2026-12-11 11:41:45 KST] head_object {"Bucket": "photo-6832960aa210", "Key": "bundle.bin"}
+[2026-12-11 11:41:45 KST] get_object {"Bucket": "photo-6832960aa210", "Key": "bundle.bin", "Range": "bytes=11-18"}
+RESULT: HTTP 206, Content-Range=bytes 11-18/33; returned=8 bytes
+PASS: selected slice equals portrait, excludes cover and poster
+[2026-12-11 11:41:45 KST] delete_object {"Bucket": "photo-6832960aa210", "Key": "offsets.json"}
+[2026-12-11 11:41:45 KST] delete_object {"Bucket": "photo-6832960aa210", "Key": "bundle.bin"}
+[2026-12-11 11:41:45 KST] delete_bucket {"Bucket": "photo-6832960aa210"}
+[2026-12-11 11:41:45 KST] head_bucket {"Bucket": "photo-6832960aa210"}
+observed: 404
+CLEAN: bundle, index and bucket absent
