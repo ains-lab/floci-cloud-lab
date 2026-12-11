@@ -1,0 +1,16 @@
+[2026-12-11 22:02:59 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-2beb5d27040f
+[2026-12-11 22:02:59 KST] describe_subnets {"Filters": [{"Name": "default-for-az", "Values": ["true"]}]}
+[2026-12-11 22:02:59 KST] create_launch_template {"LaunchTemplateName": "photo-2beb5d27040f", "LaunchTemplateData": {"ImageId": "ami-0abcdef1234567891", "InstanceType": "t3.micro"}}
+[2026-12-11 22:02:59 KST] create_auto_scaling_group {"AutoScalingGroupName": "photo-2beb5d27040f", "LaunchTemplate": {"LaunchTemplateId": "lt-389e7ac6e93dde896", "Version": "1"}, "VPCZoneIdentifier": "subnet-07638770525336acb,subnet-b12278dba5933d08b", "MinSize": 0, "DesiredCapacity": 0, "MaxSize": 0}
+[2026-12-11 22:02:59 KST] describe_auto_scaling_groups {"AutoScalingGroupNames": ["photo-2beb5d27040f"]}
+RESULT: min/desired/max = (0, 0, 0) ; members = 0 ; AZs = ['us-east-1a', 'us-east-1b']
+[2026-12-11 22:02:59 KST] update_auto_scaling_group {"AutoScalingGroupName": "photo-2beb5d27040f", "MaxSize": 4}
+[2026-12-11 22:02:59 KST] describe_auto_scaling_groups {"AutoScalingGroupNames": ["photo-2beb5d27040f"]}
+RESULT: min/desired/max = (0, 0, 4) ; members = 0 ; AZs = ['us-east-1a', 'us-east-1b']
+PASS: raising only the ceiling preserved zero desired capacity, two zones and template version 1
+[2026-12-11 22:02:59 KST] delete_auto_scaling_group {"AutoScalingGroupName": "photo-2beb5d27040f"}
+[2026-12-11 22:02:59 KST] delete_launch_template {"LaunchTemplateId": "lt-389e7ac6e93dde896"}
+[2026-12-11 22:02:59 KST] describe_auto_scaling_groups {"AutoScalingGroupNames": ["photo-2beb5d27040f"]}
+[2026-12-11 22:02:59 KST] describe_launch_templates {"Filters": [{"Name": "launch-template-name", "Values": ["photo-2beb5d27040f"]}]}
+CLEAN: group and launch template absent; default subnets left in place

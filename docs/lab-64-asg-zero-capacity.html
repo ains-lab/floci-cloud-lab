@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="행사 시작 전에는 서버가 필요 없습니다. Auto Scaling 그룹의 최대 크기만 바꿔서 배치 후보와 현재 요청한 대수를 구별합니다."><title>실습 64 · 두 AZ에 배포를 준비하되 인스턴스는 아직 띄우지 않기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/aws-service-catalog.html">146개 전체 목록</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 64 · 두 AZ에 배포를 준비하되 인스턴스는 아직 띄우지 않기</p><h1>실습 64 · 두 AZ에 배포를 준비하되 인스턴스는 아직 띄우지 않기</h1><p class="article-description">행사 시작 전에는 서버가 필요 없습니다. Auto Scaling 그룹의 최대 크기만 바꿔서 배치 후보와 현재 요청한 대수를 구별합니다.</p></header><div class="article-content"><p>행사 시작 전에는 서버가 필요 없습니다. Auto Scaling 그룹의 최대 크기만 바꿔서 배치 후보와 현재 요청한 대수를 구별합니다.</p>
+<h2 id="flow">설계 선택과 호출 흐름</h2>
+<p><strong>SAA-C03 영역 2 · 복원력 있는 아키텍처 설계 / 과제 2.2 · 고가용성 또는 내결함성 아키텍처 설계</strong></p>
+<p><strong>자체 연습문제 (4개 중 1개 선택).</strong> 공연 예매팀이 개장 전 배포 구성을 검토한다. 개장 뒤에는 한 VPC 안의 두 AZ에 같은 이미지와 인스턴스 유형으로 서버를 배치할 수 있어야 한다. 지금은 한 대도 요청하지 않고, 개장 승인 뒤 늘릴 수 있는 상한만 네 대로 정하려 한다. 어느 구성이 맞을까?</p>
+<ul>
+<li>A. 한 AZ의 서브넷 두 개와 시작 템플릿 버전 1을 지정한다. 최소/원하는/최대 용량은 0/0/4로 둔다.</li>
+<li>B. 서로 다른 AZ의 서브넷과 버전 1을 지정한다. 세 용량을 0/4/4로 둔다.</li>
+<li>C. 서로 다른 AZ의 서브넷과 버전 1을 지정한다. 세 용량을 2/2/4로 둔다.</li>
+<li>D. 서로 다른 AZ의 서브넷과 버전 1을 지정한다. 세 용량을 0/0/4로 둔다.</li>
+</ul>
+<p><strong>정답: D.</strong> 그룹의 서브넷은 어디에 배치할 수 있는지, 시작 템플릿 버전은 무엇을 시작할지 정한다. 원하는 용량은 지금 유지할 대수이고 최대 용량은 상한이다. A는 서브넷이 둘이어도 AZ가 하나다. B는 즉시 네 대를 요청한다. C는 개장 전에도 두 대를 유지하도록 한다.</p>
+<p><strong>실습 절차와 판정:</strong> 기본 VPC에서 AZ가 다른 서브넷 두 개를 읽고, 새 시작 템플릿의 버전 <code>1</code>을 참조하는 그룹을 0/0/0으로 만든다. 첫 <code>DescribeAutoScalingGroups</code> 응답을 읽은 뒤 <code>MaxSize</code>만 4로 올려 다시 읽는다. 최소/원하는/최대 값이 0/0/0에서 0/0/4로 바뀌되, 두 응답 모두 <code>Instances</code>는 비어 있고 서브넷 ID 두 개, AZ 두 개, 템플릿 ID와 버전은 그대로여야 한다.</p>
+<p><a href="https://docs.aws.amazon.com/autoscaling/ec2/userguide/asg-capacity-limits.html">AWS 공식 문서에서 이 설계 살펴보기</a></p>
+<h2 id="run">직접 따라 하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">Floci 연결 방법</a>대로 터미널 A에서 포트 포워딩을 열어 두세요. 터미널 B는 같은 컴퓨터에서 사용합니다. 아래의 <a href="labs/series/64-asg-zero-capacity.py">실습 파일</a>과 <a href="labs/series/floci_lab.py">공통 파일</a>을 같은 폴더에 저장하세요. 실습은 실제 AWS 키를 받지 않고 <code>127.0.0.1:4566</code>의 Floci 2.6.0에서만 진행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 64-asg-zero-capacity.py
+</span></span></code></pre></div><h2 id="scripts">실습에 사용한 스크립트</h2>
+<details class="lab-script">
+<summary><strong>64-asg-zero-capacity.py</strong> · 이번 실습의 실행·검증·정리 코드</summary>
+<p><a href="/floci-cloud-lab/labs/series/64-asg-zero-capacity.py" download="64-asg-zero-capacity.py">64-asg-zero-capacity.py 다운로드</a></p>
+<pre tabindex="0" aria-label="64-asg-zero-capacity.py 전체 코드"><code data-script="series/64-asg-zero-capacity.py">&#34;&#34;&#34;Stage a two-zone Auto Scaling group without requesting any instances.&#34;&#34;&#34;
+from contextlib import ExitStack
+from floci_lab import begin, call, check, client
+
+name = begin()
+ec2, asg = client(&#39;ec2&#39;), client(&#39;autoscaling&#39;)
+zones = {&#39;us-east-1a&#39;, &#39;us-east-1b&#39;}
+subnets = call(ec2.describe_subnets, Filters=[{&#39;Name&#39;: &#39;default-for-az&#39;, &#39;Values&#39;: [&#39;true&#39;]}])[&#39;Subnets&#39;]
+selected = [s for s in subnets if s[&#39;AvailabilityZone&#39;] in zones]
+check(len(selected) == 2 and {s[&#39;AvailabilityZone&#39;] for s in selected} == zones
+      and len({s[&#39;VpcId&#39;] for s in selected}) == 1, &#39;need two default subnets in distinct AZs of one VPC&#39;)
+ids = {s[&#39;SubnetId&#39;] for s in selected}
+with ExitStack() as clean:
+    template = call(ec2.create_launch_template, LaunchTemplateName=name,
+                    LaunchTemplateData={&#39;ImageId&#39;: &#39;ami-0abcdef1234567891&#39;, &#39;InstanceType&#39;: &#39;t3.micro&#39;})[&#39;LaunchTemplate&#39;]
+    tid = template[&#39;LaunchTemplateId&#39;]
+    clean.callback(call, ec2.delete_launch_template, LaunchTemplateId=tid)
+    call(asg.create_auto_scaling_group, AutoScalingGroupName=name, LaunchTemplate={&#39;LaunchTemplateId&#39;: tid, &#39;Version&#39;: &#39;1&#39;},
+         VPCZoneIdentifier=&#39;,&#39;.join(sorted(ids)), MinSize=0, DesiredCapacity=0, MaxSize=0)
+    clean.callback(call, asg.delete_auto_scaling_group, AutoScalingGroupName=name)
+    for cap in (0, 4):
+        if cap:
+            call(asg.update_auto_scaling_group, AutoScalingGroupName=name, MaxSize=cap)
+        group, = call(asg.describe_auto_scaling_groups, AutoScalingGroupNames=[name])[&#39;AutoScalingGroups&#39;]
+        size = (group[&#39;MinSize&#39;], group[&#39;DesiredCapacity&#39;], group[&#39;MaxSize&#39;])
+        check(size == (0, 0, cap) and not group[&#39;Instances&#39;], &#39;unexpected capacity or members&#39;)
+        check(set(group[&#39;VPCZoneIdentifier&#39;].split(&#39;,&#39;)) == ids and set(group[&#39;AvailabilityZones&#39;]) == zones,
+              &#39;placement changed&#39;)
+        lt = group[&#39;LaunchTemplate&#39;]
+        check((lt[&#39;LaunchTemplateId&#39;], lt[&#39;Version&#39;]) == (tid, &#39;1&#39;), &#39;wrong template or version&#39;)
+        print(&#39;RESULT: min/desired/max =&#39;, size, &#39;; members =&#39;, len(group[&#39;Instances&#39;]), &#39;; AZs =&#39;, sorted(zones))
+    print(&#39;PASS: raising only the ceiling preserved zero desired capacity, two zones and template version 1&#39;)
+check(not call(asg.describe_auto_scaling_groups, AutoScalingGroupNames=[name])[&#39;AutoScalingGroups&#39;], &#39;ASG remains&#39;)
+templates = call(ec2.describe_launch_templates, Filters=[{&#39;Name&#39;: &#39;launch-template-name&#39;, &#39;Values&#39;: [name]}])[&#39;LaunchTemplates&#39;]
+check(tid not in {t[&#39;LaunchTemplateId&#39;] for t in templates}, &#39;template remains&#39;)
+print(&#39;CLEAN: group and launch template absent; default subnets left in place&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h2 id="result">실제 호출과 결과</h2>
+<p><a href="labs/series/64-asg-zero-capacity.txt">전체 실행 기록: 호출 직전 한국 시각, API 인자와 판정</a>에서 발췌했습니다. 고유한 자원 이름과 실행 시각은 달라집니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-11 22:02:59 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>RESULT: min/desired/max = (0, 0, 0) ; members = 0 ; AZs = [&#39;us-east-1a&#39;, &#39;us-east-1b&#39;]
+</span></span><span style="display:flex;"><span>RESULT: min/desired/max = (0, 0, 4) ; members = 0 ; AZs = [&#39;us-east-1a&#39;, &#39;us-east-1b&#39;]
+</span></span><span style="display:flex;"><span>PASS: raising only the ceiling preserved zero desired capacity, two zones and template version 1
+</span></span><span style="display:flex;"><span>CLEAN: group and launch template absent; default subnets left in place
+</span></span></code></pre></div><h2 id="cleanup">결과 읽기와 정리</h2>
+<p>원하는 용량은 처음부터 끝까지 0이며 조정 정책이나 예약 작업도 만들지 않는다. 두 AZ를 지정했다는 사실만으로 가용 용량이나 서비스 연속성이 생기지는 않는다. 인스턴스 기동, AZ 간 실제 분산, 장애 감지와 대체 시간은 시험하지 않는다.</p>
+<p><strong>이해 확인:</strong> 최대 크기를 4로 올렸는데도 구성원이 0이면 실패일까요? 원하는 용량이 0이면 구성원이 없는 것이 의도한 상태입니다. 실제로 두 AZ에서 서비스를 제공하는지는 별개의 검증입니다.</p>
+<p>Floci 2.6.0 구현 문서: <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/autoscaling.md">autoscaling</a>, <a href="https://github.com/floci-io/floci/blob/c4c3208ee64cb3a24ebfa4f9a4daae183a712be6/docs/services/ec2.md">ec2</a></p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#flow">설계 선택과 호출 흐름</a></li>
+    <li><a href="#run">직접 따라 하기</a></li>
+    <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+    <li><a href="#result">실제 호출과 결과</a></li>
+    <li><a href="#cleanup">결과 읽기와 정리</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

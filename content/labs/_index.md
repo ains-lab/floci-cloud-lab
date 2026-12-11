@@ -125,3 +125,4 @@ url: /labs/
 | 3.3 · 같은 주문 세 건을 Query와 Scan으로 읽기 | [61 · 같은 주문 세 건을 Query와 Scan으로 읽기]({{< relref "lab-61-query-vs-scan.md" >}}) |
 | 1.2 · 주소가 바뀌는 앱만 DB 포트에 허용하기 | [62 · 주소가 바뀌는 앱만 DB 포트에 허용하기]({{< relref "lab-62-tier-security-groups.md" >}}) |
 | 2.1 · 같은 호스트와 포트에서 경로별로 서비스 나누기 | [63 · 같은 주소에서 교정본 요청만 다른 서버로 보내기]({{< relref "lab-63-alb-path-rule.md" >}}) |
+| 2.2 · 두 AZ 배치 후보와 현재 용량 구분하기 | [64 · 두 AZ에 배포를 준비하되 인스턴스는 아직 띄우지 않기]({{< relref "lab-64-asg-zero-capacity.md" >}}) |
