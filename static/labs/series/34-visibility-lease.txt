@@ -1,0 +1,18 @@
+[2026-12-11 11:47:52 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-c19e3d316097
+[2026-12-11 11:47:52 KST] create_queue {"QueueName": "photo-c19e3d316097"}
+[2026-12-11 11:47:52 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "MessageBody": "photo-c19e3d316097/resize"}
+[2026-12-11 11:47:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "MessageSystemAttributeNames": ["ApproximateReceiveCount"], "VisibilityTimeout": 30, "WaitTimeSeconds": 2}
+[2026-12-11 11:47:52 KST] send_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "MessageBody": "photo-c19e3d316097/index"}
+[2026-12-11 11:47:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "MessageSystemAttributeNames": ["ApproximateReceiveCount"], "WaitTimeSeconds": 2}
+[2026-12-11 11:47:52 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:47:52 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "MessageSystemAttributeNames": ["ApproximateReceiveCount"], "WaitTimeSeconds": 1}
+[2026-12-11 11:47:53 KST] change_message_visibility {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "ReceiptHandle": "<handle>", "VisibilityTimeout": 1}
+[2026-12-11 11:47:53 KST] receive_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "MessageSystemAttributeNames": ["ApproximateReceiveCount"], "WaitTimeSeconds": 1}
+[2026-12-11 11:47:54 KST] delete_message {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "ReceiptHandle": "<handle>"}
+[2026-12-11 11:47:54 KST] get_queue_attributes {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097", "AttributeNames": ["ApproximateNumberOfMessages", "ApproximateNumberOfMessagesNotVisible"]}
+RESULT: 임대 중 B=photo-c19e3d316097/index; 만료 후 B=photo-c19e3d316097/resize; 수신 횟수=2
+[2026-12-11 11:47:54 KST] delete_queue {"QueueUrl": "http://127.0.0.1:4566/000000000000/photo-c19e3d316097"}
+[2026-12-11 11:47:54 KST] list_queues {"QueueNamePrefix": "photo-c19e3d316097"}
+PASS: B가 다른 작업을 처리한 뒤 원래 사진을 새 핸들로 삭제했습니다
+CLEAN: 작업 큐 없음
