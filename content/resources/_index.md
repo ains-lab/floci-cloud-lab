@@ -2,7 +2,7 @@
 title: 리소스·API 가이드
 linkTitle: 리소스·API 가이드
 description: 파일 한 장을 저장하는 S3부터 비용을 읽는 Cost Explorer까지, 148개 서비스·API의 쓰임새와 첫 호출을 찾아보세요.
-weight: 7
+weight: 6
 url: /resources/
 ---
 

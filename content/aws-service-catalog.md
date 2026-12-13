@@ -1,6 +1,6 @@
 ---
 title: Floci에서 실습할 AWS 서비스·API 146개 전체 목록
-linkTitle: 146개 전체 목록
+linkTitle: 2.6.0 지원 목록
 description: Floci 2.6.0의 공식 목록을 여덟 가지 역할로 나눴습니다. 서비스 이름으로 대표 호출과 실습 대상을 찾을 수 있습니다.
 weight: 5
 ---

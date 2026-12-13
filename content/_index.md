@@ -1,6 +1,6 @@
 ---
 title: 클라우드 실습 한눈에 보기
-description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원이 일하고 누가 운영할까요? 로컬 Floci에서 그 흐름을 따라갑니다.
+description: 로컬 Floci에서 S3에 사진을 올리고, SQS로 알림을 받은 뒤 Lambda로 썸네일을 만듭니다. 각 단계에서 무엇을 확인해야 하는지 따라가 보세요.
 ---
 
 ## 클라우드의 여덟 가지 역할
@@ -14,9 +14,13 @@ description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원�
 
 [사진 처리 예제로 각 역할 살펴보기]({{< relref "cloud-map.md" >}})
 
-[실습 목록]({{< relref "labs/_index.md" >}})에서 기본 흐름(1~3편)을 먼저 따라가세요. 4~12편은 사진의 상태 기록, 알림 분배, 설정·로그, 비용, 읽기 전용 권한을 직접 비교하는 후속 실습입니다.
+## 첫 실습: 사진 한 장의 이동 경로
 
-[대표 실무 아키텍처 통합 실습]({{< relref "labs/_index.md#capstones" >}})에서는 주문과 데이터가 여러 계층을 지나 최종 결과로 남는 과정을 따라갑니다.
+1. [S3에 사진을 올리고 SQS 알림 받기]({{< relref "lab-01-s3-sqs.md" >}}) — 사진 이름이 알림에 어떻게 남는지 확인합니다.
+2. [Lambda로 썸네일 만들기]({{< relref "lab-02-thumbnail.md" >}}) — 원본과 축소본의 크기를 비교합니다.
+3. [읽기 권한을 복구하고 재처리하기]({{< relref "lab-03-retry.md" >}}) — 실패한 작업이 다시 처리되는지 확인합니다.
+
+1편은 Kubernetes에 설치한 Floci에서, 2·3편은 별도 VM에서 검증했습니다. [기초 과정의 나머지 실습]({{< relref "labs/_index.md#basics" >}})에서는 상태 기록, 알림, 로그, 비용, 권한을 다룹니다.
 
 ## 사진 앱에서 서비스를 함께 쓰는 네 가지 이유
 
@@ -38,16 +42,20 @@ description: 사진 한 장을 올려 썸네일을 받기까지, 어떤 자원�
 | 배포 뒤 작업자가 마지막 처리 위치부터 이어 읽어야 한다 | [21 · Kinesis + DynamoDB]({{< relref "lab-21-stream-checkpoint.md" >}}) — 마지막 레코드를 다시 읽는 방식과 그 다음부터 읽는 방식을 비교합니다. |
 | 새 버전의 DNS 가중치를 시험한 뒤 원래대로 돌리고 싶다 | [22 · Route 53 카나리 설정]({{< relref "lab-22-dns-canary.md" >}}) — 변경 전후 레코드를 대조합니다. 실제 트래픽 비율은 측정하지 않습니다. |
 
-[아키텍처 패턴 바로가기]({{< relref "labs/_index.md#pattern-directory" >}})에서 일관성·격리부터 업무별 실습을 고르세요.
+## 설계 문제와 통합 사례
 
-[플랫폼·산업별 실습]({{< relref "labs/_index.md#domains" >}})에서 웹 3계층부터 분야별 실습을 찾아보세요.
+| 찾는 내용 | 바로가기 |
+|---|---|
+| 일관성·격리, 저장·조회, 메시지 처리 | [아키텍처 패턴]({{< relref "labs/_index.md#architecture-patterns" >}}) |
+| 웹 3계층, 제조 IoT, 데이터 품질 | [플랫폼·산업별 실습]({{< relref "labs/_index.md#domains" >}}) |
+| RAG, 에이전트, 배치 추론, 배포 전 평가 | [AI 아키텍처 선택]({{< relref "labs/_index.md#ai-patterns" >}}) |
+| 운영자가 겪은 문제와 설계 근거 | [현장 질문]({{< relref "labs/_index.md#field-patterns" >}}) · [AWS 공식 사례]({{< relref "labs/_index.md#aws-practices" >}}) |
+| 자격시험의 조건별 설계 연습 | [Solutions Architect – Associate]({{< relref "labs/_index.md#saa" >}}) |
+| 주문 접수부터 처리·복구·매출 분석까지 | [대표 실무 아키텍처 통합 실습]({{< relref "labs/_index.md#capstones" >}}) |
 
-[소셜 글에서 찾은 설계 질문]({{< relref "labs/_index.md#field-patterns" >}})에서 현장 질문과 실행 결과를 함께 살펴보세요.
+## 지원 여부와 사용법 찾기
 
-[AWS 공식 아키텍처 사례 실습]({{< relref "labs/_index.md#aws-practices" >}})에서 설계 원문과 대조 실험을 확인하세요.
-
-[Solutions Architect 시험형 실습]({{< relref "labs/_index.md#saa" >}})에서 조건을 읽고 아키텍처를 선택해 보세요.
+- **설치한 버전에서 지원하나요?** [Floci 2.6.0 지원 목록]({{< relref "aws-service-catalog.md#count" >}})은 설치 버전의 서비스·API 146개를 다룹니다.
+- **어떻게 호출하나요?** [리소스·API 가이드]({{< relref "resources/_index.md" >}})는 이후 추가된 두 항목을 포함한 148개의 사용법을 설명합니다.
 
 이 사이트는 실습 환경에 접속하지 않는 공개 문서입니다.
-
-[AI 아키텍처 선택 안내와 실습]({{< relref "labs/_index.md#ai-patterns" >}})

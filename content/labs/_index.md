@@ -1,19 +1,16 @@
 ---
 title: 실습
-description: Floci에서 직접 실행한 실습을 순서대로 모았습니다. 각 문서에서 따라 할 절차와 실제 실행 결과를 확인하세요.
-weight: 6
+description: 사진 처리부터 주문 시스템까지, 여섯 과정에서 실습 절차와 실행 결과를 함께 살펴보세요.
+weight: 4
 url: /labs/
+tracks:
+  - {id: basics, first: 1, title: 사진 앱으로 배우는 기초}
+  - {id: operations, first: 13, title: 서비스 조합과 운영}
+  - {id: patterns, first: 23, title: 아키텍처 설계 패턴}
+  - {id: cases, first: 48, title: 분야별 사례와 AI}
+  - {id: exam, first: 59, title: AWS SAA 시험 대비}
+  - {id: projects, first: 74, title: 실무 아키텍처 통합 실습}
 ---
-
-## 대표 실무 아키텍처 통합 실습 {#capstones}
-
-하나의 주문이나 데이터 배치를 처음부터 끝까지 따라갑니다. 각 편에서 AWS 구성도와 실제로 실행한 로컬 경로, 성공·실패 판정, 원본 로그를 함께 보세요.
-
-| 사례 | 따라갈 흐름 |
-|---|---|
-| 고가용성 웹·커머스 | [74 · 캐시를 거친 주문과 DB 장애 중 재시도]({{< relref "lab-74-ha-checkout.md" >}}) |
-| 이벤트 기반 서버리스 | [75 · S3 주문에서 SQS 자동 소비·영수증·실패 재처리까지]({{< relref "lab-75-serverless-orders.md" >}}) |
-| 데이터 분석·BI | [76 · 주문 원본에서 지역별 매출 대시보드까지]({{< relref "lab-76-lake-to-dashboard.md" >}}) |
 
 ## 아키텍처 패턴 바로가기 {#architecture-patterns}
 
@@ -145,3 +142,13 @@ url: /labs/
 | 3.4 · CloudFront 캐시 키에서 추적값만 제외하기 | [71 · CloudFront 캐시 키에서 추적값만 제외하기]({{< relref "lab-71-cdn-cache-key.md" >}}) |
 | 4.2 · 중단 가능한 배치만 EC2 Spot으로 분리하기 | [72 · 중단 가능한 배치만 EC2 Spot으로 분리하기]({{< relref "lab-72-spot-launch-template.md" >}}) |
 | 2.2 · 보고서 접두사에만 같은 리전 S3 복제 설정하기 | [73 · 보고서 접두사에만 같은 리전 S3 복제 설정하기]({{< relref "lab-73-s3-replication-scope.md" >}}) |
+
+## 대표 실무 아키텍처 통합 실습 {#capstones}
+
+하나의 주문이나 데이터 배치를 처음부터 끝까지 따라갑니다. 각 편에서 AWS 구성도와 실제로 실행한 로컬 경로, 성공·실패 판정, 원본 로그를 함께 보세요.
+
+| 사례 | 따라갈 흐름 |
+|---|---|
+| 고가용성 웹·커머스 | [74 · 캐시를 거친 주문과 DB 장애 중 재시도]({{< relref "lab-74-ha-checkout.md" >}}) |
+| 이벤트 기반 서버리스 | [75 · S3 주문에서 SQS 자동 소비·영수증·실패 재처리까지]({{< relref "lab-75-serverless-orders.md" >}}) |
+| 데이터 분석·BI | [76 · 주문 원본에서 지역별 매출 대시보드까지]({{< relref "lab-76-lake-to-dashboard.md" >}}) |

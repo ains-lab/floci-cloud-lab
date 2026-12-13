@@ -81,6 +81,44 @@ class PublishedSite(unittest.TestCase):
         for name in ('cloud-map.html', 'build-log.html'):
             self.assertIn(BASE + name, targets)
 
+    def test_learning_path_in_navigation(self):
+        expected = ['cloud-map.html', 'aws-lab-scope.html', 'install.html', 'labs/',
+                    'aws-service-catalog.html', 'resources/', 'build-log.html']
+        for name in ('index.html', 'labs/index.html', 'resources/s3.html'):
+            nav = Page(ROOT / name).category_links
+            self.assertEqual([urljoin(BASE + name, u) for u, _ in nav], [BASE + p for p in expected])
+
+    def test_learning_tracks_reach_every_lesson_in_order(self):
+        import re
+        home = Page(ROOT / 'index.html')
+        labs = Page(ROOT / 'labs/index.html')
+        html = (ROOT / 'labs/index.html').read_text()
+        chapters = ['basics', 'operations', 'patterns', 'cases', 'exam', 'projects']
+        starts = [1, 13, 23, 48, 59, 74]
+        for section, start in zip(chapters, starts):
+            target = BASE + 'labs/#' + section
+            self.assertIn(target, {urljoin(BASE, u) for u in home.links})
+            self.assertIn(target, {urljoin(BASE + 'labs/', u) for u in labs.links})
+            chapter = html.split(f'id="{section}"', 1)[1]
+            first = re.findall(r'<h3><a href="([^"]+)"', chapter)[0]
+            self.assertTrue(urljoin(BASE, first).startswith(BASE + f'lab-{start:02}-'), section)
+        rows = re.findall(r'<h3><a href="([^"]+)"', html)
+        files = sorted(ROOT.glob('lab-*.html'), key=lambda p: int(p.stem.split('-')[1]))
+        self.assertEqual([urljoin(BASE + 'labs/', u) for u in rows], [BASE + p.name for p in files])
+
+    def test_learning_shortcuts_keep_topic_bookmarks(self):
+        labs = Page(ROOT / 'labs/index.html')
+        for topic in ('architecture-patterns', 'domains', 'ai-patterns', 'field-patterns',
+                      'aws-practices', 'saa', 'capstones'):
+            self.assertIn(topic, labs.ids)
+            self.assertIn('#' + topic, labs.links)
+        home = Page(ROOT / 'index.html')
+        self.assertIn('ops-patterns', home.ids)
+        self.assertIn('사진-앱에서-서비스를-함께-쓰는-네-가지-이유', home.ids)
+        for number in (1, 2, 3):
+            lesson = next(ROOT.glob(f'lab-{number:02}-*.html'))
+            self.assertIn(BASE + lesson.name, {urljoin(BASE, u) for u in home.links})
+
     def test_portal_navigation(self):
         home = Page(ROOT / 'index.html')
         self.assertIn('categories', home.ids, 'home needs a document directory')

@@ -7,13 +7,18 @@
 .lab-script summary { padding:10px 0; cursor:pointer; }
 .lab-script pre { max-width:100%; overflow-x:auto; white-space:pre; }
 .category-entry { grid-template-columns:100px minmax(0,1fr) 44px; }
+.first-lab { display:inline-block; padding:10px 16px; }
+.lab-topics a { display:inline-block; }
+.lab-track { margin-block:3rem; }
+.lab-track h2 { margin:0 0 1rem; padding-top:1rem; }
+.lab-track small { font-size:.9rem; font-weight:400; color:var(--muted); white-space:nowrap; }
 .lab-list { padding-inline-start:0; list-style:none; }
-.lab-list h2 { font-size:clamp(1.06rem,2vw,1.25rem); letter-spacing:-.025em; margin:0 0 .875rem; }
+.lab-list h3 { font-size:clamp(1.06rem,2vw,1.25rem); letter-spacing:-.025em; margin:0 0 .875rem; }
 #pattern-directory { margin-block-start:3rem; }
 #pattern-directory > h2 { margin-block:3rem 1.25rem; padding-block-start:1rem; border-block-start:1px solid var(--line); }
 #pattern-directory > h3 { margin-block:2rem 1rem; }
-.lab-list h2 a { text-decoration:none; }
-.lab-list h2 a:hover { text-decoration:underline; }
+.lab-list h3 a { text-decoration:none; }
+.lab-list h3 a:hover { text-decoration:underline; }
 .category-select { display:block; margin:10px 0; }
 .category-select select { max-width:100%; min-height:44px; padding:7px 12px; border:1px solid var(--line); background:var(--paper); color:var(--ink); font:inherit; }
 .category-select select:focus-visible,.copy-btn:focus-visible { outline:3px solid var(--warm); outline-offset:3px; }

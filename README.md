@@ -1,6 +1,6 @@
 # Floci 클라우드 실습 노트
 
-[전체 조망](https://ains-lab.github.io/floci-cloud-lab/) · [클라우드 역할](https://ains-lab.github.io/floci-cloud-lab/cloud-map.html) · [AWS 실습 범위](https://ains-lab.github.io/floci-cloud-lab/aws-lab-scope.html) · [서비스·API 146개 전체 목록](https://ains-lab.github.io/floci-cloud-lab/aws-service-catalog.html) · [구축 기록](https://ains-lab.github.io/floci-cloud-lab/build-log.html) · [그림으로 보는 Floci 설치 절차서](https://ains-lab.github.io/floci-cloud-lab/install.html)
+[전체 조망](https://ains-lab.github.io/floci-cloud-lab/) · [클라우드 역할](https://ains-lab.github.io/floci-cloud-lab/cloud-map.html) · [AWS 실습 범위](https://ains-lab.github.io/floci-cloud-lab/aws-lab-scope.html) · [설치와 접속](https://ains-lab.github.io/floci-cloud-lab/install.html) · [실습](https://ains-lab.github.io/floci-cloud-lab/labs/) · [2.6.0 지원 목록 146개](https://ains-lab.github.io/floci-cloud-lab/aws-service-catalog.html) · [리소스·API 가이드 148개](https://ains-lab.github.io/floci-cloud-lab/resources/) · [구축 기록](https://ains-lab.github.io/floci-cloud-lab/build-log.html)
 
 Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라우드의 여덟 가지 역할을 배우는 프로젝트입니다. 완료·다음 작업·예정은 구분해 기록합니다.
 
@@ -12,13 +12,15 @@ Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라�
 
 [서비스 조합 실습 13~16](https://ains-lab.github.io/floci-cloud-lab/#사진-앱에서-서비스를-함께-쓰는-네-가지-이유): 중복 작업 기록, 검수 경로 분기, 로그 배치 보관, 게시 버전 되돌리기. 각 편에 실행 코드와 KST 호출 기록이 있습니다.
 
+[서비스 조합과 운영](https://ains-lab.github.io/floci-cloud-lab/labs/#operations) · [아키텍처 패턴](https://ains-lab.github.io/floci-cloud-lab/labs/#patterns) · [분야별 사례와 AI](https://ains-lab.github.io/floci-cloud-lab/labs/#cases) · [시험 대비](https://ains-lab.github.io/floci-cloud-lab/labs/#exam) · [통합 실습](https://ains-lab.github.io/floci-cloud-lab/labs/#projects)
+
 ## 문서 형식
 
 [Ains Docs](https://ains-lab.xonacore.com/ains-docs/)의 공개 `css/site.css`, `css/portal.css`를 `static/css/`에 보관해 같은 서체·색·레이아웃을 사용합니다. 페이지를 열 때 원본 서버에 접속하지 않습니다. 포털의 문서 목록과 검색 대상은 이 저장소의 콘텐츠로 한정합니다.
 
 ## 문서 갱신과 게시
 
-1. `content/`의 Markdown을 수정합니다. 최상위 문서와 섹션만 상단 메뉴에 표시합니다. 새 실습은 `content/labs/`에 Markdown 파일을 추가하고 `title`, `description`, `weight`(실습 순서)를 지정하세요. Hugo를 빌드하면 **실습** 목록에 자동으로 나타납니다. 첫 실습은 공유된 주소를 보존하기 위해 `url`을 고정했으므로 새 파일에 그 값을 복사하지 않습니다. 구축 단계·상태·검증 기준은 `data/stages.json`에서 한 번만 수정합니다.
+1. `content/`의 Markdown을 수정합니다. 최상위 문서와 섹션만 상단 메뉴에 표시합니다. 새 실습은 `content/labs/`에 Markdown 파일을 추가하고 `title`, `description`, `weight`(실습 순서)를 지정하세요. Hugo를 빌드하면 **실습** 목록에 자동으로 나타납니다. 홈과 실습 목록은 `content/labs/_index.md`의 `tracks`를 공유합니다. 새 과정은 시작 번호(`first`) 오름차순으로 추가합니다. 다음 과정이 시작되기 전까지 같은 과정으로 분류합니다. 기존 `id`와 실습별 `url`은 공유된 주소이므로 유지하고, 새 실습에 기존 `url`을 복사하지 않습니다. 구축 단계·상태·검증 기준은 `data/stages.json`에서 한 번만 수정합니다.
 2. [Hugo 0.152.2](https://github.com/gohugoio/hugo/releases/tag/v0.152.2) 일반판으로 `hugo server`를 실행해 표시된 로컬 URL에서 미리 봅니다.
 3. 저장소 루트에서 다음 명령을 실행합니다. `docs/`는 생성물 전용입니다.
 

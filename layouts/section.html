@@ -3,16 +3,28 @@
   <a class="back-link" href="{{ "" | relURL }}#categories">← 전체 문서 목록</a>
   <h1>{{ .Title }}</h1>
   <p>{{ .Description }}</p>
-  {{- if .Content }}<p><a href="#capstones">대표 실무 아키텍처 통합 실습 ↓</a> · <a href="#pattern-directory">업무별 아키텍처 패턴 찾기 ↓</a></p>{{ end }}
-  <ol class="entry-list lab-list" aria-label="실습 목록">
-    {{- range $i, $page := .RegularPages.ByWeight }}
-    <li class="entry">
-      <div class="entry-meta" aria-hidden="true"><span class="mono">{{ printf "%02d" (add $i 1) }}</span></div>
-      <div class="entry-body"><h2><a href="{{ .RelPermalink }}">{{ .Title }}</a></h2><p>{{ .Description }}</p></div>
-      <a class="entry-arrow" href="{{ .RelPermalink }}" aria-label="{{ .Title }} 열기">↗</a>
-    </li>
-    {{- end }}
-  </ol>
-  {{- with .Content }}<section id="pattern-directory" class="prose">{{ . }}</section>{{ end }}
+  <nav class="resource-jumps" aria-label="실습 과정">
+    {{ range .Params.tracks }}<a href="#{{ .id }}">{{ .title }}</a>{{ end }}
+  </nav>
+  <p class="lab-topics"><strong>주제별 안내</strong> · <a href="#architecture-patterns">설계 문제</a> · <a href="#domains">플랫폼·산업</a> · <a href="#ai-patterns">AI</a> · <a href="#field-patterns">현장 질문</a> · <a href="#aws-practices">AWS 사례</a> · <a href="#saa">SAA 시험</a> · <a href="#capstones">통합 사례</a></p>
+  {{- $lessons := .RegularPages.ByWeight }}
+  {{- range $i, $track := .Params.tracks }}
+    {{- $items := where $lessons "Weight" "ge" .first }}
+    {{- with index $.Params.tracks (add $i 1) }}{{ $items = where $items "Weight" "lt" .first }}{{ end }}
+  <section class="lab-track" aria-labelledby="{{ .id }}">
+    <h2 id="{{ .id }}">{{ .title }} <small>{{ .first }}–{{ (index (last 1 $items) 0).Weight }}편</small></h2>
+    <ol class="entry-list lab-list" start="{{ .first }}">
+      {{- range $items }}
+      <li class="entry">
+        <div class="entry-meta" aria-hidden="true"><span class="mono">{{ printf "%02d" .Weight }}</span></div>
+        <div class="entry-body"><h3><a href="{{ .RelPermalink }}">{{ .Title }}</a></h3><p>{{ .Description }}</p></div>
+        <a class="entry-arrow" href="{{ .RelPermalink }}" aria-label="{{ .Title }} 열기">↗</a>
+      </li>
+      {{- end }}
+    </ol>
+    <a href="#main">실습 과정으로 돌아가기 ↑</a>
+  </section>
+  {{- end }}
+  {{- with .Content }}<section id="pattern-directory" class="article-content">{{ . }}</section>{{ end }}
 </section>
 {{ end }}
