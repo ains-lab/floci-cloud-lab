@@ -103,8 +103,9 @@ class PublishedSite(unittest.TestCase):
             first = re.findall(r'<h3><a href="([^"]+)"', chapter)[0]
             self.assertTrue(urljoin(BASE, first).startswith(BASE + f'lab-{start:02}-'), section)
         rows = re.findall(r'<h3><a href="([^"]+)"', html)
-        files = sorted(ROOT.glob('lab-*.html'), key=lambda p: int(p.stem.split('-')[1]))
-        self.assertEqual([urljoin(BASE + 'labs/', u) for u in rows], [BASE + p.name for p in files])
+        files = sorted(ROOT.rglob('lab-*.html'), key=lambda p: int(p.stem.split('-')[1]))
+        self.assertEqual([urljoin(BASE + 'labs/', u) for u in rows],
+                         [BASE + p.relative_to(ROOT).as_posix() for p in files])
 
     def test_learning_shortcuts_keep_topic_bookmarks(self):
         labs = Page(ROOT / 'labs/index.html')
