@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="사진 서비스의 AI 검색, 다중 계정 통제, 전송 비용, 리전 복구, 배포 자동화를 다섯 문제로 풀고 기존 실습의 증거와 대조합니다."><title>AWS Certified Solutions Architect – Professional 시험 준비 (SAP-C03) | Floci 클라우드 실습 노트</title>
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="사진 서비스의 설계 판단을 SAP-C03 다섯 영역별로 세 문제씩 연습하고, 선택 근거를 기존 실습 결과와 대조합니다."><title>AWS Certified Solutions Architect – Professional 시험 준비 (SAP-C03) | Floci 클라우드 실습 노트</title>
 <link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
 <style>.footnotes .footnote-backref { display: none; }</style>
 </head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -8,41 +8,41 @@
 <nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
 <nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a><a href="/floci-cloud-lab/aws-service-catalog.html">2.6.0 지원 목록</a><a href="/floci-cloud-lab/resources/">리소스·API 가이드</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a></nav></header>
 <main id="main">
-<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">Professional 시험 준비</p><h1>AWS Certified Solutions Architect – Professional 시험 준비 (SAP-C03)</h1><p class="article-description">사진 서비스의 AI 검색, 다중 계정 통제, 전송 비용, 리전 복구, 배포 자동화를 다섯 문제로 풀고 기존 실습의 증거와 대조합니다.</p></header><div class="article-content"><p>여러 팀이 함께 쓰는 사진 서비스를 맡았습니다. 검색에는 최신 정책을 반영해야 하고, 배치 비용은 줄여야 하며, 리전이 멈춰도 주문을 복구해야 합니다. 아래 다섯 문제에서는 <strong>무엇을 선택할지, 어떤 조건이 바뀌면 다른 선택이 나은지</strong>를 묻습니다. AWS 계정 없이 풀 수 있는 자체 제작 문제이며 실제 기출문제나 새 Floci 실행 기록이 아닙니다.</p>
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">Professional 시험 준비</p><h1>AWS Certified Solutions Architect – Professional 시험 준비 (SAP-C03)</h1><p class="article-description">사진 서비스의 설계 판단을 SAP-C03 다섯 영역별로 세 문제씩 연습하고, 선택 근거를 기존 실습 결과와 대조합니다.</p></header><div class="article-content"><p>여러 팀이 함께 쓰는 사진 서비스를 맡았습니다. 검색에는 최신 정책을 반영해야 하고, 배치 비용은 줄여야 하며, 리전이 멈춰도 주문을 복구해야 합니다. 아래 15문항에서는 <strong>무엇을 선택할지, 어떤 조건이 바뀌면 다른 선택이 나은지</strong>를 묻습니다. AWS 계정 없이 풀 수 있는 자체 제작 문제이며 실제 기출문제나 새 Floci 실행 기록이 아닙니다.</p>
 <h2 id="map">시험 범위와 공부 순서</h2>
 <p>이 가이드의 기준은 <strong>SAP-C03</strong>입니다. 이전 SAP-C02의 네 영역 표와 혼용하지 마세요. <a href="https://docs.aws.amazon.com/ko_kr/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.html">AWS 한국어 시험 안내서</a>와 <a href="https://aws.amazon.com/certification/certified-solutions-architect-professional/">공식 자격증 페이지</a> 기준으로 시험은 <strong>180분, 75문항</strong>(채점 65·비채점 10), 단일·복수 선택형입니다. 합격 기준 750은 100~1,000 척도의 <strong>환산 점수</strong>이지 정답률 75%가 아닙니다. 아래 비중은 채점 대상 콘텐츠 기준으로, 연습문제 수나 특정 서비스의 출제 확률을 뜻하지 않습니다.</p>
 <table>
   <thead>
       <tr>
           <th>공식 영역 · 비중</th>
-          <th>먼저 풀 설계 문제</th>
+          <th>연습문제 · 관련 AWS 시험 과제 번호</th>
           <th>다시 볼 기존 실습</th>
       </tr>
   </thead>
   <tbody>
       <tr>
           <td>1. 클라우드용 아키텍처 설계·구현 · 25%</td>
-          <td><a href="#case-1">1.2 · 매일 바뀌는 규정에 근거해 답하기</a></td>
+          <td><a href="#case-1">1.2 · 매일 바뀌는 규정에 근거해 답하기</a> · <a href="#case-6">1.3 하이브리드 DNS</a> · <a href="#case-7">1.1 주문 이벤트의 중복 처리 방지</a></td>
           <td><a href="/floci-cloud-lab/lab-49-grounded-rag.html#result">49 · 같은 질문의 답과 출처가 함께 바뀌었는지</a></td>
       </tr>
       <tr>
           <td>2. 보안·규정 준수·거버넌스 · 25%</td>
-          <td><a href="#case-2">2.3 · 새 계정까지 중앙 통제하기</a></td>
+          <td><a href="#case-2">2.3 · 새 계정까지 중앙 통제하기</a> · <a href="#case-8">2.2 계정 간 KMS</a> · <a href="#case-9">2.4 증거 원본 보존</a></td>
           <td><a href="/floci-cloud-lab/lab-77-landing-zone.html#baseline">77 · 계정 기준선</a> · <a href="/floci-cloud-lab/lab-79-posture.html#audit">79 · 감사 증거</a></td>
       </tr>
       <tr>
           <td>3. 비용 최적화 아키텍처 설계 · 15%</td>
-          <td><a href="#case-3">3.2 · NAT를 지나는 데이터 줄이기</a></td>
+          <td><a href="#case-3">3.2 · NAT를 지나는 데이터 줄이기</a> · <a href="#case-10">3.1 컴퓨팅 약정</a> · <a href="#case-11">3.3 공용 비용 배분</a></td>
           <td><a href="/floci-cloud-lab/lab-59-s3-gateway-route.html#result">59 · S3 엔드포인트를 사용하는 라우팅 테이블</a></td>
       </tr>
       <tr>
           <td>4. 복원력·마이그레이션·비즈니스 연속성 · 15%</td>
-          <td><a href="#case-4">4.1·4.2 · 리전 전환 전 복구 목표 검증하기</a></td>
+          <td><a href="#case-4">4.1·4.2 · 리전 전환 전 복구 목표 검증하기</a> · <a href="#case-12">4.1 DB 이전</a> · <a href="#case-13">4.3 AZ 장애 대비</a></td>
           <td><a href="/floci-cloud-lab/lab-20-restore-drill.html#result">20 · 원본과 복구본 대조</a> · <a href="/floci-cloud-lab/lab-74-ha-checkout.html#result">74 · 쓰기 전환 뒤 주문 검증</a></td>
       </tr>
       <tr>
           <td>5. 운영 우수성·자동화 · 20%</td>
-          <td><a href="#case-5">5.2·5.3 · 일부 요청만 실패하는 배포 되돌리기</a></td>
+          <td><a href="#case-5">5.2·5.3 · 일부 요청만 실패하는 배포 되돌리기</a> · <a href="#case-14">5.1 다중 계정 IaC 배포</a> · <a href="#case-15">5.4 실패 메시지 재시도</a></td>
           <td><a href="/floci-cloud-lab/lab-19-oncall-alarm.html#result">19 · 오류 알림의 도착 확인</a> · <a href="/floci-cloud-lab/lab-22-dns-canary.html#result">22 · 가중치 원복</a></td>
       </tr>
   </tbody>
@@ -125,11 +125,165 @@
 <p><strong>조건 변경:</strong> 새 버전이 이전 버전과 호환되지 않는 DB 스키마를 이미 기록했다면 별칭만 돌려서는 복구되지 않습니다. 호환되는 스키마를 먼저 추가하고, 이전 버전을 더 이상 쓸 필요가 없어진 뒤 옛 필드를 정리하는 단계가 필요합니다.</p>
 </details>
 
+<h2 id="case-6">6. VPC에서만 인쇄소의 사내 이름을 찾지 못한다면?</h2>
+<p>중앙 네트워크 계정과 인쇄소 사이에는 이미 Direct Connect가 있습니다. 같은 리전의 세 워크로드 VPC는 기본 VPC DNS를 쓰고, <code>press.corp.example</code>의 원본 레코드는 사내 DNS 팀만 관리합니다. 레코드를 복제하거나 워크로드마다 DNS 서버를 운영하지 않고 이 도메인만 조회하려면? <strong>하나 선택.</strong></p>
+<ul>
+<li>A. 중앙 VPC에 인바운드 Resolver 엔드포인트를 만들고 사내 DNS가 AWS에 질의하도록 한다.</li>
+<li>B. 각 워크로드 VPC에 같은 이름의 프라이빗 호스팅 영역을 만들고 인쇄소 주소를 복사한다.</li>
+<li>C. 중앙 VPC에 아웃바운드 Resolver 엔드포인트를 만들고, <code>press.corp.example</code>만 사내 DNS로 보내는 규칙을 공유해 세 VPC에 연결한다.</li>
+<li>D. 사내 도메인 대신 모든 도메인(<code>.</code>)을 사내 DNS로 보내는 규칙을 세 VPC에 연결한다.</li>
+</ul>
+
+<details>
+  <summary>6번 해설 · DNS 질의가 시작되는 쪽부터 찾기</summary>
+  <p><strong>C.</strong> 질의는 AWS에서 시작하고 응답의 원본은 사내에 있습니다. 엔드포인트에서 사내 DNS로 가는 경로와 UDP·TCP 53 허용도 확인합니다. A는 반대 방향이고, B는 원본이 바뀔 때 사본이 낡습니다. D도 해당 이름을 찾을 수는 있지만 무관한 도메인까지 사내 DNS에 의존합니다. <a href="https://docs.aws.amazon.com/Route53/latest/DeveloperGuide/resolver-forwarding-outbound-queries.html">Route 53 Resolver의 아웃바운드 전달</a></p>
+<p><strong>조건 변경:</strong> 인쇄소 단말에서 AWS 프라이빗 호스팅 영역을 조회해야 한다면, 사내 DNS가 AWS의 <strong>인바운드</strong> 엔드포인트로 해당 도메인을 전달하는 경로가 필요합니다.</p>
+</details>
+
+<h2 id="case-7">7. 주문 저장은 성공했는데 인쇄 요청이 사라진다면?</h2>
+<p>주문 API는 먼저 DynamoDB에 주문을 쓰고 SQS로 인쇄 요청을 보냅니다. 두 호출 사이에 프로세스가 종료돼, 결제된 주문이 인쇄되지 않았습니다. 같은 계정·리전에서 <strong>주문과 발행할 이벤트를 둘 다 남기거나 둘 다 남기지 않고</strong>, 재전송되더라도 인쇄 접수는 한 번만 기록하려면? <strong>두 개 선택.</strong></p>
+<ul>
+<li>A. 주문과 발행 대기 이벤트를 서로 다른 항목으로 만들어 하나의 DynamoDB 트랜잭션에 쓴다.</li>
+<li>B. 두 항목을 <code>BatchWriteItem</code>으로 묶어 보내면 전체가 한꺼번에 커밋된다고 간주한다.</li>
+<li>C. SQS에 먼저 보내고 주문 저장이 실패하면 이미 전달한 메시지를 무효로 간주한다.</li>
+<li>D. 발행 작업자가 대기 이벤트를 재전송할 수 있게 하고, 소비자는 고정 이벤트 ID를 키로 조건부 쓰기를 해 중복 접수를 막는다.</li>
+<li>E. 재전송 때마다 새 이벤트 ID를 부여해 첫 요청과 쉽게 구별한다.</li>
+</ul>
+
+<details>
+  <summary>7번 해설 · 원자적으로 기록할 범위와 재시도할 범위</summary>
+  <p><strong>A와 D.</strong> 트랜잭션은 DynamoDB 안의 주문과 발행 의도를 함께 보존합니다. SQS는 그 트랜잭션에 참여하지 않으므로, 전송 직후 작업자가 죽어도 같은 ID로 재시도할 수 있어야 합니다. B는 일부 쓰기만 성공할 수 있고 C는 주문 없는 메시지를 만들 수 있습니다. E는 중복을 새 주문처럼 보이게 합니다. <a href="https://docs.aws.amazon.com/amazondynamodb/latest/developerguide/transaction-apis.html">DynamoDB 트랜잭션의 범위</a> · <a href="/floci-cloud-lab/lab-23-transactional-outbox.html#result">23번 실습의 발행 전후 기록</a></p>
+<p><strong>조건 변경:</strong> 목표가 접수 기록이 아니라 <strong>외부 인쇄기의 실제 출력까지 정확히 한 번</strong>이라면 조건부 쓰기만으로는 부족합니다. 종이가 나온 직후 인쇄기가 멈추면 접수 기록만으로 출력 여부를 알 수 없습니다. 인쇄 장치가 같은 작업 ID에 대해 실제 출력을 한 번만 보장하지 않는 한, 재시도로 중복 출력을 배제할 수 없습니다.</p>
+</details>
+
+<h2 id="case-8">8. 다른 계정의 암호화된 사진만 읽히지 않는다면?</h2>
+<p>계정 A의 S3 사진을 계정 B의 검수 역할이 읽습니다. 같은 경로의 SSE-S3 객체는 읽히지만 A의 고객 관리형 KMS 키로 암호화한 객체만 복호화 권한 오류가 납니다. S3 권한은 확인했고 별도의 명시적 거부는 없습니다. KMS grant 없이 정책만 사용하며 <strong>기존 키의 암호문을 읽는 데 필요한 최소 권한</strong>을 주려면? <strong>두 개 선택.</strong></p>
+<ul>
+<li>A. B의 역할에 A 키의 <code>kms:GenerateDataKey</code>만 허용한다.</li>
+<li>B. A의 키 정책에서 B의 검수 역할에 해당 키의 <code>kms:Decrypt</code>를 허용한다.</li>
+<li>C. A의 버킷 정책에 <code>s3:ListBucket</code>을 추가한다.</li>
+<li>D. 같은 이름의 키 별칭을 B에 만들고 그 키로 기존 객체를 읽는다.</li>
+<li>E. B의 검수 역할 IAM 정책에서도 A의 정확한 키 ARN에 <code>kms:Decrypt</code>를 허용한다.</li>
+</ul>
+
+<details>
+  <summary>8번 해설 · 키 소유 계정과 사용 계정의 허가</summary>
+  <p><strong>B와 E.</strong> 교차 계정에서는 키 소유 측의 키 정책과 외부 호출자 측의 IAM 정책을 모두 확인합니다. A는 새 데이터 키를 만드는 권한이지 기존 데이터 키를 푸는 권한이 아닙니다. C는 S3 목록 권한만 바꾸고, D의 별칭은 기존 암호문을 만든 키를 대체하지 않습니다. <a href="https://docs.aws.amazon.com/kms/latest/developerguide/key-policy-modifying-external-accounts.html">AWS KMS 교차 계정 권한</a></p>
+<p><strong>조건 변경:</strong> 이후 검수 역할이 암호화된 <strong>새 객체를 업로드</strong>해야 한다면 읽기 권한을 그대로 재사용할 수 없습니다. 쓰기 경로에 맞춰 S3 업로드 권한과 <code>kms:GenerateDataKey</code> 등을 별도로 검토합니다.</p>
+</details>
+
+<h2 id="case-9">9. 관리자도 보존 기간을 줄일 수 없어야 한다면?</h2>
+<p>분쟁 대응용 사진 증거를 S3에 넣습니다. 가상의 내부 계약은 <strong>각 원본 버전을 수집 시점부터 7년간</strong> 보존하도록 하고, 그 기간에는 루트 사용자를 포함해 누구도 해당 버전을 영구 삭제하거나 보존 기간을 단축할 수 없어야 합니다. 수집한 버전 ID로 증거를 제시할 수 있어야 합니다. <strong>하나 선택.</strong></p>
+<ul>
+<li>A. 버전 관리를 켜고 수명 주기 규칙으로 이전 버전을 7년 뒤 삭제한다.</li>
+<li>B. Object Lock의 거버넌스 모드를 쓰고 긴급 운영 역할에는 우회 권한을 준다.</li>
+<li>C. 법적 보존(legal hold)만 설정하고 법무 담당자가 필요할 때 해제하도록 한다.</li>
+<li>D. 버전 관리와 Object Lock을 사용하고 새 원본 버전에 7년 컴플라이언스 모드 보존을 적용한다. 수집 때 버전 ID와 보존 만료일을 기록한다.</li>
+</ul>
+
+<details>
+  <summary>9번 해설 · 복구 가능한 버전과 삭제할 수 없는 버전</summary>
+  <p><strong>D.</strong> 컴플라이언스 모드는 보호 중인 <strong>특정 버전</strong>의 보존 기간 단축과 영구 삭제를 막습니다. A의 수명 주기는 조기 삭제를 금지하지 않고, B는 우회 권한자가 있으며, C는 권한자가 보존을 해제할 수 있습니다. 같은 키에 새 버전이나 삭제 마커가 생길 수 있으므로 증거를 찾을 때는 기록한 버전 ID를 씁니다. <a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/object-lock.html">S3 Object Lock의 모드와 보존 기간</a></p>
+<p><strong>조건 변경:</strong> 7년이 지나도 특정 소송이 끝날 때까지 보존해야 한다면 그 버전에 legal hold를 <strong>추가</strong>합니다. 보존 기간 만료와 소송 종료는 서로 다른 조건입니다.</p>
+</details>
+
+<h2 id="case-10">10. EC2에서 Fargate로 옮길 팀이 약정할 수 있는 사용량은?</h2>
+<p>주문 API는 중단을 감수할 수 없고 반년 뒤 EC2에서 AWS Fargate로 이전합니다. 재무팀은 이전 전후의 기본 부하에 <strong>Compute Savings Plans 요율</strong>을 적용해 매시간 꾸준히 쓸 최소 금액을 추정했습니다. 계절성 피크는 예측하기 어렵습니다. 1년 약정은 가능하고 용량 예약은 필요하지 않습니다. 어떤 구매안이 맞을까요? <strong>하나 선택.</strong></p>
+<ul>
+<li>A. 검증한 하한에 해당하는 시간당 금액만 Compute Savings Plans로 약정하고, 예측하기 어려운 피크는 온디맨드로 시작한다.</li>
+<li>B. 같은 하한을 EC2 Instance Savings Plans로 약정하면 이전 후 Fargate 사용량에도 적용된다고 본다.</li>
+<li>C. 지난달 가장 바빴던 한 시간의 사용액 전체를 Compute Savings Plans로 약정한다.</li>
+<li>D. 주문 API 전체를 Spot으로 바꾸고 중단 알림을 받으면 다시 시작한다.</li>
+</ul>
+
+<details>
+  <summary>10번 해설 · 할인율보다 약정이 남을 시간을 먼저 보기</summary>
+  <p><strong>A.</strong> Compute Savings Plans는 대상 EC2와 Fargate 사용량에 걸쳐 적용될 수 있습니다. <a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/purchase-sp-direct.html">시간당 약정액</a>은 온디맨드 청구액이 아닙니다. 약정 요율로 계산한 금액 중 이전 뒤에도 매시간 쓸 수 있는 만큼만 약정합니다. B의 플랜은 Fargate로 따라가지 않습니다. C는 피크 외 시간의 미사용 약정을 키우고, D는 중단을 허용하지 않는 조건에 맞지 않습니다. <a href="https://docs.aws.amazon.com/savingsplans/latest/userguide/plan-types.html">Savings Plans 유형별 적용 범위</a></p>
+<p><strong>조건 변경:</strong> 특정 AZ에서 행사 당일 EC2 용량까지 보장해야 한다면 할인 약정만으로는 부족합니다. 필요한 인스턴스 유형과 수량에 맞는 용량 예약을 별도로 검토합니다.</p>
+</details>
+
+<h2 id="case-11">11. 공용 플랫폼 비용을 청구 원본과 다르게 나눠 보여주려면?</h2>
+<p>세 팀의 직접비는 이미 구분됩니다. 공용 계정에 청구된 1,200달러를 편집·인쇄·보관 팀에 <strong>50:30:20 고정 비율</strong>로 나누어 월말 내부 보고에 쓰려 합니다. AWS 청구 원본을 바꿀 필요는 없고 별도 데이터 파이프라인도 만들지 않습니다. <strong>하나 선택.</strong></p>
+<ul>
+<li>A. 공용 리소스에 소유자 태그 하나를 붙이면 청구 행 하나가 세 팀 비율로 자동 분리된다.</li>
+<li>B. AWS Budgets에서 세 팀의 예산 한도를 50:30:20으로 설정한다.</li>
+<li>C. Cost Categories에서 공용 비용을 원본 값으로, 세 팀을 대상 값으로 지정하고 고정 비율 분할 규칙을 사용한다. 상세 페이지에서 배분 결과를 확인한다.</li>
+<li>D. Cost Categories에서 비례 배분을 선택해 매달 각 팀의 직접비 비중에 따라 나눈다.</li>
+</ul>
+
+<details>
+  <summary>11번 해설 · 예산, 배분 기준, 청구 원본 구분하기</summary>
+  <p><strong>C.</strong> 공용분은 각각 <strong>$600, $360, $240</strong>이며 합계는 $1,200입니다. 직접비 비율이 달라져도 계약 비율은 유지됩니다. D는 팀 지출이 달라지면 배분액도 달라지고, A는 비용 한 행에 세 지분을 만들지 않으며, B는 지출 한도를 관찰할 뿐 비용을 나누지 않습니다. <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/splitcharge-cost-categories.html">Cost Categories 분할 결과의 표시 범위</a></p>
+<p><strong>조건 변경:</strong> 배분액이 <strong>CUR 기반 사내 원장</strong>에도 필요하다면, 분할 결과가 CUR에 자동 반영된다고 가정하면 안 됩니다. 상세 페이지의 배분 결과를 내보내 원장에 결합하거나 같은 규칙으로 별도 계산합니다.</p>
+</details>
+
+<h2 id="case-12">12. 복사에 8시간 걸리는 주문 DB를 10분만 멈추고 옮기려면?</h2>
+<p>온프레미스 PostgreSQL을 RDS for PostgreSQL로 이전합니다. 전체 적재는 8시간, 쓰기를 멈출 수 있는 시간은 최대 10분입니다. 승인된 원본 주문 누락은 허용하지 않습니다. 스키마와 변경 로그 설정은 준비했고, 최종 변경분 반영과 검산이 10분 안에 끝나는지 리허설할 수 있습니다. <strong>하나 선택.</strong></p>
+<ul>
+<li>A. 점검 시간에 원본 쓰기를 멈춘 뒤 전체 덤프를 시작한다.</li>
+<li>B. AWS DMS 전체 적재와 변경 데이터 캡처(CDC)를 미리 시작한다. 전환 때 원본 쓰기를 막고 마지막 커밋까지 대상 반영과 데이터 일치를 검증한 뒤 대상 쓰기를 연다.</li>
+<li>C. 운영 중 전체 적재만 하고 적재 완료 알림이 오면 곧바로 애플리케이션을 전환한다.</li>
+<li>D. 전체 적재와 CDC를 하되 복제 지연 지표가 한 번 0이면 원본 쓰기를 열어 둔 채 새 DB에도 쓰기 시작한다.</li>
+</ul>
+
+<details>
+  <summary>12번 해설 · 적재 완료와 쓰기 전환 승인은 다른 시점</summary>
+  <p><strong>B.</strong> 긴 복사는 서비스가 살아 있을 때 끝내고 짧은 중단 시간에는 최종 변경분만 확인합니다. 지연 지표 외에도 마지막 승인 주문과 대조 결과가 필요합니다. A는 중단 한도를 넘기고, C는 복사 중 발생한 변경을 놓치며, D는 두 DB가 서로 다른 쓰기를 받을 수 있습니다. <a href="https://docs.aws.amazon.com/dms/latest/userguide/CHAP_Task.CDC.html">AWS DMS의 전체 적재와 CDC</a></p>
+<p><strong>조건 변경:</strong> 리허설에서 최종 반영·검산에 14분이 걸렸다면 진행 불가입니다. 새 DB 쓰기를 열기 전에 전환을 중단하고 원본을 유지하세요. CDC를 켰다는 사실은 10분 완료 보장이 아닙니다.</p>
+</details>
+
+<h2 id="case-13">13. 한 AZ를 잃어도 새 인스턴스를 띄우지 않고 피크를 버티려면?</h2>
+<p>세 가용 영역(AZ)의 무상태 인쇄 API가 피크에 합계 1,200요청/초를 받습니다. 로드 밸런서는 정상 영역으로 고르게 분산하고 DB는 병목이 아닙니다. <strong>어느 한 AZ가 중단돼도 증설을 기다리지 않고</strong> 같은 부하를 처리해야 합니다. 처리 용량을 세 AZ에 균등하게 준비할 때 필요한 최소치는? <strong>하나 선택.</strong></p>
+<ul>
+<li>A. AZ당 400요청/초. 세 영역 합계가 피크와 같다.</li>
+<li>B. AZ당 400요청/초. 장애 직후 Auto Scaling으로 두 영역을 늘린다.</li>
+<li>C. AZ당 1,200요청/초. 각 영역이 단독으로 모든 요청을 감당한다.</li>
+<li>D. AZ당 600요청/초. 정상인 두 영역만으로 피크를 감당한다.</li>
+</ul>
+
+<details>
+  <summary>13번 해설 · 장애 뒤 남는 용량으로 계산하기</summary>
+  <p><strong>D.</strong> 남는 두 AZ의 용량 합이 1,200 이상이어야 하므로 최소치는 <code>1,200 ÷ 2 = 600</code>입니다. A와 B의 기존 용량은 장애 직후 800뿐이고, B는 새 용량 확보에도 의존합니다. C도 버티지만 최소가 아닙니다. 이 계산은 지연·대기열을 포함한 부하 시험을 대체하지 않습니다. <a href="https://docs.aws.amazon.com/whitepapers/latest/aws-fault-isolation-boundaries/static-stability.html">AWS의 정적 안정성 설계</a></p>
+<p><strong>조건 변경:</strong> 두 AZ를 동시에 잃어도 같은 피크를 처리해야 한다면 한 AZ만 남으므로 C가 최소가 됩니다.</p>
+</details>
+
+<h2 id="case-14">14. 새 계정에도 같은 템플릿을 배포하되 OU 이동 시 리소스를 남기려면?</h2>
+<p>운영 OU의 멤버 계정 두 리전에 공통 경보를 설치합니다. 새 계정은 사람의 요청 없이 편입되고, <strong>계정이 운영 OU를 떠나면 기존 스택은 남기되 중앙 업데이트 대상에서는 제외</strong>해야 합니다. Organizations의 신뢰 기반 액세스는 켜져 있습니다. <strong>두 개 선택.</strong></p>
+<ul>
+<li>A. 서비스 관리형 권한의 CloudFormation StackSet에 운영 OU와 두 리전을 지정하고 자동 배포를 활성화한다.</li>
+<li>B. 계정 목록을 파일에 한 번 저장해 두고 그 목록으로만 스택을 업데이트한다.</li>
+<li>C. OU에서 제거될 때 스택을 삭제하도록 자동 배포 옵션을 지정한다.</li>
+<li>D. 중앙 계정에 중첩 스택 하나를 만들고 멤버 계정의 배포는 별도로 하지 않는다.</li>
+<li>E. OU에서 제거될 때 스택을 <strong>유지</strong>하도록 자동 배포 옵션을 지정한다.</li>
+</ul>
+
+<details>
+  <summary>14번 해설 · 계정 편입과 이탈을 따로 설계하기</summary>
+  <p><strong>A와 E.</strong> A는 현재와 미래의 OU 멤버를 대상으로 삼고, E는 이탈 시 스택과 리소스를 남깁니다. 남은 스택은 그 StackSet의 후속 변경을 받지 않으므로 인수할 운영자도 지정해야 합니다. B는 이후 추가 계정을 놓치고, C는 보존 요구와 반대이며, D는 멤버 계정·리전에 리소스를 배치하지 않습니다. <a href="https://docs.aws.amazon.com/AWSCloudFormation/latest/UserGuide/stacksets-orgs-manage-auto-deployment.html">StackSets 자동 배포와 계정 제거 시 동작</a></p>
+<p><strong>조건 변경:</strong> 나간 계정에 중앙 경보가 남는 것 자체가 금지된다면 보존 대신 삭제를 선택하고, 보존 정책이 적용된 리소스가 따로 남는지도 확인합니다.</p>
+</details>
+
+<h2 id="case-15">15. 열 건 중 한 건만 실패했는데 아홉 건까지 다시 처리된다면?</h2>
+<p>Lambda가 SQS <strong>표준 큐</strong>에서 주문 영수증 요청을 열 건씩 읽습니다. 처리한 아홉 건은 정상인데, 손상된 한 건 때문에 함수가 예외를 던져 모두 다시 들어옵니다. 정상 건의 불필요한 재시도를 줄이면서 영구 실패 원문은 조사할 수 있어야 합니다. 이벤트 소스 매핑을 유지하고 개별 메시지를 직접 삭제하지 않는 조건입니다. <strong>두 개 선택.</strong></p>
+<ul>
+<li>A. 가시성 제한 시간만 길게 하면 재시도 대상에서 성공한 아홉 건이 빠진다.</li>
+<li>B. 이벤트 소스 매핑의 <code>ReportBatchItemFailures</code>를 활성화하고 함수는 레코드별 오류를 처리해 실패한 메시지 ID만 반환한다.</li>
+<li>C. 함수가 항상 성공을 반환하고 실패 원문을 포함하지 않는 오류 지표만 올린다.</li>
+<li>D. 원본 SQS 큐에 적절한 최대 수신 횟수와 DLQ를 설정하고, 원인을 고친 뒤 실패 원문을 선별해 재처리한다.</li>
+<li>E. 비동기 Lambda 호출용 실패 목적지만 설정해 SQS 폴링의 영구 실패 메시지를 보관한다.</li>
+</ul>
+
+<details>
+  <summary>15번 해설 · 재시도 단위와 실패 원문의 보관 위치</summary>
+  <p><strong>B와 D.</strong> B는 이번 배치에서 실패한 레코드를 구분하고 D는 계속 실패하는 원문을 격리합니다. 함수가 마지막에 예외를 던지면 배치 전체가 실패하므로 응답 형식까지 바꿔야 합니다. A는 재시도 시각만 바꾸고, C는 실패 건을 잃으며, E는 큐를 폴링하는 호출 방식과 맞지 않습니다. 표준 큐는 정상 건도 중복 전달할 수 있으므로 영수증 발급 자체는 주문 ID로 멱등하게 처리합니다. <a href="https://docs.aws.amazon.com/lambda/latest/dg/services-sqs-errorhandling.html">Lambda의 SQS 부분 배치 응답</a></p>
+<p><strong>조건 변경:</strong> FIFO 큐라면 배치에서 첫 실패 뒤 처리를 멈추고 실패 건과 미처리 건을 함께 반환합니다. 같은 메시지 그룹에서 <strong>처리 순서를 반드시 지켜야 한다면</strong> D도 달라집니다. 실패 건을 DLQ로 넘기면 후속 건이 앞서 처리될 수 있으므로, 원인을 고칠 때까지 그 그룹의 후속 처리를 보류합니다. <a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-dead-letter-queues.html">SQS의 FIFO·DLQ 순서 주의사항</a></p>
+</details>
+
 <h2 id="next">다음에 무엇을 복습할까?</h2>
 <ol>
 <li>틀린 문제 하나에서 <strong>결정을 바꾼 조건</strong>을 찾아 쓰세요. 예: “가장 싼 스토리지”가 아니라 “기존 고정 IP를 유지하면서 S3 처리량만 NAT에서 제외한다.”</li>
 <li>표의 실습 기록에서 그 결정을 뒷받침하는 관측값과 <strong>아직 검증하지 못한 것</strong>을 한 줄씩 적으세요. 설정값, 실제 데이터 흐름, 청구 내역은 서로 다른 증거입니다.</li>
-<li>다섯 문제는 대표 과제만 다룹니다. <a href="https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf">공식 가이드의 전체 과제 목록(PDF)</a>에서 하이브리드 연결(1.3), 암호화·키 관리(2.2), 비용 배분(3.3), IaC(5.1) 등 아직 설명하지 못하는 과제를 표시한 뒤, <a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-professional-SAP-C03">AWS Skill Builder의 SAP-C03 준비 과정</a>에서 해당 영역을 연습하세요.</li>
+<li>15문항은 대표 과제만 다룹니다. <a href="https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-professional-03/solutions-architect-professional-03.pdf">공식 가이드의 전체 과제 목록(PDF)</a>에서 자격 증명 보안(2.1), 책임 있는 AI 통제(2.5), 스토리지·데이터베이스 비용 최적화(3.4) 등 아직 설명하지 못하는 과제를 표시한 뒤, <a href="https://skillbuilder.aws/category/exam-prep/solutions-architect-professional-SAP-C03">AWS Skill Builder의 SAP-C03 준비 과정</a>에서 해당 영역을 연습하세요.</li>
 </ol>
 </div></article>
 <aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
@@ -140,6 +294,16 @@
     <li><a href="#case-3">3. NAT를 없애지 않고 비용을 줄일 수 있을까?</a></li>
     <li><a href="#case-4">4. 리전 전환 리허설을 통과했을까?</a></li>
     <li><a href="#case-5">5. 배포는 성공했는데 고객 주문이 실패한다면?</a></li>
+    <li><a href="#case-6">6. VPC에서만 인쇄소의 사내 이름을 찾지 못한다면?</a></li>
+    <li><a href="#case-7">7. 주문 저장은 성공했는데 인쇄 요청이 사라진다면?</a></li>
+    <li><a href="#case-8">8. 다른 계정의 암호화된 사진만 읽히지 않는다면?</a></li>
+    <li><a href="#case-9">9. 관리자도 보존 기간을 줄일 수 없어야 한다면?</a></li>
+    <li><a href="#case-10">10. EC2에서 Fargate로 옮길 팀이 약정할 수 있는 사용량은?</a></li>
+    <li><a href="#case-11">11. 공용 플랫폼 비용을 청구 원본과 다르게 나눠 보여주려면?</a></li>
+    <li><a href="#case-12">12. 복사에 8시간 걸리는 주문 DB를 10분만 멈추고 옮기려면?</a></li>
+    <li><a href="#case-13">13. 한 AZ를 잃어도 새 인스턴스를 띄우지 않고 피크를 버티려면?</a></li>
+    <li><a href="#case-14">14. 새 계정에도 같은 템플릿을 배포하되 OU 이동 시 리소스를 남기려면?</a></li>
+    <li><a href="#case-15">15. 열 건 중 한 건만 실패했는데 아홉 건까지 다시 처리된다면?</a></li>
     <li><a href="#next">다음에 무엇을 복습할까?</a></li>
   </ul>
 </nav></details></aside></div>

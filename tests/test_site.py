@@ -117,7 +117,9 @@ class PublishedSite(unittest.TestCase):
         for path in ('index.html', 'labs/index.html'):
             self.assertIn(url, {urljoin(BASE + path, link) for link in Page(ROOT / path).links})
         guide = Page(ROOT / 'sap-c03.html')
-        self.assertTrue({f'case-{i}' for i in range(1, 6)} <= guide.ids)
+        cases = {f'case-{i}' for i in range(1, 16)}
+        self.assertEqual({i for i in guide.ids if i.startswith('case-')}, cases)
+        self.assertTrue({'#' + i for i in cases} <= set(guide.links))
         self.assertIn('SAP-C03', ''.join(guide.text))
 
     def test_learning_shortcuts_keep_topic_bookmarks(self):

@@ -79,7 +79,7 @@ tracks:
 
 ## Solutions Architect – Associate 시험형 실습 {#saa}
 
-Professional을 준비한다면 [SAP-C03 시험 가이드와 영역별 시나리오 5문제]({{< relref "labs/sap-c03.md" >}})로 가세요. 아래는 별도 시험인 SAA-C03 자료입니다.
+Professional을 준비한다면 [SAP-C03 시험 가이드와 영역별 시나리오 15문항]({{< relref "labs/sap-c03.md" >}})을 풀어 보세요. 아래는 별도 시험인 SAA-C03 자료입니다.
 
 [AWS Certified Solutions Architect – Associate 공식 가이드](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html)와 [전체 과제 목록(PDF)](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf) 기준입니다. 채점 영역은 보안 30%, 복원력 26%, 성능 24%, 비용 20%입니다. 이는 **시험 점수의 비중**이지 아래 실습의 출제 확률이나 편수 비율이 아닙니다. 실제 시험 문항을 복원하지 않았습니다. Professional(SAP) 과정과 구분합니다.
 
