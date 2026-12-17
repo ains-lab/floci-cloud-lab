@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="네 자산의 점검 범위와 두 취약점의 조치 기한을 대조하고, 재점검 증거가 있는 건만 닫아 경영진 보고서 한 장을 씁니다."><title>실습 79 · 취약점 두 건 중 어느 건을 종결하고 무엇을 보고할까? | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a><a href="/floci-cloud-lab/aws-service-catalog.html">2.6.0 지원 목록</a><a href="/floci-cloud-lab/resources/">리소스·API 가이드</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 79 · 취약점 두 건 중 어느 건을 종결하고 무엇을 보고할까?</p><h1>실습 79 · 취약점 두 건 중 어느 건을 종결하고 무엇을 보고할까?</h1><p class="article-description">네 자산의 점검 범위와 두 취약점의 조치 기한을 대조하고, 재점검 증거가 있는 건만 닫아 경영진 보고서 한 장을 씁니다.</p></header><div class="article-content"><p>“패치를 배포했습니다. 이제 티켓을 닫아도 될까요?” <a href="/floci-cloud-lab/lab-78-security-review.html">78편</a>에서 심사한 사진 서비스의 <strong>2026년 6월 10일 KST 마감 시점</strong>으로 돌아갑니다. 할 일은 경보 수를 세는 것이 아니라, 점검에서 빠진 자산과 조치가 실제로 끝난 위험을 구분하는 것입니다.</p>
+<p><strong>실행 범위:</strong> 자료는 가상의 자산·탐지·조치 기록입니다. Python으로 표본을 집계하지만 보안 제품이나 고객 계정에 접속하지 않습니다. 아래 결과는 현대·메가존의 실제 운영 지표, 약정 SLA 또는 감사 의견이 아닙니다.</p>
+<h2 id="inventory">1. 자산 대장과 수집 기록을 맞추기</h2>
+<p>표의 각 행은 이 실습이 정한 <strong>한 환경의 지정 워크로드 한 개</strong>입니다. 전체 조직을 대표하거나 계정 안의 모든 서비스를 검사했다는 뜻이 아닙니다. 각 건의 지역·수집 범위도 함께 보세요.</p>
+<table>
+  <thead>
+      <tr>
+          <th>자산 대장</th>
+          <th>6월 10일 모의 수집 기록</th>
+          <th>취약점 집계에서 할 일</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>AWS <code>photo-prod</code>, us-east-1</td>
+          <td>Inspector <code>I-11</code>과 Security Hub의 전달본 <code>SH-11</code>: 같은 이미지·라이브러리 <code>image-lib-A</code>, 원본 ID <code>I-11</code>. AWS Config의 <code>TAG-01</code> 평가 메모는 <code>Owner=photo-team</code>. GuardDuty 탐지기는 수집 중이며 해당 기간 이 워크로드의 위협 경보는 0건.</td>
+          <td>두 취약점 알림을 <strong><code>V-01</code> 하나</strong>로 묶는다. Config는 설정 상태, GuardDuty는 위협 신호다. 두 결과를 패치 완료 증거로 쓰지 않는다.</td>
+      </tr>
+      <tr>
+          <td>GCP <code>photo-print</code>, asia-northeast3</td>
+          <td>Security Command Center 수집 결과 <code>SCC-22</code>: 작업자 라이브러리 <code>worker-lib-B</code>. 패치 배포 기록은 있고 재점검 결과는 없음.</td>
+          <td>새 티켓 <code>V-02</code>. <code>V-01</code>과 서비스가 연관돼도 대상·문제가 다르다.</td>
+      </tr>
+      <tr>
+          <td>Azure <code>photo-archive</code>, Korea Central</td>
+          <td>Defender for Cloud의 해당 자산 점검이 완료됐고 이번 범위의 취약점 발견 0건.</td>
+          <td><strong>점검됨, 열린 취약점 없음</strong>으로 집계한다.</td>
+      </tr>
+      <tr>
+          <td>GCP <code>photo-dr</code>, asia-northeast3</td>
+          <td>자산 대장에는 있으나 수집 연결이 빠져 점검 완료 기록이 없음.</td>
+          <td><strong>미점검</strong>. 0건이나 준수로 집계하지 않는다.</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>직접 판정:</strong> 집계 화면의 행 수, 고유 취약점 수, 점검한 자산 수는 왜 다를까요? 원본 ID와 대상·문제·시점을 비교하세요. 서로 다른 경보를 같은 자산이라는 이유만으로 합치지 않습니다. <a href="labs/series/79-sample.json">입력 JSON</a>은 위 표에서 <strong>중복을 확인한 후</strong> 만든 티켓 대장입니다. <code>sources</code>는 원본과 전달본의 추적용 목록입니다. 프로그램이 서로 다른 제품의 원문을 자동 대조하는 것은 아닙니다.</p>
+<h2 id="tickets">2. SLA를 계산하고 재점검 증거로 종결하기</h2>
+<p><strong>연습 규칙:</strong> 최초 탐지일에 달력 일수로 Critical 1일, High 7일, Medium 30일, Low 90일을 더합니다. 기한 당일 마감까지 허용하고 다음 날짜부터 초과입니다. 패치 배포일이 아니라 <strong>같은 자산·같은 문제의 재점검 통과일</strong>로 종결 시한을 판정합니다. 실제 환경에서는 고객이 승인한 기준, 근무일·시간대, 상향 보고 규칙을 먼저 정합니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>티켓</th>
+          <th>담당자 · 최초 탐지</th>
+          <th>조치·재점검 증거 카드(모의)</th>
+          <th>판정할 질문</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td><code>V-01</code> High</td>
+          <td><code>photo-team</code> · 6월 1일</td>
+          <td>6월 5일 이미지 교체. <code>R-11</code>: 6월 6일 <code>photo-prod</code>의 <code>image-lib-A</code> 재점검에서 미검출(<code>clear</code>).</td>
+          <td>기한은 며칠이며, 원본과 전달본을 몇 건으로 닫을까?</td>
+      </tr>
+      <tr>
+          <td><code>V-02</code> Critical</td>
+          <td><code>print-team</code> · 6월 8일</td>
+          <td>6월 9일 패치 기록만 있음. 재점검 ID 없음.</td>
+          <td>6월 10일에 종결·미종결 중 무엇이며, 누가 어떤 증거를 제출할까?</td>
+      </tr>
+  </tbody>
+</table>
+<p><a href="/floci-cloud-lab/lab-78-security-review.html#decisions">예외 EX-01</a>은 <code>photo-prod</code>의 파트너 비밀 교체 자동화만 대상으로 합니다. 유효 기간 안이라도 GCP 라이브러리 취약점 <code>V-02</code>의 기한을 멈추거나 종결 근거로 사용할 수 없습니다.</p>
+<h3 id="scripts">직접 계산해서 비교하기</h3>
+<p><a href="labs/series/79-posture.py">실행 파일</a>과 <a href="labs/series/79-sample.json">입력 JSON</a>을 같은 폴더에 저장하세요. Python 3 표준 라이브러리만 사용합니다. 먼저 손으로 판정한 후 실행합니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>python3 79-posture.py
+</span></span></code></pre></div><details class="lab-script">
+<summary><strong>79-posture.py</strong> · 모의 자료의 점검 범위·기한·재점검 증거 집계</summary>
+<p><a href="/floci-cloud-lab/labs/series/79-posture.py" download="79-posture.py">79-posture.py 다운로드</a></p>
+<pre tabindex="0" aria-label="79-posture.py 전체 코드"><code data-script="series/79-posture.py">&#34;&#34;&#34;Offline exercise: report on a normalized, fictional vulnerability register.&#34;&#34;&#34;
+import json
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+SLA_DAYS = {&#39;Critical&#39;: 1, &#39;High&#39;: 7, &#39;Medium&#39;: 30, &#39;Low&#39;: 90}
+
+
+def report(sample):
+    today = date.fromisoformat(sample[&#39;as_of&#39;])
+    assets = sample[&#39;assets&#39;]
+    if not assets or not all(type(flag) is bool for flag in assets.values()):
+        raise ValueError(&#39;expected an inventory with boolean coverage flags&#39;)
+    assessed = {name for name, flag in assets.items() if flag}
+    seen, open_assets = set(), set()
+    closed = overdue = 0
+    for t in sample[&#39;tickets&#39;]:
+        ident, asset = t[&#39;id&#39;], t[&#39;asset&#39;]
+        detected = date.fromisoformat(t[&#39;detected&#39;])
+        if ident in seen or asset not in assessed or detected &gt; today:
+            raise ValueError(f&#39;{ident}: duplicate ticket, unassessed/unknown asset, or future detection&#39;)
+        seen.add(ident)
+        due = detected &#43; timedelta(days=SLA_DAYS[t[&#39;severity&#39;]])
+        fixed = date.fromisoformat(t[&#39;fixed&#39;]) if t[&#39;fixed&#39;] else None
+        r = t[&#39;recheck&#39;]
+        if (r and fixed and r[&#39;result&#39;] == &#39;clear&#39; and r[&#39;evidence&#39;].strip()
+                and (r[&#39;asset&#39;], r[&#39;issue&#39;]) == (asset, t[&#39;issue&#39;])
+                and detected &lt;= fixed &lt;= date.fromisoformat(r[&#39;date&#39;]) &lt;= today):
+            status = &#39;CLOSED&#39; if date.fromisoformat(r[&#39;date&#39;]) &lt;= due else &#39;CLOSED_LATE&#39;
+            closed &#43;= 1
+        else:
+            status = &#39;OPEN_OVERDUE&#39; if today &gt; due else &#39;OPEN&#39;
+            overdue &#43;= status == &#39;OPEN_OVERDUE&#39;
+            open_assets.add(asset)
+        print(f&#39;{ident} {status} due={due} owner={t[&#34;owner&#34;]}&#39;)
+    print(f&#39;coverage={len(assessed)}/{len(assets)}; checked_without_open_vulnerabilities={len(assessed - open_assets)}; unassessed={len(assets) - len(assessed)}&#39;)
+    print(f&#39;closed={closed}; open={len(seen) - closed}; open_overdue={overdue}&#39;)
+
+
+if __name__ == &#39;__main__&#39;:
+    path = Path(sys.argv[1]) if len(sys.argv) &gt; 1 else Path(__file__).with_name(&#39;79-sample.json&#39;)
+    report(json.loads(path.read_text(encoding=&#39;utf-8&#39;)))
+</code></pre>
+</details>
+<p><a href="labs/series/79-posture.txt">로컬 실행 기록</a>의 결과입니다. <code>checked_without_open_vulnerabilities</code>는 <strong>이번 점검 범위에 열린 취약점이 없는 자산</strong>이며 전체 통제 준수율이 아닙니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>V-01 CLOSED due=2026-06-08 owner=photo-team
+</span></span><span style="display:flex;"><span>V-02 OPEN_OVERDUE due=2026-06-09 owner=print-team
+</span></span><span style="display:flex;"><span>coverage=3/4; checked_without_open_vulnerabilities=2; unassessed=1
+</span></span><span style="display:flex;"><span>closed=1; open=1; open_overdue=1
+</span></span></code></pre></div><p><strong>반대로 시험하기:</strong> <code>79-sample.json</code>을 <code>no-recheck.json</code>으로 복사해 <code>V-01</code>의 <code>recheck</code> 값만 <code>null</code>로 바꿉니다. <code>python3 79-posture.py no-recheck.json</code>을 실행하면 패치 날짜는 그대로인데도 열린 기한 초과가 2건으로 늘어야 합니다. 원본 표본은 보존하세요.</p>
+<h2 id="audit">3. 통제를 감사 증거에 연결하기</h2>
+<p>아래는 <a href="https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final">NIST SP 800-53 Rev. 5</a>를 <strong>연습용 참조 체계로 고른 예</strong>입니다. 현대나 메가존이 이 체계를 채택했다는 뜻은 아닙니다. 실제 감사에는 고객이 지정한 체계·버전·통제 ID, 적용 범위와 보존 기간을 받아 매핑하고 통제 소유자의 검토를 받습니다.</p>
+<table>
+  <thead>
+      <tr>
+          <th>연습용 통제 매핑</th>
+          <th>증거 묶음: 날짜·대상·수집 출처와 판정</th>
+          <th>확정할 수 없는 것</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>RA-5 · 취약점 모니터링·스캔</td>
+          <td>자산 대장 4행 ↔ 6월 10일 수집 기록. AWS·GCP 운영·Azure는 3/4, GCP DR은 미점검. 원본 <code>I-11</code>과 전달본 <code>SH-11</code> 연결을 보존.</td>
+          <td>미점검 범위의 취약점 유무</td>
+      </tr>
+      <tr>
+          <td>SI-2 · 결함 조치</td>
+          <td><code>V-01</code>: <code>I-11</code> → 6월 5일 변경 기록 → 6월 6일 <code>R-11</code> → 기한 내 종결. <code>V-02</code>: 변경 기록만 있어 미종결.</td>
+          <td>패치 기록만으로 실제 위험 제거</td>
+      </tr>
+      <tr>
+          <td>CM-8 · 구성요소 목록</td>
+          <td><code>photo-prod</code> 대장과 소유자 통제를 대조. <a href="/floci-cloud-lab/lab-77-landing-zone.html#result">77편 태그 재조회</a>는 Floci 버킷 하나에서 증거를 어떻게 남기는지 보여 주는 <strong>별도 실습 기록</strong>.</td>
+          <td>태그 하나로 전체 자산 대장 완전성 또는 실제 고객 통제 준수</td>
+      </tr>
+  </tbody>
+</table>
+<p><strong>제출물:</strong> 표의 한 행을 골라 <code>고객 체계·버전 / 통제 ID / 자산·범위 / 관측 시각 / 출처·원본 ID / 증거 위치 / 판정·누락 / 검토자</code>를 채우세요. 교육용 원본은 JSON과 위 증거 카드입니다. 실제 감사에서는 검토자용 접근 통제·보존·무결성 확인이 가능한 보관소 링크를 쓰고, 공개 보고서에는 원문 경보나 고객 자산 식별자를 넣지 않습니다.</p>
+<h2 id="report">4. 현대·메가존 경영진에게 무엇을 결정해 달라고 할까?</h2>
+<p><strong>모의 1쪽 보고 · 2026-06-10 KST / 사진 서비스 표본만</strong></p>
+<ul>
+<li><strong>범위:</strong> 표본 4개 중 3개 점검(75%). 2개는 점검 범위에 열린 취약점이 없고, 1개는 열린 Critical이 있다. 나머지 1개는 미점검이라 판단할 수 없다.</li>
+<li><strong>위험:</strong> 고유 취약점 2건 중 1건은 재점검 후 기한 내 종결. 나머지 Critical 1건은 기한 초과다. 배포는 끝났지만 재점검 증거가 없고, 적용할 수 있는 예외도 없다.</li>
+<li><strong>메가존 운영 리더에게 요청:</strong> <code>print-team</code>과 당일 재점검 시간을 확보하고, 플랫폼 팀에는 DR 수집 복구 담당을 지정한다. 다음 보고에는 재점검 원본과 DR의 첫 점검 완료 기록을 첨부한다.</li>
+<li><strong>현대 서비스 위험 책임자에게 요청:</strong> 재점검 전 인쇄 연계 확대를 보류할지 결정한다. 계속 운영해야 한다면 영향·보완 조치·기한을 별도 승인받고, 그 승인과 취약점 종결은 분리한다.</li>
+</ul>
+<p>공식 서비스 참고: <a href="https://docs.aws.amazon.com/inspector/latest/user/securityhub-integration.html">Inspector → Security Hub CSPM 전달</a> · <a href="https://cloud.google.com/security-command-center/docs/concepts-security-sources">Google Security Command Center 탐지 소스</a> · <a href="https://learn.microsoft.com/en-us/azure/defender-for-cloud/defender-for-cloud-introduction">Microsoft Defender for Cloud</a>.</p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#inventory">1. 자산 대장과 수집 기록을 맞추기</a></li>
+    <li><a href="#tickets">2. SLA를 계산하고 재점검 증거로 종결하기</a>
+      <ul>
+        <li><a href="#scripts">직접 계산해서 비교하기</a></li>
+      </ul>
+    </li>
+    <li><a href="#audit">3. 통제를 감사 증거에 연결하기</a></li>
+    <li><a href="#report">4. 현대·메가존 경영진에게 무엇을 결정해 달라고 할까?</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

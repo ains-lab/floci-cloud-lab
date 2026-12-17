@@ -53,6 +53,11 @@ class PublishedSite(unittest.TestCase):
                 number = int(path.stem.split('-')[1])
                 if number == 1:
                     files = ['01-s3-sqs.sh']
+                elif number == 78:  # 오프라인 심사 활동지는 실행 코드가 없다.
+                    self.assertIn('worksheet', Page(path).ids)
+                    continue
+                elif number == 79:
+                    files = ['series/79-posture.py']
                 elif number in (2, 3):
                     files = ['photo-runtime/lab.py', 'photo-runtime/bootstrap']
                 else:
@@ -93,8 +98,8 @@ class PublishedSite(unittest.TestCase):
         home = Page(ROOT / 'index.html')
         labs = Page(ROOT / 'labs/index.html')
         html = (ROOT / 'labs/index.html').read_text()
-        chapters = ['basics', 'operations', 'patterns', 'cases', 'exam', 'projects']
-        starts = [1, 13, 23, 48, 59, 74]
+        chapters = ['basics', 'operations', 'patterns', 'cases', 'exam', 'projects', 'governance']
+        starts = [1, 13, 23, 48, 59, 74, 77]
         for section, start in zip(chapters, starts):
             target = BASE + 'labs/#' + section
             self.assertIn(target, {urljoin(BASE, u) for u in home.links})
@@ -171,7 +176,7 @@ class PublishedSite(unittest.TestCase):
         group = Page(ROOT / 'labs/index.html')
         published = [urljoin(BASE + 'labs/', u) for u in group.links]
         positions = []
-        for number in range(4, 77):
+        for number in range(4, 78):
             found = list(ROOT.glob(f'lab-{number:02}-*.html'))
             self.assertEqual(len(found), 1, f'missing or duplicate lab {number}')
             page = Page(found[0]); tag = found[0].stem.removeprefix('lab-')

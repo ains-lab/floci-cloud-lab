@@ -1,0 +1,13 @@
+[2026-12-17 09:23:54 KST] GET /_floci/health
+Floci 2.6.0 UP; lab = photo-48b8352e16c5
+[2026-12-17 09:23:54 KST] create_bucket {"Bucket": "photo-48b8352e16c5"}
+[2026-12-17 09:23:54 KST] put_bucket_tagging {"Bucket": "photo-48b8352e16c5", "Tagging": {"TagSet": [{"Key": "Environment", "Value": "prod"}, {"Key": "CostCenter", "Value": "photo-lab"}]}}
+[2026-12-17 09:23:54 KST] get_bucket_tagging {"Bucket": "photo-48b8352e16c5"}
+BEFORE: TAG-01 FAIL (Owner absent)
+[2026-12-17 09:23:54 KST] put_bucket_tagging {"Bucket": "photo-48b8352e16c5", "Tagging": {"TagSet": [{"Key": "Environment", "Value": "prod"}, {"Key": "CostCenter", "Value": "photo-lab"}, {"Key": "Owner", "Value": "photo-team"}]}}
+[2026-12-17 09:23:54 KST] get_bucket_tagging {"Bucket": "photo-48b8352e16c5"}
+PASS: TAG-01 Owner=photo-team; Environment and CostCenter unchanged
+[2026-12-17 09:23:54 KST] delete_bucket {"Bucket": "photo-48b8352e16c5"}
+[2026-12-17 09:23:54 KST] head_bucket {"Bucket": "photo-48b8352e16c5"}
+observed: 404
+CLEAN: disposable bucket absent

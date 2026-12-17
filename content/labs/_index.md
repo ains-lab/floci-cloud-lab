@@ -1,6 +1,6 @@
 ---
 title: 실습
-description: 사진 처리부터 주문 시스템까지, 여섯 과정에서 실습 절차와 실행 결과를 함께 살펴보세요.
+description: 사진 처리부터 멀티클라우드 보안 운영까지, 일곱 과정에서 실행 기록과 모의 심사 자료를 확인하세요.
 weight: 4
 url: /labs/
 tracks:
@@ -10,6 +10,7 @@ tracks:
   - {id: cases, first: 48, title: 분야별 사례와 AI}
   - {id: exam, first: 59, title: AWS SAA 시험 대비}
   - {id: projects, first: 74, title: 실무 아키텍처 통합 실습}
+  - {id: governance, first: 77, title: 멀티클라우드 보안 운영}
 ---
 
 ## 아키텍처 패턴 바로가기 {#architecture-patterns}

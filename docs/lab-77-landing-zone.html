@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="generator" content="Hugo 0.152.2"><meta name="description" content="운영 계정의 자리와 인수 기준을 정하고, Floci 버킷에서 소유자 태그만 복구한 뒤 다른 태그가 그대로인지 확인합니다."><title>실습 77 · 사진 서비스 계정을 발급하고 기준에서 벗어난 태그 복구하기 | Floci 클라우드 실습 노트</title>
+<link rel="stylesheet" href="/floci-cloud-lab/css/site.css"><link rel="stylesheet" href="/floci-cloud-lab/css/portal.css">
+<style>.footnotes .footnote-backref { display: none; }</style>
+</head><body><a class="skip-link" href="#main">본문으로 건너뛰기</a>
+<header class="site-header wrap"><a class="brand" href="/floci-cloud-lab/" aria-label="Floci 클라우드 실습 노트 홈"><span class="brand-mark" aria-hidden="true">A/</span><span>Floci 클라우드 실습 노트<span class="brand-sub">DOCUMENTATION PORTAL</span></span></a>
+<nav aria-label="주 메뉴"><a href="/floci-cloud-lab/">전체 조망</a><a href="/floci-cloud-lab/#categories">문서 찾기</a></nav>
+<nav class="category-nav" aria-label="문서 카테고리"><a href="/floci-cloud-lab/cloud-map.html">클라우드 역할</a><a href="/floci-cloud-lab/aws-lab-scope.html">AWS 실습 범위</a><a href="/floci-cloud-lab/install.html">Floci 설치 절차서</a><a href="/floci-cloud-lab/labs/" aria-current="location">실습</a><a href="/floci-cloud-lab/aws-service-catalog.html">2.6.0 지원 목록</a><a href="/floci-cloud-lab/resources/">리소스·API 가이드</a><a href="/floci-cloud-lab/build-log.html">구축 기록</a></nav></header>
+<main id="main">
+<div class="article-shell wrap"><article><a class="back-link" href="/floci-cloud-lab/labs/">← 실습 목록</a><header class="article-header"><p class="eyebrow">실습 77 · 사진 서비스 계정을 발급하고 기준에서 벗어난 태그 복구하기</p><h1>실습 77 · 사진 서비스 계정을 발급하고 기준에서 벗어난 태그 복구하기</h1><p class="article-description">운영 계정의 자리와 인수 기준을 정하고, Floci 버킷에서 소유자 태그만 복구한 뒤 다른 태그가 그대로인지 확인합니다.</p></header><div class="article-content"><p>플랫폼 팀에 요청 한 건이 들어왔습니다. “사진 서비스가 운영 트래픽을 받을 공간을 만들어 주세요.” <strong>계정 번호를 발급했다고 인수가 끝난 것은 아닙니다.</strong> 운영팀이 누구에게 권한을 주고, 어디에 로그를 남기며, 문제가 생겼을 때 누구에게 연락할지 확인할 수 있어야 합니다.</p>
+<p>이 실습에서 <strong>계정 발급·폐기는 가상 요청서로 판단</strong>합니다. 실제로 실행하는 부분은 Floci의 일회용 S3 버킷 태그 교정입니다. AWS 조직, GCP 프로젝트, Azure 구독을 만들거나 닫지 않습니다.</p>
+<h2 id="onboarding">1. 발급 요청서에 인수 조건 쓰기</h2>
+<table>
+  <thead>
+      <tr>
+          <th>요청 번호</th>
+          <th>서비스 / 환경</th>
+          <th>데이터와 연결</th>
+          <th>책임 팀</th>
+          <th>선택 가능한 위치</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>LZ-77</td>
+          <td><code>photo-prod</code> / 운영</td>
+          <td>비공개 원본, 앱에서만 읽기</td>
+          <td><code>photo-team</code></td>
+          <td><code>Workloads/Prod</code>, <code>Sandbox</code>, <code>Security</code></td>
+      </tr>
+  </tbody>
+</table>
+<ol>
+<li>운영자가 관리할 위치를 고르고, 나머지 두 곳이 맞지 않는 이유를 적으세요. AWS Organizations의 <strong>관리 계정</strong>은 조직 운영용입니다. <code>Security</code> OU에는 중앙 로그 보관·감사 계정을 분리하고, 사진 서비스는 <strong>별도 멤버 계정</strong>에 둡니다.</li>
+<li>AWS Control Tower에서 대상 OU의 기준선과 등록 상태를 확인한 뒤 Account Factory로 발급을 요청한다고 가정하세요. Account Factory는 표준 계정을 발급하는 절차이고, 기준선(baseline)은 그 계정이 갖춰야 할 초기 설정입니다. 기존 계정의 온보딩은 새로 발급하는 대신 대상 OU에 등록하고 같은 기준을 검증합니다.</li>
+<li>다음 표를 인수 기준으로 쓰세요. <code>요청 → 플랫폼 팀 승인 → 발급·등록 → 기준선 재조회 → 서비스 팀 인수</code>의 각 단계에 담당자와 증거를 한 칸씩 적습니다. <strong>연습 판정:</strong> <code>Workloads/Prod</code>가 정답입니다. 중앙 로그 도착 증거가 없으면 발급 성공이어도 인수는 <strong>보류</strong>입니다.</li>
+</ol>
+<h2 id="baseline">2. 같은 기준을 세 클라우드에서 대조하기</h2>
+<table>
+  <thead>
+      <tr>
+          <th>인수할 때 물어볼 것</th>
+          <th>AWS</th>
+          <th>Google Cloud</th>
+          <th>Azure</th>
+      </tr>
+  </thead>
+  <tbody>
+      <tr>
+          <td>운영 공간은 어디에 놓았나?</td>
+          <td>Organizations → Workloads/Prod OU → 멤버 계정</td>
+          <td>조직 → 운영 폴더 → 프로젝트; 표준 프로젝트 생성 절차</td>
+          <td>테넌트 → 운영 관리 그룹 → 구독; subscription vending</td>
+      </tr>
+      <tr>
+          <td>누가 권한을 위임할 수 있나?</td>
+          <td>OU의 SCP로 최대 권한 제한, 위임해 만드는 IAM 역할에는 permissions boundary 적용. 둘 다 권한을 부여하지 않음</td>
+          <td>IAM 역할·조건으로 역할 부여 범위를 제한하고 Organization Policy로 허용할 리소스 설정 제한</td>
+          <td>Azure RBAC 역할·범위로 위임 제한, Azure Policy를 관리 그룹에 할당해 하위 구독의 구성 평가·거부</td>
+      </tr>
+      <tr>
+          <td>소유자를 어떻게 찾나? (<code>TAG-01</code>)</td>
+          <td>버킷 태그 <code>Owner=photo-team</code>; 필수 키 누락도 따로 탐지</td>
+          <td>지원 리소스의 label <code>owner=photo-team</code>; 정책 조건에 쓰는 Resource Manager 태그와 구별</td>
+          <td>지원 리소스의 태그 <code>Owner=photo-team</code>과 누락 탐지 정책</td>
+      </tr>
+      <tr>
+          <td>개발망과 운영망이 분리됐나?</td>
+          <td>운영 VPC·서브넷·보안 그룹</td>
+          <td>운영 VPC·방화벽 정책</td>
+          <td>운영 VNet·서브넷·NSG</td>
+      </tr>
+      <tr>
+          <td>중앙 감사 담당자가 기록을 읽을 수 있나?</td>
+          <td>CloudTrail → 로그 보관 계정</td>
+          <td>Cloud Audit Logs → 집계 싱크 목적지</td>
+          <td>Activity Log 진단 설정 → 중앙 로그 목적지</td>
+      </tr>
+  </tbody>
+</table>
+<p>서비스 이름을 일대일로 치환하지 마세요. <strong>검증 단위는 통제의 목적</strong>입니다. 예를 들어 리소스 구성 제한은 사용자 권한을 부여하지 않고, 네트워크 분리는 OU나 폴더 위치만으로 입증되지 않습니다. 소유자 값, 승인된 역할, 허용 경로, 중앙 로그 한 건의 수신 기록을 각각 확인해야 합니다.</p>
+<h2 id="run">3. 태그가 빠진 자원 한 개 복구하기</h2>
+<p><a href="/floci-cloud-lab/install.html#connect">설치 절차의 연결 단계</a>대로 <code>127.0.0.1:4566</code>에 Floci <strong>2.6.0</strong>을 연결합니다. <a href="labs/series/77-landing-zone.py">77번 스크립트</a>와 <a href="labs/series/floci_lab.py">공통 파일</a>을 빈 폴더에 저장한 후 실행하세요. Floci를 사용할 수 없다면 아래 실제 기록을 내려받아 변경 전후를 대조할 수도 있습니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-sh" data-lang="sh"><span style="display:flex;"><span>python3 -m venv .venv
+</span></span><span style="display:flex;"><span>.venv/bin/pip install <span style="color:#e6db74">&#39;boto3==1.40.60&#39;</span>
+</span></span><span style="display:flex;"><span>.venv/bin/python 77-landing-zone.py
+</span></span></code></pre></div><p>스크립트는 <strong>자신이 새로 만든 빈 버킷</strong>에 환경·비용 태그만 붙여 기준 이탈(drift)을 재현합니다. S3의 태그 쓰기는 집합 전체를 교체하므로, <code>Owner</code>만 보낸다면 비용 태그까지 잃습니다. 기존 값을 읽고 <code>Owner</code>를 보태서 쓴 다음 다시 읽어 세 값을 검사합니다. 실제 공용 자원에서는 다른 작성자와의 동시 변경도 조율해야 합니다.</p>
+<h3 id="scripts">실습에 사용한 스크립트</h3>
+<details class="lab-script">
+<summary><strong>77-landing-zone.py</strong> · 일회용 버킷의 태그 대조·복구·정리</summary>
+<p><a href="/floci-cloud-lab/labs/series/77-landing-zone.py" download="77-landing-zone.py">77-landing-zone.py 다운로드</a></p>
+<pre tabindex="0" aria-label="77-landing-zone.py 전체 코드"><code data-script="series/77-landing-zone.py">&#34;&#34;&#34;TAG-01: repair one disposable photo bucket, not an AWS account.&#34;&#34;&#34;
+from floci_lab import begin, call, check, client, missing
+
+bucket = begin()
+s3 = client(&#39;s3&#39;)
+
+
+def read_tags():
+    rows = call(s3.get_bucket_tagging, Bucket=bucket)[&#39;TagSet&#39;]
+    return {t[&#39;Key&#39;]: t[&#39;Value&#39;] for t in rows}
+
+
+def write_tags(tags):
+    call(s3.put_bucket_tagging, Bucket=bucket, Tagging={
+        &#39;TagSet&#39;: [{&#39;Key&#39;: k, &#39;Value&#39;: v} for k, v in tags.items()]})
+
+
+call(s3.create_bucket, Bucket=bucket)
+try:
+    write_tags({&#39;Environment&#39;: &#39;prod&#39;, &#39;CostCenter&#39;: &#39;photo-lab&#39;})
+    before = read_tags()
+    check(before == {&#39;Environment&#39;: &#39;prod&#39;, &#39;CostCenter&#39;: &#39;photo-lab&#39;}, &#39;unexpected fixture&#39;)
+    print(&#39;BEFORE: TAG-01 FAIL (Owner absent)&#39;)
+    # PutBucketTagging replaces the entire set, so keep the other tags.
+    write_tags({**before, &#39;Owner&#39;: &#39;photo-team&#39;})
+    after = read_tags()
+    check(after == {**before, &#39;Owner&#39;: &#39;photo-team&#39;}, &#39;tag repair lost or changed another tag&#39;)
+    print(&#39;PASS: TAG-01 Owner=photo-team; Environment and CostCenter unchanged&#39;)
+finally:
+    call(s3.delete_bucket, Bucket=bucket)
+    missing(s3.head_bucket, (&#39;404&#39;, &#39;NoSuchBucket&#39;, &#39;NotFound&#39;), Bucket=bucket)
+    print(&#39;CLEAN: disposable bucket absent&#39;)
+</code></pre>
+</details>
+<details class="lab-script">
+<summary><strong>floci_lab.py</strong> · Floci 전용 클라이언트와 한국 시각 기록</summary>
+<p><a href="/floci-cloud-lab/labs/series/floci_lab.py" download="floci_lab.py">floci_lab.py 다운로드</a></p>
+<pre tabindex="0" aria-label="floci_lab.py 전체 코드"><code data-script="series/floci_lab.py">&#34;&#34;&#34;Helpers for the local Floci photo lessons (no real AWS endpoint or credentials).&#34;&#34;&#34;
+import json
+import os
+import uuid
+from datetime import datetime, timezone, timedelta
+from urllib.request import urlopen
+import boto3
+from botocore.config import Config
+from botocore.exceptions import ClientError
+
+ENDPOINT = &#39;http://127.0.0.1:4566&#39;
+KST = timezone(timedelta(hours=9), &#39;KST&#39;)
+os.environ.update(AWS_EC2_METADATA_DISABLED=&#39;true&#39;, NO_PROXY=&#39;127.0.0.1,localhost&#39;, no_proxy=&#39;127.0.0.1,localhost&#39;)
+
+def check(ok, complaint):
+    if not ok:
+        raise RuntimeError(complaint)
+
+def clock():
+    return datetime.now(KST).strftime(&#39;[%Y-%m-%d %H:%M:%S %Z]&#39;)
+
+def begin():
+    print(clock(), &#39;GET /_floci/health&#39;, flush=True)
+    with urlopen(ENDPOINT &#43; &#39;/_floci/health&#39;, timeout=5) as f:
+        health = json.load(f)
+    check((health.get(&#39;status&#39;), health.get(&#39;version&#39;)) == (&#39;UP&#39;, &#39;2.6.0&#39;), &#39;wrong endpoint/version&#39;)
+    name = &#39;photo-&#39; &#43; uuid.uuid4().hex[:12]
+    print(&#39;Floci 2.6.0 UP; lab =&#39;, name, flush=True)
+    return name
+
+def client(service, access=&#39;test&#39;, secret=&#39;test&#39;):
+    return boto3.client(service, endpoint_url=ENDPOINT, region_name=&#39;us-east-1&#39;, aws_access_key_id=access,
+                        aws_secret_access_key=secret,config=Config(retries={&#39;max_attempts&#39;:0},read_timeout=15,proxies={}))
+
+def call(method, **args):
+    safe = {k: (&#39;&lt;handle&gt;&#39; if k in (&#39;ReceiptHandle&#39;, &#39;AccessKeyId&#39;) else v) for k,v in args.items()}
+    print(clock(), method.__name__, json.dumps(safe, ensure_ascii=False, default=str), flush=True)
+    return method(**args)
+
+def missing(method, codes, **kwargs):
+    try:
+        call(method, **kwargs)
+    except ClientError as exc:
+        code = exc.response[&#39;Error&#39;][&#39;Code&#39;]
+        check(code in codes, &#39;unexpected error: &#39;&#43;code)
+        print(&#39;observed:&#39;, code)
+        return
+    raise RuntimeError(&#39;expected an error: &#39;&#43;method.__name__)
+</code></pre>
+</details>
+<h3 id="result">실제 Floci 결과</h3>
+<p><a href="labs/series/77-landing-zone.txt">전체 기록: 시각 → API 인자 → 판정</a>에서 발췌했습니다. 고유 버킷 이름과 실행 시각은 매번 다릅니다.</p>
+<div class="highlight"><pre tabindex="0" style="color:#f8f8f2;background-color:#272822;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>[2026-12-17 09:23:54 KST] GET /_floci/health
+</span></span><span style="display:flex;"><span>BEFORE: TAG-01 FAIL (Owner absent)
+</span></span><span style="display:flex;"><span>PASS: TAG-01 Owner=photo-team; Environment and CostCenter unchanged
+</span></span><span style="display:flex;"><span>observed: 404
+</span></span><span style="display:flex;"><span>CLEAN: disposable bucket absent
+</span></span></code></pre></div><p><strong>제출할 한 줄:</strong> <code>LZ-77 | TAG-01 | 대상 버킷 이름 | 전: Owner 없음 | 후: Owner=photo-team | 보존: Environment, CostCenter | 증거: 두 get_bucket_tagging 호출과 그 판정</code>. 이 기록은 태그 복구 증거이지 SCP 집행이나 전체 계정 준수 증거가 아닙니다.</p>
+<h2 id="decommission">4. 폐기 요청은 언제 반려할까?</h2>
+<p>가상 후속 요청입니다. 이전용 계정에서 사진은 이관했지만 중앙 로그의 보존 기간과 복원 시험 기록은 비어 있습니다. <strong>지금 폐기할지 보류할지</strong> 다음 체크리스트로 판정하세요.</p>
+<ul>
+<li><input disabled="" type="checkbox"> 서비스 소유자가 종료를 승인하고 트래픽·의존 시스템·과금 자원 목록을 대조했다.</li>
+<li><input disabled="" type="checkbox"> 보존 대상·기간·법적 보류를 확인했다. 계정 밖의 보관본을 독립된 권한으로 읽고, 필요한 데이터 복원을 시험했다.</li>
+<li><input disabled="" type="checkbox"> 배포와 신규 접근을 막고, 워크로드 자격 증명·피어링·공유를 회수했다. 감사 담당자의 보관본 접근은 남겼다.</li>
+<li><input disabled="" type="checkbox"> 독립 검토자가 증거를 확인한 뒤 계정 종료(또는 프로젝트·구독 종료)를 승인했다. 자산 대장과 청구 추적에는 종료 시각·증거 링크를 기록했다.</li>
+</ul>
+<p><strong>대조 답:</strong> 이번 요청은 보류입니다. 백업 존재와 복원 성공은 다릅니다. 누락 증거의 담당자와 재확인일을 남깁니다. 위에서 버킷을 삭제한 것은 실습 자원 정리일 뿐 계정 폐기가 아닙니다.</p>
+<p>다음: <a href="/floci-cloud-lab/lab-78-security-review.html">78 · 같은 서비스의 설계 변경 심사</a>. 참고: <a href="https://docs.aws.amazon.com/controltower/latest/userguide/account-factory.html">AWS Account Factory</a> · <a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">SCP 적용 범위</a> · <a href="https://docs.aws.amazon.com/IAM/latest/UserGuide/access_policies_boundaries.html">IAM permissions boundary</a> · <a href="https://cloud.google.com/resource-manager/docs/cloud-platform-resource-hierarchy">Google Cloud 리소스 계층</a> · <a href="https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/ready/landing-zone/design-area/subscription-vending">Azure 구독 발급</a>.</p>
+</div></article>
+<aside class="article-sidebar"><details open><summary>이 글의 순서</summary><nav id="TableOfContents">
+  <ul>
+    <li><a href="#onboarding">1. 발급 요청서에 인수 조건 쓰기</a></li>
+    <li><a href="#baseline">2. 같은 기준을 세 클라우드에서 대조하기</a></li>
+    <li><a href="#run">3. 태그가 빠진 자원 한 개 복구하기</a>
+      <ul>
+        <li><a href="#scripts">실습에 사용한 스크립트</a></li>
+        <li><a href="#result">실제 Floci 결과</a></li>
+      </ul>
+    </li>
+    <li><a href="#decommission">4. 폐기 요청은 언제 반려할까?</a></li>
+  </ul>
+</nav></details></aside></div>
+</main>
+<footer class="site-footer wrap"><p>계획과 실제로 확인한 결과를 구분합니다.</p><p class="mono">HUGO / STATIC SITE · <a href="https://github.com/ains-lab/floci-cloud-lab">GitHub 저장소</a></p></footer></body></html>

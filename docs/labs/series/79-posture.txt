@@ -1,0 +1,6 @@
+[2026-12-17 09:28:22 KST]
+$ python3 79-posture.py
+V-01 CLOSED due=2026-06-08 owner=photo-team
+V-02 OPEN_OVERDUE due=2026-06-09 owner=print-team
+coverage=3/4; checked_without_open_vulnerabilities=2; unassessed=1
+closed=1; open=1; open_overdue=1

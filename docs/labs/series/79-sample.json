@@ -1,0 +1,8 @@
+{
+  "as_of": "2026-06-10",
+  "assets": {"photo-prod": true, "photo-print": true, "photo-archive": true, "photo-dr": false},
+  "tickets": [
+    {"id": "V-01", "asset": "photo-prod", "issue": "image-lib-A", "owner": "photo-team", "severity": "High", "detected": "2026-06-01", "sources": ["Inspector:I-11", "Security Hub:SH-11"], "fixed": "2026-06-05", "recheck": {"asset": "photo-prod", "issue": "image-lib-A", "date": "2026-06-06", "result": "clear", "evidence": "R-11"}},
+    {"id": "V-02", "asset": "photo-print", "issue": "worker-lib-B", "owner": "print-team", "severity": "Critical", "detected": "2026-06-08", "sources": ["Security Command Center:SCC-22"], "fixed": "2026-06-09", "recheck": null}
+  ]
+}
