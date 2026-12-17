@@ -6,7 +6,7 @@
   <nav class="resource-jumps" aria-label="실습 과정">
     {{ range .Params.tracks }}<a href="#{{ .id }}">{{ .title }}</a>{{ end }}
   </nav>
-  <p class="lab-topics"><strong>주제별 안내</strong> · <a href="#architecture-patterns">설계 문제</a> · <a href="#domains">플랫폼·산업</a> · <a href="#ai-patterns">AI</a> · <a href="#field-patterns">현장 질문</a> · <a href="#aws-practices">AWS 사례</a> · <a href="#saa">SAA 시험</a> · <a href="#capstones">통합 사례</a></p>
+  <p class="lab-topics"><strong>주제별 안내</strong> · <a href="#architecture-patterns">설계 문제</a> · <a href="#domains">플랫폼·산업</a> · <a href="#ai-patterns">AI</a> · <a href="#field-patterns">현장 질문</a> · <a href="#aws-practices">AWS 사례</a> · <a href="#saa">Associate 시험</a> · <a href="{{ relref . "labs/sap-c03.md" }}">Professional 시험</a> · <a href="#capstones">통합 사례</a></p>
   {{- $lessons := .RegularPages.ByWeight }}
   {{- range $i, $track := .Params.tracks }}
     {{- $items := where $lessons "Weight" "ge" .first }}

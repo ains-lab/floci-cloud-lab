@@ -77,7 +77,9 @@ tracks:
 | 원본 삭제를 검색 색인에 반영 | [57 · 삭제한 문서가 벡터 검색에 남지 않게 하기]({{< relref "lab-57-vector-delete.md" >}}) |
 | 외부 처리에 원래 식별자가 필요 없는 경우 | [58 · AI에 넘길 요청에서 고객 식별자 분리하기]({{< relref "lab-58-tokenized-handoff.md" >}}) |
 
-## Solutions Architect 시험형 실습 {#saa}
+## Solutions Architect – Associate 시험형 실습 {#saa}
+
+Professional을 준비한다면 [SAP-C03 시험 가이드와 영역별 시나리오 5문제]({{< relref "labs/sap-c03.md" >}})로 가세요. 아래는 별도 시험인 SAA-C03 자료입니다.
 
 [AWS Certified Solutions Architect – Associate 공식 가이드](https://docs.aws.amazon.com/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.html)와 [전체 과제 목록(PDF)](https://docs.aws.amazon.com/pdfs/aws-certification/latest/solutions-architect-associate-03/solutions-architect-associate-03.pdf) 기준입니다. 채점 영역은 보안 30%, 복원력 26%, 성능 24%, 비용 20%입니다. 이는 **시험 점수의 비중**이지 아래 실습의 출제 확률이나 편수 비율이 아닙니다. 실제 시험 문항을 복원하지 않았습니다. Professional(SAP) 과정과 구분합니다.
 

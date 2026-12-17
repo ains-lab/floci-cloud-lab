@@ -50,7 +50,7 @@ description: 로컬 Floci에서 S3에 사진을 올리고, SQS로 알림을 받�
 | 웹 3계층, 제조 IoT, 데이터 품질 | [플랫폼·산업별 실습]({{< relref "labs/_index.md#domains" >}}) |
 | RAG, 에이전트, 배치 추론, 배포 전 평가 | [AI 아키텍처 선택]({{< relref "labs/_index.md#ai-patterns" >}}) |
 | 운영자가 겪은 문제와 설계 근거 | [현장 질문]({{< relref "labs/_index.md#field-patterns" >}}) · [AWS 공식 사례]({{< relref "labs/_index.md#aws-practices" >}}) |
-| 자격시험의 조건별 설계 연습 | [Solutions Architect – Associate]({{< relref "labs/_index.md#saa" >}}) |
+| 자격시험의 조건별 설계 연습 | [Associate · 기본 설계 선택]({{< relref "labs/_index.md#saa" >}}) · [Professional · SAP-C03 시나리오]({{< relref "labs/sap-c03.md" >}}) |
 | 주문 접수부터 처리·복구·매출 분석까지 | [대표 실무 아키텍처 통합 실습]({{< relref "labs/_index.md#capstones" >}}) |
 
 ## 지원 여부와 사용법 찾기

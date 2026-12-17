@@ -112,6 +112,14 @@ class PublishedSite(unittest.TestCase):
         self.assertEqual([urljoin(BASE + 'labs/', u) for u in rows],
                          [BASE + p.relative_to(ROOT).as_posix() for p in files])
 
+    def test_professional_guide_is_reachable_outside_numbered_labs(self):
+        url = BASE + 'sap-c03.html'
+        for path in ('index.html', 'labs/index.html'):
+            self.assertIn(url, {urljoin(BASE + path, link) for link in Page(ROOT / path).links})
+        guide = Page(ROOT / 'sap-c03.html')
+        self.assertTrue({f'case-{i}' for i in range(1, 6)} <= guide.ids)
+        self.assertIn('SAP-C03', ''.join(guide.text))
+
     def test_learning_shortcuts_keep_topic_bookmarks(self):
         labs = Page(ROOT / 'labs/index.html')
         for topic in ('architecture-patterns', 'domains', 'ai-patterns', 'field-patterns',

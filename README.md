@@ -12,7 +12,7 @@ Kubernetes 위에 Floci를 설치하고, 사진 처리 예제를 따라 클라�
 
 [서비스 조합 실습 13~16](https://ains-lab.github.io/floci-cloud-lab/#사진-앱에서-서비스를-함께-쓰는-네-가지-이유): 중복 작업 기록, 검수 경로 분기, 로그 배치 보관, 게시 버전 되돌리기. 각 편에 실행 코드와 KST 호출 기록이 있습니다.
 
-[서비스 조합과 운영](https://ains-lab.github.io/floci-cloud-lab/labs/#operations) · [아키텍처 패턴](https://ains-lab.github.io/floci-cloud-lab/labs/#patterns) · [분야별 사례와 AI](https://ains-lab.github.io/floci-cloud-lab/labs/#cases) · [시험 대비](https://ains-lab.github.io/floci-cloud-lab/labs/#exam) · [통합 실습](https://ains-lab.github.io/floci-cloud-lab/labs/#projects) · [멀티클라우드 보안 운영 77~79](https://ains-lab.github.io/floci-cloud-lab/labs/#governance)
+[서비스 조합과 운영](https://ains-lab.github.io/floci-cloud-lab/labs/#operations) · [아키텍처 패턴](https://ains-lab.github.io/floci-cloud-lab/labs/#patterns) · [분야별 사례와 AI](https://ains-lab.github.io/floci-cloud-lab/labs/#cases) · [Associate 시험 대비](https://ains-lab.github.io/floci-cloud-lab/labs/#exam) · [Professional 시험 대비(SAP-C03)](https://ains-lab.github.io/floci-cloud-lab/sap-c03.html) · [통합 실습](https://ains-lab.github.io/floci-cloud-lab/labs/#projects) · [멀티클라우드 보안 운영 77~79](https://ains-lab.github.io/floci-cloud-lab/labs/#governance)
 
 77편은 Floci에서 태그 드리프트 복구를 실행합니다. 78편의 설계 심사와 79편의 보안 점검·보고는 같은 사진 서비스를 대상으로 한 오프라인 모의 실습입니다. 실제 클라우드 계정이나 고객 자료는 필요하지 않습니다.
 
